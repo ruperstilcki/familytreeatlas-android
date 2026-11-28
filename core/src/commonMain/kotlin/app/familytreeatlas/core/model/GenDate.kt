@@ -60,6 +60,16 @@ data class GenDate(
     val hasEnd: Boolean get() = endYear != null || endMonth != null || endDay != null
 
     /**
+     * For sorting events: `yyyymmdd` of the start (or the end when there is no start), with
+     * unknown month and day as 0. `null` when there is no year.
+     */
+    val sortKey: Int?
+        get() {
+            val (y, m, d) = if (year != null) Triple(year, month, day) else Triple(endYear ?: return null, endMonth, endDay)
+            return y * 10_000 + (m ?: 0) * 100 + (d ?: 0)
+        }
+
+    /**
      * The latest year the date can fall in, or `null` if it has no upper bound (`AFT 1900`) or
      * no year. Used where erring towards "more recent" is the safe choice, as in [isLiving].
      */
