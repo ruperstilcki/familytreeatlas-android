@@ -1,0 +1,150 @@
+<!-- Generated from values-b+sr+Latn by tools/latin_to_cyrillic.py. Do not edit. -->
+<resources>
+    <!-- Common -->
+    <string name="ok">У реду</string>
+    <string name="cancel">Откажи</string>
+    <string name="save">Сачувај</string>
+    <string name="delete">Обриши</string>
+    <string name="edit">Измени</string>
+    <string name="back">Назад</string>
+    <string name="more">Још</string>
+    <string name="error_generic">Нешто није у реду: %1$s</string>
+
+    <!-- Trees -->
+    <string name="trees_title">Моја стабла</string>
+    <string name="trees_empty">Још нема стабала. Направите прво. Све остаје на овом уређају.</string>
+    <string name="tree_create">Ново стабло</string>
+    <string name="tree_name">Назив стабла</string>
+    <string name="tree_default_name">Моја породица</string>
+    <string name="tree_rename">Преименуј стабло</string>
+    <string name="tree_delete">Обриши стабло</string>
+    <string name="tree_delete_confirm">Обрисати „%1$s“ и све у њему са овог уређаја? Ово не може да се поништи.</string>
+    <plurals name="person_count">
+        <item quantity="one">%d особа</item>
+        <item quantity="few">%d особе</item>
+        <item quantity="other">%d особа</item>
+    </plurals>
+
+    <!-- Tree view -->
+    <string name="tree_empty">Ово стабло је празно.</string>
+    <string name="tree_add_first">Додај прву особу</string>
+    <string name="mode_ancestors">Преци</string>
+    <string name="mode_descendants">Потомци</string>
+    <string name="mode_hourglass">Оба смера</string>
+    <string name="tree_go_home">Иди на кућну особу</string>
+    <string name="tree_generations">Генерација: %1$d</string>
+    <string name="tree_open_profile">Профил</string>
+
+    <!-- Search -->
+    <string name="search">Претрага</string>
+    <string name="search_hint">Име или презиме</string>
+    <string name="search_none">Нема резултата</string>
+
+    <!-- Settings -->
+    <string name="settings">Подешавања</string>
+    <string name="settings_language">Језик</string>
+    <string name="language_system">Језик система</string>
+    <string name="settings_name">Ваше име</string>
+    <string name="settings_name_hint">Приказује се другима кад делите или спајате стабла</string>
+    <string name="settings_version">Верзија %1$s</string>
+    <string name="settings_privacy">Без реклама и без праћења. Ваша стабла остају на овом уређају.</string>
+
+    <!-- Person -->
+    <string name="person_unnamed">(без имена)</string>
+    <string name="person_new">Нова особа</string>
+    <string name="person_edit">Измена особе</string>
+    <string name="person_new_parent">Нови родитељ: %1$s</string>
+    <string name="person_new_spouse">Нови партнер: %1$s</string>
+    <string name="person_new_child">Ново дете: %1$s</string>
+    <string name="person_given_names">Име</string>
+    <string name="person_surname">Презиме</string>
+    <string name="person_birth_surname">Рођено презиме</string>
+    <string name="person_nickname">Надимак</string>
+    <string name="person_sex">Пол</string>
+    <string name="sex_male">Мушки</string>
+    <string name="sex_female">Женски</string>
+    <string name="sex_other">Друго</string>
+    <string name="sex_unknown">Непознат</string>
+    <string name="person_living_status">Жива особа</string>
+    <string name="living_auto">Аутоматски</string>
+    <string name="living_yes">Жива</string>
+    <string name="living_no">Преминула</string>
+    <string name="person_birth">Рођење</string>
+    <string name="person_death">Смрт</string>
+    <string name="person_set_home">Постави као кућну особу</string>
+    <string name="person_is_home">Кућна особа</string>
+    <string name="person_show_in_tree">Прикажи у стаблу</string>
+    <string name="person_delete">Обриши особу</string>
+    <string name="person_delete_confirm">Обрисати особу %1$s? Бришу се и њени догађаји, белешке и везе са рођацима.</string>
+    <string name="person_born_as">рођ. %1$s</string>
+
+    <!-- Dates and places -->
+    <string name="date">Датум</string>
+    <string name="date_hint">нпр. 15.3.1890, око 1890, пре 1900</string>
+    <string name="date_julian">Јулијански календар (стари стил)</string>
+    <string name="date_understood">Разумем: %1$s</string>
+    <string name="date_not_understood">Није препознат датум; чува се као текст.</string>
+    <string name="date_invalid">Овакав датум не постоји (нпр. 30. фебруар).</string>
+    <string name="place">Место</string>
+
+    <string name="date_ymd">{d}. {m}. {y}.</string>
+    <string name="date_ym">{m}. {y}.</string>
+    <string name="date_y">{y}.</string>
+    <string name="date_about">око %1$s</string>
+    <string name="date_estimated">проц. %1$s</string>
+    <string name="date_calculated">израч. %1$s</string>
+    <string name="date_before">пре %1$s</string>
+    <string name="date_after">после %1$s</string>
+    <string name="date_between">између %1$s и %2$s</string>
+    <string name="date_from_to">%1$s – %2$s</string>
+    <string name="date_from">од %1$s</string>
+    <string name="date_to">до %1$s</string>
+    <string name="date_julian_mark">%1$s (ст. ст.)</string>
+
+    <!-- Relatives -->
+    <string name="relatives">Родбина</string>
+    <string name="parents">Родитељи</string>
+    <string name="children">Деца</string>
+    <string name="add_parent">Додај родитеља</string>
+    <string name="add_spouse">Додај партнера</string>
+    <string name="add_child">Додај дете</string>
+    <string name="choose_family">Дете ког пара?</string>
+    <string name="family_with">Са: %1$s</string>
+    <string name="family_single">Без партнера</string>
+    <string name="family_edit">Заједница</string>
+    <string name="family_married">Брак</string>
+    <string name="family_partners">Ванбрачна заједница</string>
+    <string name="family_engaged">Веридба</string>
+    <string name="family_unknown">Непознато</string>
+    <string name="family_marriage">Венчање</string>
+    <string name="family_married_on">венчани %1$s</string>
+
+    <!-- Events -->
+    <string name="events">Догађаји</string>
+    <string name="event_add">Додај догађај</string>
+    <string name="event_edit">Измена догађаја</string>
+    <string name="event_type">Врста</string>
+    <string name="event_custom_name">Назив догађаја</string>
+    <string name="event_description">Опис</string>
+    <string name="event_alternative">алтернативно</string>
+    <string name="event_birth">Рођење</string>
+    <string name="event_baptism">Крштење</string>
+    <string name="event_death">Смрт</string>
+    <string name="event_burial">Сахрана</string>
+    <string name="event_marriage">Венчање</string>
+    <string name="event_divorce">Развод</string>
+    <string name="event_occupation">Занимање</string>
+    <string name="event_residence">Пребивалиште</string>
+    <string name="event_custom">Друго</string>
+
+    <!-- Photos and notes -->
+    <string name="photos">Фотографије</string>
+    <string name="photo_gallery">Из галерије</string>
+    <string name="photo_camera">Фотографиши</string>
+    <string name="photo_set_primary">Постави као профилну</string>
+    <string name="photo_remove">Уклони фотографију</string>
+    <string name="notes">Белешке</string>
+    <string name="note_add">Додај белешку</string>
+    <string name="note_edit">Измена белешке</string>
+    <string name="note_hint">Белешка</string>
+</resources>

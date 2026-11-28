@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Camera captures, before they are copied into app storage. -->
+    <cache-path name="camera" path="camera/" />
+    <!-- Exported files handed to other apps (share sheet). -->
+    <cache-path name="exports" path="exports/" />
+</paths>

@@ -1,0 +1,30 @@
+package app.familytreeatlas
+
+import android.app.Application
+import android.content.Context
+import app.familytreeatlas.data.AtlasDatabase
+import app.familytreeatlas.data.PhotoStorage
+import app.familytreeatlas.data.Settings
+import app.familytreeatlas.data.TreeRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+class FamilyTreeAtlasApp : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+    }
+}
+
+/** The app's long-lived objects, created once (manual dependency injection). */
+class AppContainer(context: Context) {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val settings = Settings(context)
+    val database = AtlasDatabase.create(context)
+    val repository = TreeRepository(database.treeDao(), settings, scope)
+    val photos = PhotoStorage(context)
+}

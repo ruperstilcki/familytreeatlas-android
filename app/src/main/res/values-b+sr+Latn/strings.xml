@@ -1,0 +1,149 @@
+<resources>
+    <!-- Common -->
+    <string name="ok">U redu</string>
+    <string name="cancel">Otkaži</string>
+    <string name="save">Sačuvaj</string>
+    <string name="delete">Obriši</string>
+    <string name="edit">Izmeni</string>
+    <string name="back">Nazad</string>
+    <string name="more">Još</string>
+    <string name="error_generic">Nešto nije u redu: %1$s</string>
+
+    <!-- Trees -->
+    <string name="trees_title">Moja stabla</string>
+    <string name="trees_empty">Još nema stabala. Napravite prvo. Sve ostaje na ovom uređaju.</string>
+    <string name="tree_create">Novo stablo</string>
+    <string name="tree_name">Naziv stabla</string>
+    <string name="tree_default_name">Moja porodica</string>
+    <string name="tree_rename">Preimenuj stablo</string>
+    <string name="tree_delete">Obriši stablo</string>
+    <string name="tree_delete_confirm">Obrisati „%1$s“ i sve u njemu sa ovog uređaja? Ovo ne može da se poništi.</string>
+    <plurals name="person_count">
+        <item quantity="one">%d osoba</item>
+        <item quantity="few">%d osobe</item>
+        <item quantity="other">%d osoba</item>
+    </plurals>
+
+    <!-- Tree view -->
+    <string name="tree_empty">Ovo stablo je prazno.</string>
+    <string name="tree_add_first">Dodaj prvu osobu</string>
+    <string name="mode_ancestors">Preci</string>
+    <string name="mode_descendants">Potomci</string>
+    <string name="mode_hourglass">Oba smera</string>
+    <string name="tree_go_home">Idi na kućnu osobu</string>
+    <string name="tree_generations">Generacija: %1$d</string>
+    <string name="tree_open_profile">Profil</string>
+
+    <!-- Search -->
+    <string name="search">Pretraga</string>
+    <string name="search_hint">Ime ili prezime</string>
+    <string name="search_none">Nema rezultata</string>
+
+    <!-- Settings -->
+    <string name="settings">Podešavanja</string>
+    <string name="settings_language">Jezik</string>
+    <string name="language_system">Jezik sistema</string>
+    <string name="settings_name">Vaše ime</string>
+    <string name="settings_name_hint">Prikazuje se drugima kad delite ili spajate stabla</string>
+    <string name="settings_version">Verzija %1$s</string>
+    <string name="settings_privacy">Bez reklama i bez praćenja. Vaša stabla ostaju na ovom uređaju.</string>
+
+    <!-- Person -->
+    <string name="person_unnamed">(bez imena)</string>
+    <string name="person_new">Nova osoba</string>
+    <string name="person_edit">Izmena osobe</string>
+    <string name="person_new_parent">Novi roditelj: %1$s</string>
+    <string name="person_new_spouse">Novi partner: %1$s</string>
+    <string name="person_new_child">Novo dete: %1$s</string>
+    <string name="person_given_names">Ime</string>
+    <string name="person_surname">Prezime</string>
+    <string name="person_birth_surname">Rođeno prezime</string>
+    <string name="person_nickname">Nadimak</string>
+    <string name="person_sex">Pol</string>
+    <string name="sex_male">Muški</string>
+    <string name="sex_female">Ženski</string>
+    <string name="sex_other">Drugo</string>
+    <string name="sex_unknown">Nepoznat</string>
+    <string name="person_living_status">Živa osoba</string>
+    <string name="living_auto">Automatski</string>
+    <string name="living_yes">Živa</string>
+    <string name="living_no">Preminula</string>
+    <string name="person_birth">Rođenje</string>
+    <string name="person_death">Smrt</string>
+    <string name="person_set_home">Postavi kao kućnu osobu</string>
+    <string name="person_is_home">Kućna osoba</string>
+    <string name="person_show_in_tree">Prikaži u stablu</string>
+    <string name="person_delete">Obriši osobu</string>
+    <string name="person_delete_confirm">Obrisati osobu %1$s? Brišu se i njeni događaji, beleške i veze sa rođacima.</string>
+    <string name="person_born_as">rođ. %1$s</string>
+
+    <!-- Dates and places -->
+    <string name="date">Datum</string>
+    <string name="date_hint">npr. 15.3.1890, oko 1890, pre 1900</string>
+    <string name="date_julian">Julijanski kalendar (stari stil)</string>
+    <string name="date_understood">Razumem: %1$s</string>
+    <string name="date_not_understood">Nije prepoznat datum; čuva se kao tekst.</string>
+    <string name="date_invalid">Ovakav datum ne postoji (npr. 30. februar).</string>
+    <string name="place">Mesto</string>
+
+    <string name="date_ymd">{d}. {m}. {y}.</string>
+    <string name="date_ym">{m}. {y}.</string>
+    <string name="date_y">{y}.</string>
+    <string name="date_about">oko %1$s</string>
+    <string name="date_estimated">proc. %1$s</string>
+    <string name="date_calculated">izrač. %1$s</string>
+    <string name="date_before">pre %1$s</string>
+    <string name="date_after">posle %1$s</string>
+    <string name="date_between">između %1$s i %2$s</string>
+    <string name="date_from_to">%1$s – %2$s</string>
+    <string name="date_from">od %1$s</string>
+    <string name="date_to">do %1$s</string>
+    <string name="date_julian_mark">%1$s (st. st.)</string>
+
+    <!-- Relatives -->
+    <string name="relatives">Rodbina</string>
+    <string name="parents">Roditelji</string>
+    <string name="children">Deca</string>
+    <string name="add_parent">Dodaj roditelja</string>
+    <string name="add_spouse">Dodaj partnera</string>
+    <string name="add_child">Dodaj dete</string>
+    <string name="choose_family">Dete kog para?</string>
+    <string name="family_with">Sa: %1$s</string>
+    <string name="family_single">Bez partnera</string>
+    <string name="family_edit">Zajednica</string>
+    <string name="family_married">Brak</string>
+    <string name="family_partners">Vanbračna zajednica</string>
+    <string name="family_engaged">Veridba</string>
+    <string name="family_unknown">Nepoznato</string>
+    <string name="family_marriage">Venčanje</string>
+    <string name="family_married_on">venčani %1$s</string>
+
+    <!-- Events -->
+    <string name="events">Događaji</string>
+    <string name="event_add">Dodaj događaj</string>
+    <string name="event_edit">Izmena događaja</string>
+    <string name="event_type">Vrsta</string>
+    <string name="event_custom_name">Naziv događaja</string>
+    <string name="event_description">Opis</string>
+    <string name="event_alternative">alternativno</string>
+    <string name="event_birth">Rođenje</string>
+    <string name="event_baptism">Krštenje</string>
+    <string name="event_death">Smrt</string>
+    <string name="event_burial">Sahrana</string>
+    <string name="event_marriage">Venčanje</string>
+    <string name="event_divorce">Razvod</string>
+    <string name="event_occupation">Zanimanje</string>
+    <string name="event_residence">Prebivalište</string>
+    <string name="event_custom">Drugo</string>
+
+    <!-- Photos and notes -->
+    <string name="photos">Fotografije</string>
+    <string name="photo_gallery">Iz galerije</string>
+    <string name="photo_camera">Fotografiši</string>
+    <string name="photo_set_primary">Postavi kao profilnu</string>
+    <string name="photo_remove">Ukloni fotografiju</string>
+    <string name="notes">Beleške</string>
+    <string name="note_add">Dodaj belešku</string>
+    <string name="note_edit">Izmena beleške</string>
+    <string name="note_hint">Beleška</string>
+</resources>

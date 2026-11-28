@@ -330,3 +330,7 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-11-28 | GEDCOM 5.5.1 kao podrazumevani izvoz | Najšira podrška u drugim programima |
 | 2026-11-28 | Vizuelni izvoz: PDF/SVG/PNG, bez JPG-a i bez uvoza iz slika | Vektor rešava problem velikog stabla, a slika nije struktuiran podatak |
 | 2026-11-28 | Dve varijante saradnje: bez servera (A) i Atlas Cloud (B, opciono) | A je besplatan i privatan, B nudi pozivnice i rad u realnom vremenu kad se to isplati |
+| 2026-11-28 | Room čuva svaki zapis kao red sa JSON-om iz `tree.json`, a ne tabelu po entitetu | Nova polja u modelu ne traže migraciju baze; sync i spajanje ionako rade zapis po zapis |
+| 2026-11-28 | Izmene stabla (`TreeEditor`), raspored, pretraga i parser datuma su u `core` | Web dobija isto ponašanje bez ponovnog pisanja |
+| 2026-11-28 | Jezik se bira i u aplikaciji, ne samo u sistemu | Na Androidu 7–12 nema sistemskog izbora po aplikaciji, a izbor latinica/ćirilica je bitan |
+| 2026-11-28 | Unos datuma prihvata slobodan tekst (srpski, engleski, GEDCOM) i pokazuje kako je shvaćen | Brže od biranja iz kalendara, a za genealogiju su česti delimični i približni datumi |

@@ -2,13 +2,13 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutna faza: 1** (iz faze 0 ostali su provera žiga i domen, ne blokiraju kod)
+> **Trenutna faza: 2** (iz faze 0 ostali su provera žiga i domen, ne blokiraju kod)
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | 🔄 ostali žig i domen |
-| 1 | MVP Android, offline | 🔄 u toku |
-| 2 | Uvoz i izvoz podataka | ⏳ |
+| 1 | MVP Android, offline | ✅ |
+| 2 | Uvoz i izvoz podataka | 🔄 u toku |
 | 3 | Vizuelni izvoz (PDF, SVG, PNG) | ⏳ |
 | 4 | Google Drive sync | ⏳ |
 | 5 | Objava na Google Play-u | ⏳ |
@@ -44,15 +44,22 @@
 - [x] Model podataka u `core`: Person, Family, FamilyChild, Event, GenDate, Place, Media, Note (SPEC §5)
   - Uz model: čitanje i pisanje `tree.json` (`TreeJson`), provera ispravnosti (`validate`), pravilo za živu osobu (`isLiving`), ID-jevi i vremenske oznake.
 - [x] JSON Schema za `tree.json` u `spec/schema/` (test proverava da se slaže sa `TreeJson`)
-- [ ] Room baza i repozitorijum
-- [ ] Unos, izmena i brisanje osoba (tombstone), i brze akcije "dodaj roditelja / supružnika / dete"
-- [ ] Profil osobe: događaji, fotografije, beleške
+- [x] Room baza i repozitorijum
+  - Svaki zapis je red sa svojim `tree.json` oblikom (JSON), pa nova polja u modelu ne traže migraciju baze. Otvoreno stablo se drži i u memoriji.
+- [x] Unos, izmena i brisanje osoba (tombstone), i brze akcije "dodaj roditelja / supružnika / dete"
+  - Logika je u `core` (`TreeEditor`), da je web koristi istu.
+- [x] Profil osobe: događaji, fotografije, beleške
+  - Fotografije iz galerije ili kamere, čuvaju se kao `media/<sha256>.<ext>`.
 - [x] Raspored stabla u `core` (preci, potomci, peščani sat)
-- [ ] Prikaz stabla u Compose-u: zoom, pomeranje, kućna osoba
-- [ ] Pretraga sa normalizacijom imena (ćirilica, latinica, dijakritici)
-- [ ] Prevodi: engleski, srpski (latinica), srpski (ćirilica)
+- [x] Prikaz stabla u Compose-u: zoom, pomeranje, kućna osoba
+  - Dodir na osobu je postavlja u centar, dodir na centralnu otvara profil. Broj generacija 1–10.
+- [x] Pretraga sa normalizacijom imena (ćirilica, latinica, dijakritici)
+- [x] Prevodi: engleski, srpski (latinica), srpski (ćirilica)
+  - Ćirilica se generiše iz latinice: `python3 tools/latin_to_cyrillic.py`. Jezik se bira u aplikaciji (Podešavanja), a na Androidu 13+ i u sistemskim podešavanjima.
 
 **Gotovo kad:** stablo od 3 generacije može da se napravi, prikaže i pretražuje bez interneta.
+
+✅ Proverava `PhaseOneFlowTest` (UI test kroz pravu aplikaciju). Aplikacija nema dozvolu za internet, pa offline rad važi po konstrukciji.
 
 ## Faza 2: Uvoz i izvoz podataka
 
