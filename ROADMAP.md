@@ -30,7 +30,10 @@
 - [x] Git repozitorijum i prvi commit
 - [x] Šablon prebaciti na Jetpack Compose i dodati `MainActivity` (prazan ekran "Family Tree Atlas")
 - [ ] Provera žiga "Family Tree Atlas" (EUIPO / TMview / USPTO)
-- [ ] Kupiti domen `familytreeatlas.app` (najkasnije pre faze 5), opciono i `.com`
+  - ✅ USPTO (28. 11. 2026): nema živih žigova "Family Tree Atlas", "Tree Atlas" ni "Family Atlas". "FAMILY ATLAS" (Parsons Technology, klasa 9, genealoške mape) je poništen 2003, a "ANCESTRAL ATLAS" je takođe poništen.
+  - ⚠️ RootsMagic i dalje prodaje program **Family Atlas** (genealoške mape, Windows). Registrovan žig nema, ali korišćenje imena može da mu da prava i bez registracije (common law). Ime je blisko, a oblast ista.
+  - [ ] TMview (pokriva EUIPO i Srbiju) ručno: pretraga "family tree atlas" i "family atlas", klase 9, 42 i 45
+- [ ] Kupiti domen `familytreeatlas.app` (najkasnije pre faze 5), opciono i `.com` (oba slobodna 28. 11. 2026, RDAP)
 
 **Gotovo kad:** aplikacija se pokreće na telefonu sa Compose ekranom, a kod je u git-u.
 
