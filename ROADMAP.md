@@ -2,11 +2,11 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutna faza: 3** (iz faze 0 ostali su provera žiga i domen, ne blokiraju kod)
+> **Trenutna faza: 3** (iz faze 0 ostala je provera žiga; domen i server su u odeljku [Kasnije (TODO)](#kasnije-todo))
 
 | Faza | Cilj | Status |
 |---|---|---|
-| 0 | Osnova projekta | 🔄 ostali žig i domen |
+| 0 | Osnova projekta | 🔄 ostala provera žiga |
 | 1 | MVP Android, offline | ✅ |
 | 2 | Uvoz i izvoz podataka | ✅ (prave GEDCOM izvoze treba dodati u testove) |
 | 3 | Vizuelni izvoz (PDF, SVG, PNG) | 🔄 u toku |
@@ -16,7 +16,7 @@
 | 7 | Web PWA | ⏳ |
 | 8 | Deljeno stablo bez servera (Drive) | ⏳ |
 | 9 | Donacije | ⏳ |
-| 10 | Atlas Cloud (server, opciono) | ⏳ |
+| 10 | Atlas Cloud (server) | ⏸ kasnije (TODO) |
 | 11 | Dalje | ⏳ |
 
 ---
@@ -33,7 +33,7 @@
   - ✅ USPTO (28. 11. 2026): nema živih žigova "Family Tree Atlas", "Tree Atlas" ni "Family Atlas". "FAMILY ATLAS" (Parsons Technology, klasa 9, genealoške mape) je poništen 2003, a "ANCESTRAL ATLAS" je takođe poništen.
   - ⚠️ RootsMagic i dalje prodaje program **Family Atlas** (genealoške mape, Windows). Registrovan žig nema, ali korišćenje imena može da mu da prava i bez registracije (common law). Ime je blisko, a oblast ista.
   - [ ] TMview (pokriva EUIPO i Srbiju) ručno: pretraga "family tree atlas" i "family atlas", klase 9, 42 i 45
-- [ ] Kupiti domen `familytreeatlas.app` (najkasnije pre faze 5), opciono i `.com` (oba slobodna 28. 11. 2026, RDAP)
+- [x] Domen odložen: za sada besplatna adresa, a `familytreeatlas.app` se kupuje kasnije (vidi [Kasnije (TODO)](#kasnije-todo))
 
 **Gotovo kad:** aplikacija se pokreće na telefonu sa Compose ekranom, a kod je u git-u.
 
@@ -106,8 +106,8 @@
 
 ## Faza 5: Objava na Google Play-u
 
-- [ ] Domen `familytreeatlas.app` i jednostavan sajt sa politikom privatnosti (`/privacy`)
-- [ ] Potvrda domena u Search Console-u i OAuth verifikacija (brand)
+- [ ] Jednostavan sajt sa politikom privatnosti (`/privacy`) na besplatnoj adresi (Cloudflare Pages `*.pages.dev` ili GitHub Pages)
+- [ ] OAuth u režimu "Testing" za zatvoreno testiranje (bez potvrde domena); potvrda brenda i domena tek sa pravim domenom
 - [ ] Data safety formular (SPEC §14, pitanje 2)
 - [ ] Ikonica, screenshot-ovi, opis (EN + SR), naslov "Family Tree Atlas: Genealogy"
 - [ ] Potpisivanje (Play App Signing) i release build sa R8
@@ -138,7 +138,7 @@
 - [ ] IndexedDB (Dexie), service worker, instalacija kao aplikacija
 - [ ] Iste funkcije kao Android: stablo, profil, pretraga, uvoz i izvoz, spajanje
 - [ ] Google Identity Services i Drive sync
-- [ ] Hosting na `familytreeatlas.app`
+- [ ] Hosting na besplatnoj adresi, a na `familytreeatlas.app` čim se domen kupi (pre nego što web dobije korisnike: lokalni podaci u browseru vezani su za adresu)
 
 **Gotovo kad:** isto stablo se uređuje na telefonu i u browseru, i sinhronizuje se preko Drive-a.
 
@@ -158,9 +158,9 @@
 - [ ] Ko-fi / GitHub Sponsors na webu
 - [ ] Ekran "Podrži projekat"
 
-## Faza 10: Atlas Cloud (server, opciono)
+## Faza 10: Atlas Cloud (server) — kasnije
 
-> Kreće tek kad donacije ili broj korisnika to opravdaju.
+> **TODO za kasnije verzije.** Prve verzije dele stablo samo fajlovima. Kreće tek kad je aplikacija istestirana i kad donacije ili broj korisnika to opravdaju.
 
 - [ ] Supabase projekat u EU (Frankfurt) i DPA
 - [ ] Šema: `trees`, `tree_members`, `invites`, `records`, i Row Level Security
@@ -178,3 +178,14 @@
 - [ ] Tabela nadimaka za poređenje imena (Jovan = Jova = Joca, Milica = Mica)
 - [ ] Lepeza predaka (fan chart)
 - [ ] Zaključavanje aplikacije biometrijom
+
+## Kasnije (TODO)
+
+Odloženo dok se aplikacija ne istestira (odluka 28. 11. 2026):
+
+- [ ] **Domen.** Kupiti `familytreeatlas.app` (opciono i `.com`) za par meseci, posle testiranja. Oba su bila slobodna 28. 11. 2026, ali do kupovine neko može da ih zauzme.
+  - Do tada: besplatna adresa za sajt i politiku privatnosti.
+  - Pri prelasku: novi URL politike privatnosti u Play Console-u, OAuth consent screen i potvrda u Search Console-u, adresa weba (stara ostaje kao preusmerenje).
+  - Paket `app.familytreeatlas` se ne menja: ne zavisi od domena.
+- [ ] **Deljenje preko servera** (Atlas Cloud, faza 10): pozivnice na bilo koji mejl, uloge, izmene skoro u realnom vremenu.
+  - Do tada se stablo deli fajlovima: izvoz `.fta.zip`/`.ged` (radi već sada), pa "Pošalji stablo" i "Spoji sa mojim stablom" (faza 6).

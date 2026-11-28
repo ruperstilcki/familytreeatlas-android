@@ -30,10 +30,17 @@
 | Ime aplikacije | Family Tree Atlas |
 | Naslov na Google Play-u | Family Tree Atlas: Genealogy (28/30 znakova) |
 | Paket (applicationId) | `app.familytreeatlas` (ne može da se menja posle prve objave) |
-| Domeni | `familytreeatlas.app` (glavni, za web, politiku privatnosti i OAuth), `familytreeatlas.com` (opciono) |
-| Web aplikacija | `https://familytreeatlas.app` |
+| Adresa (za sada) | Besplatna: `familytreeatlas.pages.dev` (Cloudflare Pages) ili GitHub Pages, za sajt i politiku privatnosti |
+| Domeni (kasnije) | `familytreeatlas.app` (glavni), `familytreeatlas.com` (opciono): kupuju se posle testiranja aplikacije |
+| Web aplikacija | na besplatnoj adresi, kasnije `https://familytreeatlas.app` |
 
-Domen mora da se kupi pre prve objave na Play-u. Pre objave sve može da se menja.
+**Domen može da se promeni i posle objave.** Paket (`applicationId`) ne zavisi od domena i ostaje isti. Pri prelasku se menjaju:
+- URL politike privatnosti u Play Console-u (menja se bilo kad);
+- OAuth podešavanja (domen na consent screen-u i potvrda u Search Console-u);
+- adresa web aplikacije.
+
+Web treba preseliti pre nego što dobije korisnike, jer su lokalni podaci u browseru vezani za adresu sajta. Stara besplatna adresa može da ostane kao preusmerenje na novu.
+⚠️ Dok se ne kupi, neko drugi može da zauzme `familytreeatlas.app` (oba domena slobodna 28. 11. 2026).
 
 ## 4. Platforme i arhitektura
 
@@ -278,7 +285,9 @@ Za svako polje koje se razlikuje korisnik bira **moje**, **njegovo** ili **oba**
    - Uslov: oba korisnika imaju Google nalog.
    - ⚠️ **Rizik, proverava se prototipom pre implementacije (faza 8):** sa `drive.file` scope-om aplikacija primaoca mora jednom da dobije dozvolu za deljeni fajl. Na webu to radi Google Picker, ali on nema nativnu Android verziju. Treba proveriti i da li se dozvola data na webu prenosi na Android aplikaciju istog Cloud projekta.
 
-### Varijanta B: sa serverom ("Atlas Cloud", opciono)
+### Varijanta B: sa serverom ("Atlas Cloud", kasnije)
+
+> **Nije u prvim verzijama.** Dok se aplikacija ne istestira, stablo se deli samo fajlovima (varijanta A). Ovo je TODO za kasnije verzije (ROADMAP, faza 10 i „Kasnije“).
 
 - **Supabase** (Postgres, Auth, Row Level Security), region EU (Frankfurt). Otvorenog je koda, pa može da se hostuje i samostalno.
 - **Tok rada:** prijava (Google ili link na mejl), zatim "Pozovi" i unos **bilo kog** mejla. Pozvani dobija link i posle prijave vidi stablo.
@@ -296,9 +305,9 @@ Za svako polje koje se razlikuje korisnik bira **moje**, **njegovo** ili **oba**
 
 ## 11. Privatnost, bezbednost i pravno
 
-- **Politika privatnosti** na `https://familytreeatlas.app/privacy`. Obavezna je za Play i za Google OAuth.
+- **Politika privatnosti** na adresi sajta (`/privacy`): za sada na besplatnoj adresi, kasnije `https://familytreeatlas.app/privacy`. Obavezna je za Play i za Google OAuth.
 - **Data safety:** u varijanti A podaci idu samo na uređaj i na korisnikov Drive, pa je očekivani odgovor "ne prikupljamo podatke". ⚠️ Pre objave to treba proveriti u Google-ovim pravilima za Data safety. Varijanta B menja odgovor.
-- **Google OAuth:** consent screen sa imenom i logom aplikacije, a domen `familytreeatlas.app` mora da bude potvrđen u Search Console-u. `drive.file` ne traži bezbednosnu proveru (CASA).
+- **Google OAuth:** consent screen sa imenom i logom aplikacije. U režimu "Testing" (do 100 test korisnika) potvrda domena nije potrebna. Za javnu objavu sa Drive sync-om domen sa politikom privatnosti mora da bude potvrđen u Search Console-u. `drive.file` ne traži bezbednosnu proveru (CASA).
 - **Žive osobe:** opcija "sakrij žive osobe" pri izvozu i deljenju (8.4).
 - **Bez naloga i bez servera** u osnovnoj varijanti: nema baze sa ličnim podacima koja bi mogla da procuri.
 
@@ -341,3 +350,6 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-11-28 | Unos datuma prihvata slobodan tekst (srpski, engleski, GEDCOM) i pokazuje kako je shvaćen | Brže od biranja iz kalendara, a za genealogiju su česti delimični i približni datumi |
 | 2026-11-28 | Nepoznati GEDCOM podaci se čuvaju uz zapis kome pripadaju, a ne u jednom bloku za ceo fajl | Ostaju uz osobu i kad se ona menja, i vraćaju se na isto mesto pri izvozu |
 | 2026-11-28 | Ćirilica se generiše iz latinice skriptom (`tools/latin_to_cyrillic.py`) | Jedan izvor teksta, bez ručnog prepisivanja i grešaka |
+| 2026-11-28 | Domen se kupuje kasnije, posle testiranja; do tada besplatna adresa (Cloudflare Pages ili GitHub Pages) | Domen ne utiče na aplikaciju i može da se promeni i posle objave |
+| 2026-11-28 | Deljenje preko servera (Atlas Cloud) ide u kasnije verzije; prve verzije dele stablo fajlovima | Prvo istestirati aplikaciju, pa tek onda dodavati nove funkcije |
+| 2026-11-28 | "Grana" u vizuelnom izvozu znači očevu ili majčinu lozu (preci preko jednog roditelja) | "Potomci osobe X" su već poseban opseg |
