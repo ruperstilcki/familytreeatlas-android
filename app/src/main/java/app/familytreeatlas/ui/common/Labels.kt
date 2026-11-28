@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalResources
 import app.familytreeatlas.R
+import app.familytreeatlas.core.chart.BoxText
 import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.DateQualifier
 import app.familytreeatlas.core.model.Event
@@ -81,6 +82,13 @@ class Labels(private val res: Resources) {
     }
 
     fun name(p: Person?): String = p?.fullName ?: res.getString(R.string.person_unnamed)
+
+    /** The three lines of a chart box, as on screen. */
+    fun box(index: TreeIndex, personId: String): BoxText {
+        val p = index.person(personId)
+        val given = p?.givenNames?.takeIf { it.isNotBlank() } ?: if (p?.surname.isNullOrBlank()) name(p) else ""
+        return BoxText(given, p?.surname.orEmpty(), lifeSpan(index, personId), p?.sex ?: Sex.U)
+    }
 
     fun eventType(e: Event): String = e.customType?.takeIf { e.type == EventType.CUSTOM } ?: eventType(e.type)
 

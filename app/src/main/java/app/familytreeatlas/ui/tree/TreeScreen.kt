@@ -77,7 +77,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
 /** Box size on screen and in exports: three short lines of text. */
-val TREE_STYLE = LayoutStyle(boxWidth = 168.0, boxHeight = 72.0)
+val TREE_STYLE: LayoutStyle = app.familytreeatlas.core.chart.ChartText.STYLE
 
 data class TreeUiState(
     val treeId: String,
@@ -148,7 +148,7 @@ fun TreeScreen(
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.export_tree)) },
                                 leadingIcon = { Icon(Icons.Default.Share, null) },
-                                onClick = { menu = false; exportVm.open() },
+                                onClick = { menu = false; exportVm.open(s?.rootId) },
                             )
                         }
                     }

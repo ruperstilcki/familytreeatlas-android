@@ -254,6 +254,10 @@ private class Ancestors(val index: TreeIndex, val s: LayoutStyle, val maxUp: Int
  * Descendants: each person with their partners to the right, and the children of each
  * partnership below. A first partner is joined by a line between the boxes; later partners by
  * a bracket under the row.
+ *
+ * Subtrees are packed by their contours (Reingold-Tilford style): a sibling's subtree moves left
+ * until it would touch the one before it in *some* row, so a shallow branch can sit above the
+ * wide generations of its neighbour. This keeps posters of large trees much narrower.
  */
 private class Descendants(val index: TreeIndex, val s: LayoutStyle, val maxDown: Int) {
     private class Union(val spouseId: String?, val spouseRepeated: Boolean, val children: List<Node>)
@@ -262,13 +266,20 @@ private class Descendants(val index: TreeIndex, val s: LayoutStyle, val maxDown:
         val spouseCount = unions.count { it.spouseId != null }
         val children = unions.flatMap { it.children }
         var rowWidth = 0.0
-        var childrenWidth = 0.0
-        var width = 0.0
+
+        // Relative placement, filled by shape(): row start, child offsets, and per-row extents.
+        var rowLeft = 0.0
+        var childOffsets = DoubleArray(0)
+        val contour = mutableListOf<DoubleArray>() // [left, right] per row, row 0 = this person
     }
 
     private val seen = HashSet<String>()
 
-    fun place(rootId: String, left: Double, out: Canvas): Double = place(build(rootId, 0, emptySet()), left, out)
+    fun place(rootId: String, left: Double, out: Canvas): Double {
+        val root = build(rootId, 0, emptySet())
+        shape(root)
+        return placeAt(root, left, out)
+    }
 
     private fun build(id: String, gen: Int, path: Set<String>): Node {
         val repeated = !seen.add(id)
@@ -285,18 +296,50 @@ private class Descendants(val index: TreeIndex, val s: LayoutStyle, val maxDown:
         }
         val node = Node(id, gen, repeated, more = hasChildren && unions.none { it.children.isNotEmpty() }, unions)
         node.rowWidth = s.boxWidth * (1 + node.spouseCount) + s.spouseGap * node.spouseCount
-        node.childrenWidth = node.children.sumOf { it.width } + s.siblingGap * (node.children.size - 1).coerceAtLeast(0)
-        node.width = max(node.rowWidth, node.childrenWidth)
         return node
     }
 
-    private fun place(n: Node, left: Double, out: Canvas): Double {
+    /** Bottom-up: packs the children's subtrees by contour and centres the row over them. */
+    private fun shape(n: Node) {
+        n.children.forEach { shape(it) }
+        val rows = mutableListOf<DoubleArray>() // contour of the children, row 0 = children's row
+        n.childOffsets = DoubleArray(n.children.size)
+        n.children.forEachIndexed { i, k ->
+            var offset = 0.0
+            if (rows.isNotEmpty()) {
+                offset = Double.NEGATIVE_INFINITY
+                for (d in 0 until minOf(rows.size, k.contour.size)) offset = max(offset, rows[d][1] + s.siblingGap - k.contour[d][0])
+            }
+            n.childOffsets[i] = offset
+            k.contour.forEachIndexed { d, (l, r) ->
+                if (d < rows.size) {
+                    rows[d][0] = min(rows[d][0], l + offset)
+                    rows[d][1] = max(rows[d][1], r + offset)
+                } else {
+                    rows += doubleArrayOf(l + offset, r + offset)
+                }
+            }
+        }
+        if (n.children.isNotEmpty()) {
+            fun personCenter(i: Int) = n.childOffsets[i] + n.children[i].rowLeft + s.boxWidth / 2
+            val center = (personCenter(0) + personCenter(n.children.lastIndex)) / 2
+            // The couple's midpoint (or the person, if single) goes over the children.
+            val anchor = if (n.unions.firstOrNull()?.spouseId != null) s.boxWidth + s.spouseGap / 2 else s.boxWidth / 2
+            n.rowLeft = center - anchor
+        }
+        n.contour.clear()
+        n.contour += doubleArrayOf(n.rowLeft, n.rowLeft + n.rowWidth)
+        n.contour += rows
+    }
+
+    /** Top-down: absolute positions, boxes and connector lines. Returns the person's centre x. */
+    private fun placeAt(n: Node, origin: Double, out: Canvas): Double {
         val y = rowY(s, n.gen)
-        val rowLeft = left + (n.width - n.rowWidth) / 2
+        val rowLeft = origin + n.rowLeft
         val personCx = rowLeft + s.boxWidth / 2
         out.boxes += LayoutBox(n.id, rowLeft, y, n.gen, isRoot = n.gen == 0, repeated = n.repeated, moreBelow = n.more)
 
-        var childX = left + (n.width - n.childrenWidth) / 2
+        var childIndex = 0
         var spouseIndex = 0
         n.unions.forEachIndexed { unionIndex, u ->
             // Where the line to this union's children starts.
@@ -322,7 +365,7 @@ private class Descendants(val index: TreeIndex, val s: LayoutStyle, val maxDown:
             }
 
             if (u.children.isNotEmpty()) {
-                val centers = u.children.map { c -> place(c, childX, out).also { childX += c.width + s.siblingGap } }
+                val centers = u.children.map { c -> placeAt(c, origin + n.childOffsets[childIndex++], out) }
                 val barY = y + s.boxHeight + s.generationGap / 2 + 4.0 * unionIndex
                 val childTop = rowY(s, n.gen + 1)
                 out.line(drop.x, drop.y, drop.x, barY)

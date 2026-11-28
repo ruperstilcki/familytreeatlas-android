@@ -179,4 +179,46 @@
     <string name="csv_death_place">Mesto smrti</string>
     <string name="csv_parent">Roditelj %1$d</string>
     <string name="csv_partners">Partneri</string>
+
+    <!-- Visual export -->
+    <string name="export_section_data">Podaci</string>
+    <string name="export_section_charts">Prikazi stabla</string>
+    <string name="export_svg">Slika stabla (.svg)</string>
+    <string name="export_svg_hint">Oštra pri svakom uvećanju; otvara se u veb pregledaču</string>
+    <string name="export_pdf_poster">Poster (.pdf)</string>
+    <string name="export_pdf_poster_hint">Jedna velika strana, ili A4/A3 listovi za lepljenje</string>
+    <string name="export_pdf_book">Porodična knjiga (.pdf)</string>
+    <string name="export_pdf_book_hint">Tekstualni izveštaj po generacijama</string>
+    <string name="export_png">Slika (.png)</string>
+    <string name="export_png_hint">Za Viber ili WhatsApp; najviše 8192 piksela</string>
+    <string name="export_hide_living">Sakrij žive osobe</string>
+    <string name="export_hide_living_hint">Prikazuju se samo kao „Živa osoba“, bez imena, datuma i fotografija</string>
+    <string name="living_person">Živa osoba</string>
+    <string name="export_save">Sačuvaj</string>
+    <string name="chart_options">Šta prikazati</string>
+    <string name="scope_whole">Celo stablo</string>
+    <string name="scope_ancestors">Preci: %1$s</string>
+    <string name="scope_descendants">Potomci: %1$s</string>
+    <string name="scope_generations">Generacije oko: %1$s</string>
+    <string name="scope_branch_first">Očeva loza: %1$s</string>
+    <string name="scope_branch_second">Majčina loza: %1$s</string>
+    <string name="chart_generations">Generacija</string>
+    <string name="chart_generations_all">sve</string>
+    <string name="poster_layout">Raspored</string>
+    <string name="poster_single">Jedna velika strana</string>
+    <string name="poster_a4">A4 listovi</string>
+    <string name="poster_a3">A3 listovi</string>
+    <string name="poster_overview">Pregled: gde ide koji list. Listovi se preklapaju 1 cm.</string>
+    <string name="poster_sheet">List %1$s · red %2$d od %3$d, kolona %4$d od %5$d</string>
+    <string name="poster_glue">sledeći list zalepiti preko isprekidane linije</string>
+    <string name="book_generation">Generacija %1$d</string>
+    <string name="book_partner">Partner</string>
+    <string name="book_made_with">Napravljeno u aplikaciji Family Tree Atlas</string>
+    <plurals name="export_pages">
+        <item quantity="one">Sačuvano: %d strana.</item>
+        <item quantity="few">Sačuvano: %d strane.</item>
+        <item quantity="other">Sačuvano: %d strana.</item>
+    </plurals>
+    <string name="export_png_small">Sačuvano, ali stablo je preveliko za oštru sliku. Za štampu koristite PDF ili SVG.</string>
+    <string name="export_poster_scaled">Sačuvano. Stablo je veće nego što PDF strana sme da bude (oko 5 m), pa je smanjeno na %1$d%%; za punu veličinu izaberite A4 ili A3 listove.</string>
 </resources>

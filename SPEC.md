@@ -222,8 +222,8 @@ media/           fotografije, imenovane po sha256
 
 ### 8.3 Veliko stablo (vizuelni izvoz)
 
-- **Opseg izvoza**: celo stablo, preci osobe X, potomci osobe X, N generacija ili izabrana grana.
-- **PDF poster**: vektorski, pa se ne mutira pri uvećanju. Dve opcije su jedna velika stranica (do oko 5 × 5 m, za štampariju) ili podela na A4/A3 listove sa oznakama za lepljenje.
+- **Opseg izvoza**: celo stablo, preci osobe X, potomci osobe X, N generacija oko osobe X (oba smera) ili grana (očeva ili majčina loza osobe X).
+- **PDF poster**: vektorski, pa se ne mutira pri uvećanju. Dve opcije su jedna velika stranica (do oko 5 × 5 m, za štampariju; veće stablo se smanjuje) ili podela na A4/A3 listove u punoj veličini, sa preklapanjem od 1 cm, oznakama za lepljenje i mapom sklapanja na prvoj strani. Prazni listovi se ne štampaju.
 - **PDF "porodična knjiga"**: tekstualni izveštaj po generacijama i osobama. Veličina nije ograničena, samo ima više strana.
 - **SVG**: generiše ga `core` iz istog rasporeda kao prikaz na ekranu.
 - **PNG**: najviše oko 8192 px po dužoj strani, zbog memorije telefona i limita canvas-a u browseru. Iznad toga aplikacija nudi PDF ili SVG.

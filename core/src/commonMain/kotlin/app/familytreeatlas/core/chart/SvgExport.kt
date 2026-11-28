@@ -23,6 +23,9 @@ data class ChartColors(
 
 /** Font sizes and text positions in layout units, shared by SVG and the Android renderer. */
 object ChartText {
+    /** Box size for three short lines of text, used on screen and in every export. */
+    val STYLE = app.familytreeatlas.core.layout.LayoutStyle(boxWidth = 168.0, boxHeight = 72.0)
+
     const val PADDING = 8.0
     const val NAME_SIZE = 13.0
     const val YEARS_SIZE = 11.0

@@ -187,4 +187,45 @@
     <string name="csv_death_place">Death place</string>
     <string name="csv_parent">Parent %1$d</string>
     <string name="csv_partners">Partners</string>
+
+    <!-- Visual export -->
+    <string name="export_section_data">Data</string>
+    <string name="export_section_charts">Charts</string>
+    <string name="export_svg">Chart image (.svg)</string>
+    <string name="export_svg_hint">Sharp at any zoom; opens in a web browser</string>
+    <string name="export_pdf_poster">Poster (.pdf)</string>
+    <string name="export_pdf_poster_hint">One large page, or A4/A3 sheets to tape together</string>
+    <string name="export_pdf_book">Family book (.pdf)</string>
+    <string name="export_pdf_book_hint">Text report by generations</string>
+    <string name="export_png">Picture (.png)</string>
+    <string name="export_png_hint">For Viber or WhatsApp; at most 8192 pixels</string>
+    <string name="export_hide_living">Hide living persons</string>
+    <string name="export_hide_living_hint">They appear only as “Living person”, without names, dates or photos</string>
+    <string name="living_person">Living person</string>
+    <string name="export_save">Save</string>
+    <string name="chart_options">What to show</string>
+    <string name="scope_whole">Whole tree</string>
+    <string name="scope_ancestors">Ancestors of %1$s</string>
+    <string name="scope_descendants">Descendants of %1$s</string>
+    <string name="scope_generations">Generations around %1$s</string>
+    <string name="scope_branch_first">Father\'s line of %1$s</string>
+    <string name="scope_branch_second">Mother\'s line of %1$s</string>
+    <string name="chart_generations">Generations</string>
+    <string name="chart_generations_all">all</string>
+    <string name="poster_layout">Layout</string>
+    <string name="poster_single">One large page</string>
+    <string name="poster_a4">A4 sheets</string>
+    <string name="poster_a3">A3 sheets</string>
+    <string name="poster_overview">Overview: where each sheet goes. Sheets overlap by 1 cm.</string>
+    <string name="poster_sheet">Sheet %1$s · row %2$d of %3$d, column %4$d of %5$d</string>
+    <string name="poster_glue">tape the next sheet over the dashed line</string>
+    <string name="book_generation">Generation %1$d</string>
+    <string name="book_partner">Partner</string>
+    <string name="book_made_with">Made with Family Tree Atlas</string>
+    <plurals name="export_pages">
+        <item quantity="one">Saved: %d page.</item>
+        <item quantity="other">Saved: %d pages.</item>
+    </plurals>
+    <string name="export_png_small">Saved, but the tree is too large for a sharp picture. For printing, use PDF or SVG.</string>
+    <string name="export_poster_scaled">Saved. The tree is larger than a PDF page can be (about 5 m), so it was scaled to %1$d%%; for full size, use A4 or A3 sheets.</string>
 </resources>

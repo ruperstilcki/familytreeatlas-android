@@ -2,14 +2,14 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutna faza: 3** (iz faze 0 ostala je provera žiga; domen i server su u odeljku [Kasnije (TODO)](#kasnije-todo))
+> **Trenutna faza: testiranje** faza 1–3 na telefonu, pa faza 4 (iz faze 0 ostala je provera žiga; domen i server su u odeljku [Kasnije (TODO)](#kasnije-todo))
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | 🔄 ostala provera žiga |
 | 1 | MVP Android, offline | ✅ |
 | 2 | Uvoz i izvoz podataka | ✅ (prave GEDCOM izvoze treba dodati u testove) |
-| 3 | Vizuelni izvoz (PDF, SVG, PNG) | 🔄 u toku |
+| 3 | Vizuelni izvoz (PDF, SVG, PNG) | ✅ (skupljanje testera je na tebi) |
 | 4 | Google Drive sync | ⏳ |
 | 5 | Objava na Google Play-u | ⏳ |
 | 6 | Spajanje stabala | ⏳ |
@@ -82,15 +82,21 @@
 
 ## Faza 3: Vizuelni izvoz
 
-- [ ] Dijalog za izbor opsega: celo stablo, preci, potomci, N generacija, grana
-- [ ] SVG izvoz (iz `core` rasporeda)
-- [ ] PDF poster: jedna velika stranica, ili A4/A3 listovi sa oznakama za lepljenje
-- [ ] PDF "porodična knjiga" (tekstualni izveštaj)
-- [ ] PNG izvoz sa limitom od oko 8192 px i crtanjem u delovima
-- [ ] Opcija "sakrij žive osobe" (SPEC §8.4)
+- [x] Dijalog za izbor opsega: celo stablo, preci, potomci, N generacija, grana
+  - Grana = očeva ili majčina loza osobe u centru prikaza. Celo stablo = stabla potomaka od svih najstarijih predaka, složena u redove.
+- [x] SVG izvoz (iz `core` rasporeda)
+- [x] PDF poster: jedna velika stranica, ili A4/A3 listovi sa oznakama za lepljenje
+  - Jedna strana najviše 14 400 pt (oko 5 m), veće stablo se smanjuje. Listovi su 1:1, preklapaju se 1 cm, prazni se preskaču, a prva strana je mapa sklapanja.
+- [x] PDF "porodična knjiga" (tekstualni izveštaj)
+- [x] PNG izvoz sa limitom od oko 8192 px i crtanjem u delovima
+  - Sopstveni PNG enkoder upisuje traku po traku. Kad je stablo preveliko za oštru sliku, aplikacija predlaže PDF ili SVG.
+- [x] Opcija "sakrij žive osobe" (SPEC §8.4), za sve formate, i podatke i prikaze
+- [x] Raspored potomaka zbijen po konturama (Reingold–Tilford): celo stablo od 600 osoba je 17% uže
 - [ ] Početi sa skupljanjem testera za fazu 5 (potrebno ≥12)
 
 **Gotovo kad:** stablo od 500+ osoba se izveze u PDF bez pada aplikacije i odštampa se čitko.
+
+✅ `VisualExportTest` na uređaju, stablo od 600 osoba: A4 poster (138 listova, nazivi 13 pt, bez praznih listova) 0,3 s; jedna strana u razmeri 0,6 (nazivi ~8 pt) 0,1 s; porodična knjiga 77 strana; PNG i SVG. Pravu štampu treba proveriti ručno.
 
 ## Faza 4: Google Drive sync
 

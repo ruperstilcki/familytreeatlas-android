@@ -25,7 +25,7 @@ LETTERS = dict(zip(
 # Words in which lj/nj/dž are two separate letters.
 EXCEPTIONS = {"nadživeti": "надживети", "konjunkcija": "конјункција", "injekcija": "инјекција"}
 
-PROTECTED = re.compile(r"(<[^>]+>|%\d+\$[sd]|%[sd]|\{[a-z]+\}|\b[A-Z]{2,}\b|\\n|\\'|&[a-z]+;|\.[a-z]+(?:\.[a-z]+)*\b)")
+PROTECTED = re.compile(r"(<[^>]+>|%\d+\$[sd]|%[sd]|\{[a-z]+\}|\b[A-Z]{2,}\b|\b[A-Z]\d+\b|\\n|\\'|&[a-z]+;|\.[a-z]+(?:\.[a-z]+)*\b)")
 # Names that stay in Latin script in Cyrillic text (products, programs, the app itself).
 KEEP = {"Family", "Tree", "Atlas", "MyHeritage", "Ancestry", "FamilySearch", "Gramps", "Excel", "LibreOffice",
         "Windows", "Google", "Drive", "Viber", "WhatsApp", "Android", "Play"}
