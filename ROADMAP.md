@@ -1,0 +1,160 @@
+# Family Tree Atlas: roadmap
+
+> Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
+> Faze idu redom, a svaka se završava aplikacijom koja radi.
+> **Trenutna faza: 0**
+
+| Faza | Cilj | Status |
+|---|---|---|
+| 0 | Osnova projekta | 🔄 u toku |
+| 1 | MVP Android, offline | ⏳ |
+| 2 | Uvoz i izvoz podataka | ⏳ |
+| 3 | Vizuelni izvoz (PDF, SVG, PNG) | ⏳ |
+| 4 | Google Drive sync | ⏳ |
+| 5 | Objava na Google Play-u | ⏳ |
+| 6 | Spajanje stabala | ⏳ |
+| 7 | Web PWA | ⏳ |
+| 8 | Deljeno stablo bez servera (Drive) | ⏳ |
+| 9 | Donacije | ⏳ |
+| 10 | Atlas Cloud (server, opciono) | ⏳ |
+| 11 | Dalje | ⏳ |
+
+---
+
+## Faza 0: Osnova projekta
+
+- [x] Izbor imena: **Family Tree Atlas** (SPEC §3, §15)
+- [x] SPEC.md i ROADMAP.md
+- [x] Preimenovanje projekta i paketa u `app.familytreeatlas`
+- [x] Preimenovanje foldera projekta u `FamilyTreeAtlas`
+- [ ] Git repozitorijum i prvi commit
+- [ ] Šablon prebaciti na Jetpack Compose i dodati `MainActivity` (prazan ekran "Family Tree Atlas")
+- [ ] Provera žiga "Family Tree Atlas" (EUIPO / TMview / USPTO)
+- [ ] Kupiti domen `familytreeatlas.app` (najkasnije pre faze 5), opciono i `.com`
+
+**Gotovo kad:** aplikacija se pokreće na telefonu sa Compose ekranom, a kod je u git-u.
+
+## Faza 1: MVP Android, offline
+
+- [ ] `core` modul (Kotlin Multiplatform, mete Android + JS) i rani prototip: build za JS i poziv iz malog JS test fajla (SPEC §14, rizik 3)
+- [ ] Model podataka u `core`: Person, Family, FamilyChild, Event, GenDate, Place, Media, Note (SPEC §5)
+- [ ] JSON Schema za `tree.json` u `spec/schema/`
+- [ ] Room baza i repozitorijum
+- [ ] Unos, izmena i brisanje osoba (tombstone), i brze akcije "dodaj roditelja / supružnika / dete"
+- [ ] Profil osobe: događaji, fotografije, beleške
+- [ ] Raspored stabla u `core` (preci, potomci, peščani sat)
+- [ ] Prikaz stabla u Compose-u: zoom, pomeranje, kućna osoba
+- [ ] Pretraga sa normalizacijom imena (ćirilica, latinica, dijakritici)
+- [ ] Prevodi: engleski, srpski (latinica), srpski (ćirilica)
+
+**Gotovo kad:** stablo od 3 generacije može da se napravi, prikaže i pretražuje bez interneta.
+
+## Faza 2: Uvoz i izvoz podataka
+
+- [ ] Format `.fta.zip` (manifest, tree.json, media) za uvoz i izvoz (SPEC §8.2)
+- [ ] GEDCOM 5.5.1 uvoz: zaglavlje `CHAR`, izbor Windows-1250/1251, čuvanje nepoznatih tagova
+- [ ] GEDCOM 5.5.1 izvoz: UTF-8, tag `_FTA_ID`
+- [ ] GEDCOM 7.0 uvoz
+- [ ] CSV izvoz
+- [ ] `spec/fixtures/`: GEDCOM fajlovi iz MyHeritage, Ancestry, FamilySearch i Gramps, i test uvoz → izvoz → uvoz bez gubitaka
+
+**Gotovo kad:** GEDCOM iz MyHeritage-a se uveze, i posle izvoza i ponovnog uvoza stablo je identično.
+
+## Faza 3: Vizuelni izvoz
+
+- [ ] Dijalog za izbor opsega: celo stablo, preci, potomci, N generacija, grana
+- [ ] SVG izvoz (iz `core` rasporeda)
+- [ ] PDF poster: jedna velika stranica, ili A4/A3 listovi sa oznakama za lepljenje
+- [ ] PDF "porodična knjiga" (tekstualni izveštaj)
+- [ ] PNG izvoz sa limitom od oko 8192 px i crtanjem u delovima
+- [ ] Opcija "sakrij žive osobe" (SPEC §8.4)
+- [ ] Početi sa skupljanjem testera za fazu 5 (potrebno ≥12)
+
+**Gotovo kad:** stablo od 500+ osoba se izveze u PDF bez pada aplikacije i odštampa se čitko.
+
+## Faza 4: Google Drive sync
+
+- [ ] Google Cloud projekat, OAuth consent screen, scope `drive.file`
+- [ ] Prijava: Credential Manager + `AuthorizationClient`
+- [ ] `SyncProvider` interfejs i `DriveSyncProvider`
+- [ ] Three-way merge sa bazom (poslednje sinhronizovano stanje) u `core`
+- [ ] Sync u pozadini (WorkManager) i dugme "Sinhronizuj"
+- [ ] Upload i download fotografija (`media/<sha256>`)
+- [ ] Prikaz statusa sync-a i grešaka
+
+**Gotovo kad:** izmena na jednom telefonu se pojavi na drugom telefonu istog korisnika, i ne izgubi se nijedna izmena kad se oba menjaju offline.
+
+## Faza 5: Objava na Google Play-u
+
+- [ ] Domen `familytreeatlas.app` i jednostavan sajt sa politikom privatnosti (`/privacy`)
+- [ ] Potvrda domena u Search Console-u i OAuth verifikacija (brand)
+- [ ] Data safety formular (SPEC §14, pitanje 2)
+- [ ] Ikonica, screenshot-ovi, opis (EN + SR), naslov "Family Tree Atlas: Genealogy"
+- [ ] Potpisivanje (Play App Signing) i release build sa R8
+- [ ] Zatvoreno testiranje: ≥12 testera tokom 14 dana
+- [ ] Produkcija
+
+**Gotovo kad:** aplikacija je javno dostupna na Google Play-u.
+
+## Faza 6: Spajanje stabala
+
+- [ ] Normalizacija imena i fonetsko poređenje u `core`
+- [ ] Bodovanje sličnosti i grupisanje kandidata po prezimenu i deceniji
+- [ ] Spajanje od sidra kroz graf
+- [ ] Ekran za pregled parova: Spoji / Nisu ista osoba / Preskoči
+- [ ] Rešavanje razlika: moje / njegovo / oba (`isAlternative`)
+- [ ] Mapa identiteta, `mergedFrom`, pamćenje odluka "nisu ista osoba"
+- [ ] Provere konzistentnosti (dva oca, ciklus, nemogući datumi)
+- [ ] Automatski backup pre spajanja i poništavanje jednim dugmetom
+- [ ] "Pošalji stablo" (share sheet) i otvaranje `.fta.zip`/`.ged` priloga direktno na ekranu za spajanje
+- [ ] Scenariji u `spec/fixtures/merge/` (ulaz A + ulaz B, pa očekivani rezultat)
+
+**Gotovo kad:** dva nezavisno napravljena stabla sa 20 zajedničkih osoba se spoje bez duplikata, a drugo slanje istog stabla uveze samo novosti.
+
+## Faza 7: Web PWA
+
+- [ ] React + TypeScript + Vite projekat u `web/`
+- [ ] Integracija `core` modula (Kotlin/JS)
+- [ ] IndexedDB (Dexie), service worker, instalacija kao aplikacija
+- [ ] Iste funkcije kao Android: stablo, profil, pretraga, uvoz i izvoz, spajanje
+- [ ] Google Identity Services i Drive sync
+- [ ] Hosting na `familytreeatlas.app`
+
+**Gotovo kad:** isto stablo se uređuje na telefonu i u browseru, i sinhronizuje se preko Drive-a.
+
+## Faza 8: Deljeno stablo bez servera (Drive)
+
+- [ ] **Prvo prototip:** dozvola za deljeni fajl sa `drive.file` na Androidu i na webu (SPEC §10, rizik 1). Ako ne radi, ova faza se zamenjuje fazom 10.
+- [ ] "Podeli sa…" + mejl (`permissions.create`, uloga čitalac ili urednik)
+- [ ] Otvaranje stabla koje je neko podelio sa mnom
+- [ ] Fajl promena po korisniku (`changes/<korisnik>.json`) i spajanje tuđih promena
+- [ ] Prikaz ko je šta menjao (`contributor`)
+
+**Gotovo kad:** dva korisnika sa različitim Google nalozima uređuju isto stablo, i izmene stižu jednom drugom bez slanja fajlova.
+
+## Faza 9: Donacije
+
+- [ ] Google Play Billing: jednokratni "tip" proizvodi
+- [ ] Ko-fi / GitHub Sponsors na webu
+- [ ] Ekran "Podrži projekat"
+
+## Faza 10: Atlas Cloud (server, opciono)
+
+> Kreće tek kad donacije ili broj korisnika to opravdaju.
+
+- [ ] Supabase projekat u EU (Frankfurt) i DPA
+- [ ] Šema: `trees`, `tree_members`, `invites`, `records`, i Row Level Security
+- [ ] Opciona prijava (Google ili link na mejl)
+- [ ] Pozivnice na bilo koji mejl i uloge (vlasnik, urednik, čitalac)
+- [ ] `CloudSyncProvider` i sync skoro u realnom vremenu
+- [ ] Umanjeni prikazi fotografija na serveru
+- [ ] "Obriši nalog i sve podatke"
+- [ ] Ažurirana politika privatnosti i Data safety
+
+## Faza 11: Dalje
+
+- [ ] GEDCOM 7.0 izvoz i GEDZIP
+- [ ] Izvori (`Source`) i citati
+- [ ] Tabela nadimaka za poređenje imena (Jovan = Jova = Joca, Milica = Mica)
+- [ ] Lepeza predaka (fan chart)
+- [ ] Zaključavanje aplikacije biometrijom

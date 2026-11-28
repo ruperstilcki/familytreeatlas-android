@@ -1,0 +1,327 @@
+# Family Tree Atlas: specifikacija
+
+> Verzija 0.1 · 28. 11. 2026 · status: nacrt
+> Redosled rada je u [ROADMAP.md](ROADMAP.md).
+
+---
+
+## 1. Vizija
+
+**Family Tree Atlas** je besplatna aplikacija za porodično stablo za Android i web (PWA, radi i na iPhone-u).
+
+- Nema reklama, ne prati korisnike i radi bez interneta.
+- Podaci pripadaju korisniku i stoje na njegovom telefonu i na njegovom Google Drive-u.
+- Stablo se lako prenosi iz i u druge programe (GEDCOM).
+- Dva korisnika mogu da spoje svoja stabla, slično kao `git merge`.
+
+## 2. Principi
+
+1. **Lokalni podaci su glavni (local-first).** Lokalna baza je izvor istine, a aplikacija radi potpuno offline.
+2. **Nalog nije potreban.** Google prijava se traži samo kad korisnik uključi sync. Nalog na našem serveru se pravi samo za opcionu varijantu "Atlas Cloud".
+3. **Podaci pripadaju korisniku.** Čuvaju se na njegovom Drive-u, u njegovoj kvoti. Cela aplikacija radi bez našeg servera.
+4. **Otvoreni formati.** GEDCOM i dokumentovan JSON. Korisnik nikad nije zaključan u aplikaciji.
+5. **Bez reklama i praćenja.** Nema analitike ni SDK-ova za praćenje. Za padove aplikacije dovoljni su Android vitals iz Play Console-a.
+6. **Ništa se ne briše tiho.** Kod sync-a i spajanja korisnik uvek vidi šta se menja, a svako spajanje može da se poništi.
+
+## 3. Identitet
+
+| Šta | Vrednost |
+|---|---|
+| Ime aplikacije | Family Tree Atlas |
+| Naslov na Google Play-u | Family Tree Atlas: Genealogy (28/30 znakova) |
+| Paket (applicationId) | `app.familytreeatlas` (ne može da se menja posle prve objave) |
+| Domeni | `familytreeatlas.app` (glavni, za web, politiku privatnosti i OAuth), `familytreeatlas.com` (opciono) |
+| Web aplikacija | `https://familytreeatlas.app` |
+
+Domen mora da se kupi pre prve objave na Play-u. Pre objave sve može da se menja.
+
+## 4. Platforme i arhitektura
+
+```
+┌──────────── Android ────────────┐      ┌────────── Web (PWA) ──────────┐
+│ Jetpack Compose (UI)            │      │ React + TypeScript (UI)       │
+│ Room (lokalna baza)             │      │ IndexedDB / Dexie (lokalna)   │
+│ WorkManager (sync u pozadini)   │      │ Service worker (offline)      │
+└───────────────┬─────────────────┘      └───────────────┬───────────────┘
+                │                                        │
+                └──────────►  core (Kotlin Multiplatform) ◄┘
+                    model · GEDCOM · raspored stabla · SVG ·
+                    sync merge · spajanje stabala · provere
+                                   │
+                              SyncProvider
+                 ┌─────────────────┴──────────────────┐
+         DriveSyncProvider                    CloudSyncProvider (kasnije)
+         Google Drive korisnika               Atlas Cloud (Supabase, EU)
+```
+
+### 4.1 Tehnologije
+
+- **Android**:
+  - Kotlin i Jetpack Compose, Room, WorkManager.
+  - Credential Manager za "Sign in with Google" i `AuthorizationClient` za Drive dozvolu.
+  - minSdk 24, targetSdk 37.
+- **Web**:
+  - React, TypeScript i Vite.
+  - IndexedDB preko Dexie-ja, i service worker za offline rad i instalaciju.
+  - Google Identity Services i Drive REST API.
+  - Hosting na Cloudflare Pages ili GitHub Pages.
+- **`core`**: Kotlin Multiplatform modul sa metama **Android** i **JS** (`@JsExport` za React). Sadrži samo logiku, bez UI-ja:
+  - model podataka i validaciju;
+  - GEDCOM parser i pisač;
+  - `.fta.zip` format;
+  - **raspored stabla** (koordinate čvorova), da su prikaz i izvoz isti na obe platforme;
+  - SVG izvoz (čist tekst);
+  - sync merge i spajanje stabala;
+  - normalizaciju imena i provere konzistentnosti.
+
+  Razlog: spajanje stabala je najsloženija logika u aplikaciji i ne pišemo je dva puta.
+
+### 4.2 Struktura repozitorijuma (ciljna)
+
+```
+app/              Android aplikacija
+core/             zajednička logika (KMP)
+web/              React PWA
+spec/schema/      JSON Schema za .fta format
+spec/fixtures/    zajednički test fajlovi: GEDCOM, JSON, scenariji spajanja
+SPEC.md  ROADMAP.md
+```
+
+## 5. Model podataka
+
+### 5.1 Polja koja ima svaki zapis
+
+| Polje | Opis |
+|---|---|
+| `id` | UUID v4, globalno jedinstven, nikad se ne menja |
+| `createdAt`, `updatedAt` | ISO 8601, UTC |
+| `deleted` | tombstone: obrisan zapis ostaje kao oznaka, da bi se brisanje prenelo sync-om |
+| `contributor` | ko je uneo ili poslednji menjao zapis (lokalni ID korisnika, ime za prikaz) |
+| `mergedFrom` | lista UUID-ova zapisa koji su spojeni u ovaj |
+
+### 5.2 Entiteti
+
+Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez gubitaka.
+
+- **Person**: `givenNames`, `surname`, `birthSurname` (devojačko), `nickname`, `sex` (M / F / X / U), `living` (auto ili ručno), `primaryPhotoId`.
+- **Family**: `partner1Id`, `partner2Id` (oba opciona, pa može i samohrani roditelj), `type` (brak, vanbračna zajednica, veridba, nepoznato).
+- **FamilyChild**: `familyId`, `childId`, `pedigree` (biološko, usvojeno, pastorče, hranjenik, nepoznato).
+- **Event**: `ownerId` (osoba ili porodica), `type`, `date`, `placeId`, `description`, `isAlternative`. Tipovi su rođenje, krštenje, smrt, sahrana, venčanje, razvod, zanimanje, prebivalište i prilagođen tip. `isAlternative` služi za čuvanje oba podatka posle spajanja.
+- **GenDate**: genealoški datum.
+  - `qualifier`: tačno, oko (ABT), procenjeno (EST), izračunato (CAL), pre (BEF), posle (AFT), između (BET…AND) ili od-do (FROM…TO).
+  - `year`, `month` i `day` mogu biti prazni.
+  - `calendar`: gregorijanski ili julijanski. Crkvene knjige u Srbiji su do 1919. vođene po julijanskom kalendaru.
+  - Uvek se čuva i originalni tekst.
+- **Place**: `name`, hijerarhija (mesto, opština, okrug, država), opciono `lat`/`lng`, istorijski nazivi.
+- **Media**: `fileName`, `mimeType`, `sha256`, `width`/`height`, `caption`, oznake osoba.
+- **Note**: tekst vezan za bilo koji zapis.
+- **Source** (kasnije): izvor podatka (matična knjiga, popis, usmeno...).
+
+**Pravilo za "živu osobu":** osoba je živa ako nema događaj smrti i rođena je pre manje od 100 godina, ili joj je datum rođenja nepoznat a nema drugih podataka. Korisnik može ručno da promeni oznaku.
+
+### 5.3 Primer `tree.json`
+
+Tačna šema biće u `spec/schema/` (faza 1).
+
+```json
+{
+  "formatVersion": 1,
+  "tree": { "id": "b1e0…", "name": "Petrovići", "homePersonId": "3f2c…" },
+  "persons": [{
+    "id": "3f2c…", "updatedAt": "2026-11-28T10:15:00Z", "deleted": false,
+    "givenNames": "Milan", "surname": "Petrović", "birthSurname": null,
+    "sex": "M", "living": false, "contributor": "a7d1…"
+  }],
+  "families": [{ "id": "9c4e…", "partner1Id": "3f2c…", "partner2Id": "d8a0…", "type": "MARRIED" }],
+  "familyChildren": [{ "id": "51bb…", "familyId": "9c4e…", "childId": "e2f3…", "pedigree": "BIRTH" }],
+  "events": [{
+    "id": "77aa…", "ownerId": "3f2c…", "type": "BIRTH", "placeId": "p001…",
+    "date": { "qualifier": "ABOUT", "year": 1890, "calendar": "JULIAN", "text": "ABT @#DJULIAN@ 1890" }
+  }],
+  "places": [], "media": [], "notes": []
+}
+```
+
+## 6. Funkcije v1
+
+- Dodavanje, izmena i brisanje osoba, porodica i dece, uz brze akcije "dodaj roditelja / supružnika / dete".
+- **Prikaz stabla** sa zoom-om i pomeranjem i "kućnom" osobom kao fokusom. Režimi su preci, potomci i peščani sat (oba smera).
+- Profil osobe sa događajima, fotografijama i beleškama.
+- **Pretraga** po imenu. Ćirilica, latinica i oblik bez dijakritika se tretiraju isto.
+- Fotografije iz galerije ili kamere.
+- Jezici interfejsa: engleski, srpski (latinica), srpski (ćirilica).
+
+## 7. Sync (Google Drive)
+
+- **Scope `drive.file`** spada u neosetljive (non-sensitive) scope-ove, pa ne traži skupu bezbednosnu proveru. Fajlovi su vidljivi u korisnikovom Drive-u i mogu da se dele. Skriveni `appDataFolder` ne može da se deli, zato ga ne koristimo.
+- **Raspored fajlova na Drive-u:**
+  ```
+  Family Tree Atlas/
+    <naziv stabla>/
+      tree.fta.json
+      media/<sha256>.jpg|png
+      changes/<korisnik>.json     (samo za deljena stabla, faza 8)
+  ```
+- **Algoritam:** three-way merge. Baza je poslednje sinhronizovano stanje, sačuvano lokalno.
+  1. Preuzmi udaljenu verziju, ako se promenila (`headRevisionId`).
+  2. Spoji je sa lokalnom verzijom, polje po polje, prema bazi.
+  3. Ako su na dva uređaja istog korisnika promenjena ista polja, pobeđuje noviji `updatedAt`, bez pitanja.
+  4. Otpremi rezultat. Ako se udaljeni fajl u međuvremenu promenio, ponovi od koraka 1.
+  5. Sačuvaj novu bazu.
+- **Kada se pokreće:** pri pokretanju aplikacije, posle izmena (sa malim kašnjenjem), periodično preko WorkManager-a i na dugme "Sinhronizuj".
+- **Tokeni** ostaju samo na uređaju, jer nema našeg servera.
+- Interfejs `SyncProvider` ima dve implementacije: `DriveSyncProvider` i kasnije `CloudSyncProvider`.
+
+## 8. Uvoz i izvoz
+
+| Format | Uvoz | Izvoz | Namena |
+|---|---|---|---|
+| **GEDCOM 5.5.1** (.ged) | ✅ | ✅ podrazumevano | Razmena sa MyHeritage, Ancestry, FamilySearch, Gramps |
+| **GEDCOM 7.0** (.ged / GEDZIP) | ✅ | kasnije | Noviji standard, GEDZIP pakuje i slike |
+| **Family Tree Atlas** (.fta.zip) | ✅ | ✅ | Potpun backup bez gubitaka, isti format kao sync |
+| **CSV** | — | ✅ | Tabela osoba za Excel |
+| **PDF** (vektor) | — | ✅ | Štampa: poster ili "porodična knjiga" |
+| **SVG** (vektor) | — | ✅ | Neograničen zoom, otvara se u browseru |
+| **PNG** | — | ✅ uz limit veličine | Brzo deljenje na Viber/WhatsApp-u |
+| JPG | — | ❌ | Lošiji od PNG-a za tekst i linije |
+| Uvoz iz PNG/JPG/PDF | ❌ | — | Slika nije struktuiran podatak, pa uvoz ne bi bio pouzdan |
+
+### 8.1 GEDCOM
+
+- **Kodiranje pri uvozu**: čita se zaglavlje `CHAR` (UTF-8, UNICODE, ANSEL, ASCII/ANSI). Ako zaglavlje fali ili je pogrešno, korisnik bira između Windows-1250 (latinica) i Windows-1251 (ćirilica).
+- Izvoz je uvek UTF-8.
+- **Sopstveni tag `_FTA_ID`** čuva naš UUID. Kad se uveze fajl koji je izvezen iz Family Tree Atlas-a, osobe zadržavaju ID, pa spajanje ide brzim putem "zajedničko poreklo" (poglavlje 9).
+- Nepoznati tagovi se čuvaju i vraćaju pri izvozu, da se podaci iz drugih programa ne izgube.
+
+### 8.2 Format `.fta.zip`
+
+```
+manifest.json    formatVersion, appVersion, exportedAt, treeId, contributor
+tree.json        svi zapisi (poglavlje 5.3)
+media/           fotografije, imenovane po sha256
+```
+
+`formatVersion` je ceo broj. Novija aplikacija uvek čita starije verzije.
+
+### 8.3 Veliko stablo (vizuelni izvoz)
+
+- **Opseg izvoza**: celo stablo, preci osobe X, potomci osobe X, N generacija ili izabrana grana.
+- **PDF poster**: vektorski, pa se ne mutira pri uvećanju. Dve opcije su jedna velika stranica (do oko 5 × 5 m, za štampariju) ili podela na A4/A3 listove sa oznakama za lepljenje.
+- **PDF "porodična knjiga"**: tekstualni izveštaj po generacijama i osobama. Veličina nije ograničena, samo ima više strana.
+- **SVG**: generiše ga `core` iz istog rasporeda kao prikaz na ekranu.
+- **PNG**: najviše oko 8192 px po dužoj strani, zbog memorije telefona i limita canvas-a u browseru. Iznad toga aplikacija nudi PDF ili SVG.
+- Crta se u delovima (tile), da veliki izvoz ne sruši aplikaciju zbog memorije.
+
+### 8.4 Privatnost pri izvozu
+
+Opcija **"sakrij žive osobe"**: za žive osobe ostaje samo "Živa osoba", bez imena, datuma i mesta. Nudi se u svakom izvozu i pri slanju stabla drugome.
+
+Fotografije osoba putuju samo u `.fta.zip` (i kasnije u GEDZIP). Običan GEDCOM 5.5.1 ima samo putanje do slika.
+
+## 9. Spajanje stabala ("git merge" za porodicu)
+
+Korisnik A i korisnik B svako naprave svoje stablo. B pošalje fajl (`.fta.zip` ili `.ged`), a A izabere **"Spoji sa mojim stablom"**. Sve se radi lokalno na uređaju.
+
+### 9.1 Dva slučaja
+
+- **Zajedničko poreklo**: iste osobe imaju isti UUID, na primer kad je B dobio fajl od A i dopunio ga. Tada je to three-way merge prema poslednjem zajedničkom stanju, zapis po zapis i polje po polje. Konflikt nastaje samo kad su oboje promenili isto polje, i **između različitih korisnika odluku uvek donosi korisnik**.
+- **Nezavisna stabla**: ista osoba ima različit UUID u svakom stablu, pa aplikacija mora da prepozna duplikate (9.2).
+
+### 9.2 Prepoznavanje duplikata
+
+1. **Sidro.** Korisnik označi jedan par "ovo je ista osoba". Algoritam od sidra ide kroz graf i upoređuje rođake: roditelje sa roditeljima, supružnike sa supružnicima, decu sa decom. Ovo je glavni i najprecizniji put.
+2. **Bodovanje sličnosti (0–100%).** Kriterijumi:
+   - ime i prezime, normalizovani tako da su ćirilica, latinica i oblik bez dijakritika isto (Ђурић = Đurić = Djuric = Duric), uz fonetsko poređenje;
+   - devojačko prezime;
+   - godina rođenja i smrti (±2 godine, uz "oko");
+   - mesto;
+   - pol (mora da se poklapa, inače se par odbacuje);
+   - **poklapanje rođaka** (najveća težina).
+
+   Kandidati se prvo grupišu po normalizovanom prezimenu i deceniji rođenja, da se ne poredi svako sa svakim.
+3. **Odluka je uvek korisnikova.** Parovi se prikazuju jedan pored drugog, sa procentom i istaknutim razlikama. Korisnik bira **Spoji**, **Nisu ista osoba** ili **Preskoči**. Ništa se ne spaja automatski.
+
+### 9.3 Različiti podaci o istoj osobi
+
+Za svako polje koje se razlikuje korisnik bira **moje**, **njegovo** ili **oba**. "Oba" znači da se drugi podatak čuva kao alternativni događaj (`isAlternative`) sa poreklom, npr. "rođen 1890 (prema A) / 1891 (prema B)".
+
+### 9.4 Posle spajanja
+
+- **Mapa identiteta.** Zadržava se jedan UUID, a drugi ide u `mergedFrom`. Pamti se veza "osoba Y kod B = osoba X kod mene" i odluke "nisu ista osoba". Kad B sledeći put pošalje novu verziju, poznate osobe su već povezane, pa se uvoze samo novosti.
+- **Poreklo.** Novi zapisi zadržavaju `contributor` korisnika B.
+- **Provere konzistentnosti** (lista upozorenja):
+  - osoba sa dva oca ili dve majke (biološki);
+  - dete rođeno pre roditelja, ili posle majčine smrti;
+  - osoba koja je sama sebi predak (ciklus);
+  - nemoguć raspon godina (npr. roditelj mlađi od 12 godina).
+- **Poništavanje.** Pre spajanja se automatski pravi backup (`.fta.zip`), a ceo merge može da se vrati jednim dugmetom.
+
+## 10. Povezivanje sa drugim korisnicima
+
+### Varijanta A: bez servera (besplatno, podrazumevano)
+
+1. **"Pošalji stablo" jednim dodirom.** Otvara se Android share sheet (Viber, WhatsApp, mejl, Quick Share). Aplikacija je registrovana za `.fta.zip` i `.ged`, pa kad primalac dodirne prilog, otvara se odmah ekran "Spoji sa mojim stablom".
+2. **"Podeli sa…" + mejl, preko Google Drive-a.**
+   - Aplikacija podeli folder stabla (`permissions.create`, uloga čitalac ili urednik), a mejl pozivnicu šalje Google.
+   - Primalac jednom otvori deljeno stablo u aplikaciji, i od tada se sinhronizuje automatski.
+   - Svaki korisnik piše **samo svoj fajl promena** (`changes/<korisnik>.json`), a čita i spaja tuđe. Tako se niko nikome ne prepisuje.
+   - Uslov: oba korisnika imaju Google nalog.
+   - ⚠️ **Rizik, proverava se prototipom pre implementacije (faza 8):** sa `drive.file` scope-om aplikacija primaoca mora jednom da dobije dozvolu za deljeni fajl. Na webu to radi Google Picker, ali on nema nativnu Android verziju. Treba proveriti i da li se dozvola data na webu prenosi na Android aplikaciju istog Cloud projekta.
+
+### Varijanta B: sa serverom ("Atlas Cloud", opciono)
+
+- **Supabase** (Postgres, Auth, Row Level Security), region EU (Frankfurt). Otvorenog je koda, pa može da se hostuje i samostalno.
+- **Tok rada:** prijava (Google ili link na mejl), zatim "Pozovi" i unos **bilo kog** mejla. Pozvani dobija link i posle prijave vidi stablo.
+- **Uloge:** vlasnik, urednik, čitalac. Sync promena ide skoro u realnom vremenu.
+- Lokalna baza ostaje glavna, pa aplikacija radi i offline. Server čuva zapise (`trees`, `tree_members`, `invites`, `records` sa `updatedAt`/`deleted`/`author`), a spajanje radi isti `core` engine.
+- **Fotografije:** na serveru su samo umanjeni prikazi, a originali ostaju na Drive-u.
+- **Trošak:** na početku besplatan nivo, kasnije Pro oko 25 $ mesečno.
+- **GDPR obaveze:** postajemo obrađivač ličnih podataka. Potrebni su:
+  - ugovor o obradi podataka (DPA) sa Supabase-om;
+  - dugme "Obriši nalog i sve podatke";
+  - dopunjena politika privatnosti;
+  - ažuriran Data safety formular.
+
+**Svesno se ne radi** (ni u jednoj varijanti): javno automatsko upoređivanje sa stablima nepoznatih ljudi (kao MyHeritage Smart Matches), zbog privatnosti.
+
+## 11. Privatnost, bezbednost i pravno
+
+- **Politika privatnosti** na `https://familytreeatlas.app/privacy`. Obavezna je za Play i za Google OAuth.
+- **Data safety:** u varijanti A podaci idu samo na uređaj i na korisnikov Drive, pa je očekivani odgovor "ne prikupljamo podatke". ⚠️ Pre objave to treba proveriti u Google-ovim pravilima za Data safety. Varijanta B menja odgovor.
+- **Google OAuth:** consent screen sa imenom i logom aplikacije, a domen `familytreeatlas.app` mora da bude potvrđen u Search Console-u. `drive.file` ne traži bezbednosnu proveru (CASA).
+- **Žive osobe:** opcija "sakrij žive osobe" pri izvozu i deljenju (8.4).
+- **Bez naloga i bez servera** u osnovnoj varijanti: nema baze sa ličnim podacima koja bi mogla da procuri.
+
+## 12. Monetizacija
+
+- Aplikacija je besplatna, bez reklama. Na Play Console-u se označava "Contains ads: No".
+- **Donacije (kasnije):**
+  - Android: Google Play Billing, jednokratni "tip" proizvodi (npr. 2 €, 5 €, 10 €). Spoljni linkovi za plaćanje u Android aplikaciji podležu strogim pravilima Play-a.
+  - Web: Ko-fi, Buy Me a Coffee ili GitHub Sponsors.
+
+## 13. Van opsega (non-goals)
+
+DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplikacija (iPhone dobija PWA), uvoz stabla iz slike ili PDF-a.
+
+## 14. Otvorena pitanja i rizici
+
+| # | Pitanje / rizik | Kada se rešava |
+|---|---|---|
+| 1 | Dozvola za deljeni fajl sa `drive.file` na Androidu (Picker) | Faza 8, prototip |
+| 2 | Kako se klasifikuje Data safety kad podaci idu na korisnikov Drive | Faza 5 |
+| 3 | Kotlin/JS: veličina bundle-a i rad sa React-om | Faza 1 (rani prototip), faza 7 |
+| 4 | Limiti i cena Supabase-a u trenutku uvođenja servera | Faza 10 |
+| 5 | Žig "Family Tree Atlas" (EUIPO / TMview / USPTO) | Faza 0 |
+| 6 | Zatvoreno testiranje na Play-u traži ≥12 testera tokom 14 dana (novi lični nalozi) | Testere skupljati od faze 3 |
+
+## 15. Dnevnik odluka
+
+| Datum | Odluka | Razlog |
+|---|---|---|
+| 2026-11-28 | Ime **Family Tree Atlas**, paket `app.familytreeatlas` | Slobodno na Play-u i App Store-u, slobodni su `.app` i `.com`. Odbačena su: Rootline (postoji "Rootline: Family Tree Maker" na Play-u, rootline.app je sajt za porodično stablo), Family Tree Keeper (isto ime i ideja na iOS-u), Stemma, Kinlore, Family Root(s), FamRoot (zauzeti). |
+| 2026-11-28 | Kotlin, ne Java | Zvanična preporuka Google-a, Compose radi samo sa Kotlinom |
+| 2026-11-28 | Android (Compose) + zaseban web (React PWA) + zajednički `core` (KMP) | Zreli alati na obe strane, a logika (GEDCOM, merge) se piše jednom |
+| 2026-11-28 | Drive scope `drive.file` umesto `appDataFolder` | Omogućava deljenje stabla sa drugim korisnicima |
+| 2026-11-28 | GEDCOM 5.5.1 kao podrazumevani izvoz | Najšira podrška u drugim programima |
+| 2026-11-28 | Vizuelni izvoz: PDF/SVG/PNG, bez JPG-a i bez uvoza iz slika | Vektor rešava problem velikog stabla, a slika nije struktuiran podatak |
+| 2026-11-28 | Dve varijante saradnje: bez servera (A) i Atlas Cloud (B, opciono) | A je besplatan i privatan, B nudi pozivnice i rad u realnom vremenu kad se to isplati |
