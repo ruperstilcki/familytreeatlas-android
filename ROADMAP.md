@@ -2,12 +2,12 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutna faza: 0**
+> **Trenutna faza: 1** (iz faze 0 ostali su provera žiga i domen, ne blokiraju kod)
 
 | Faza | Cilj | Status |
 |---|---|---|
-| 0 | Osnova projekta | 🔄 u toku |
-| 1 | MVP Android, offline | ⏳ |
+| 0 | Osnova projekta | 🔄 ostali žig i domen |
+| 1 | MVP Android, offline | 🔄 u toku |
 | 2 | Uvoz i izvoz podataka | ⏳ |
 | 3 | Vizuelni izvoz (PDF, SVG, PNG) | ⏳ |
 | 4 | Google Drive sync | ⏳ |
@@ -39,7 +39,8 @@
 
 ## Faza 1: MVP Android, offline
 
-- [ ] `core` modul (Kotlin Multiplatform, mete Android + JS) i rani prototip: build za JS i poziv iz malog JS test fajla (SPEC §14, rizik 3)
+- [x] `core` modul (Kotlin Multiplatform, mete Android + JS) i rani prototip: build za JS i poziv iz malog JS test fajla (SPEC §14, rizik 3)
+  - JS: ES moduli + TypeScript definicije; `./gradlew :core:jsSmokeTest` uvozi build iz Node.js. Veličina za sad zanemarljiva (~0,7 KB gzip), prava mera kad se izveze model.
 - [ ] Model podataka u `core`: Person, Family, FamilyChild, Event, GenDate, Place, Media, Note (SPEC §5)
 - [ ] JSON Schema za `tree.json` u `spec/schema/`
 - [ ] Room baza i repozitorijum
