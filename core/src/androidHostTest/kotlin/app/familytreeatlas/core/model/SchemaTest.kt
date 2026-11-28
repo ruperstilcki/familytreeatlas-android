@@ -42,6 +42,15 @@ class SchemaTest {
     }
 
     @Test
+    fun gedcomImportMatchesSchema() {
+        for (name in listOf("myheritage.ged", "ancestry.ged", "familysearch.ged", "gedcom7.ged")) {
+            val text = File("../spec/fixtures/gedcom/$name").readText()
+            val tree = app.familytreeatlas.core.gedcom.GedcomImport.import(text, name).tree
+            assertEquals(emptyList(), errors(TreeJson.encode(tree)), name)
+        }
+    }
+
+    @Test
     fun schemaIsStrict() {
         // If these passed, the schema would not be checking anything.
         val ok = TreeJson.encode(sampleTree())

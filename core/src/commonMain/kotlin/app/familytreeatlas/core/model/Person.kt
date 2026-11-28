@@ -35,4 +35,6 @@ data class Person(
     val living: Boolean? = null,
     /** [Media] record shown as the person's photo. */
     val primaryPhotoId: String? = null,
+    /** Kept from an imported GEDCOM file. */
+    val gedcom: GedcomData? = null,
 ) : Record

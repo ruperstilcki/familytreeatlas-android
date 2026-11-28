@@ -1,0 +1,15 @@
+0 HEAD
+1 SOUR STARIPROGRAM
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+0 @I1@ INDI
+1 NAME Ђорђе /Ђурић/
+1 SEX M
+1 BIRT
+2 DATE 1901
+2 PLAC Чачак, Моравички, Србија
+0 @I2@ INDI
+1 NAME Жарко /Шћекић/
+1 SEX M
+0 TRLR

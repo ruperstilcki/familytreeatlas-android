@@ -1,0 +1,54 @@
+0 HEAD
+1 SOUR FamilySearch Family Tree
+2 NAME FamilySearch
+1 DATE 28 NOV 2026
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 SUBM @SUBM1@
+0 @SUBM1@ SUBM
+1 NAME FamilySearch
+0 @P1@ INDI
+1 _FSFTID LZ5K-ABC
+1 NAME Nikola /Stojanović/
+1 SEX M
+1 CHR
+2 DATE 10 JAN 1850
+2 PLAC Šabac, Mačvanski, Srbija
+1 BURI
+2 DATE 1921
+2 PLAC Šabac, Mačvanski, Srbija
+1 BAPL
+2 DATE 4 APR 1990
+2 TEMP BELGR
+1 NOTE @N1@
+1 FAMS @FAM1@
+0 @P2@ INDI
+1 _FSFTID LZ5K-DEF
+1 NAME Ljubica /Stojanović/
+1 NAME Ljubica /Nikolić/
+2 TYPE birth
+1 SEX F
+1 FAMS @FAM1@
+0 @P3@ INDI
+1 _FSFTID LZ5K-GHI
+1 NAME Đorđe /Stojanović/
+1 SEX M
+1 CHR
+2 DATE 1878
+1 FAMC @FAM1@
+2 PEDI birth
+1 SLGC
+2 FAMC @FAM1@
+2 DATE 1991
+0 @FAM1@ FAM
+1 HUSB @P1@
+1 WIFE @P2@
+1 CHIL @P3@
+1 MARR
+2 DATE BET 1870 AND 1875
+0 @N1@ NOTE Nikola je bio trgovac stokom i držao je kafanu na pijaci. Ovaj red je namerno dugačak da bi se proverilo spajanje linija preko CONC, koje neki programi koriste kod du
+1 CONC gih beleški.
+1 CONT Drugi red beleške.
+0 TRLR

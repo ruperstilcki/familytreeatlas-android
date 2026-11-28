@@ -4,19 +4,73 @@
   "title": "Family Tree Atlas tree.json",
   "description": "One family tree (SPEC §5). Written by core TreeJson. Fields with null or default values are left out. Readers ignore unknown fields, so every change to this schema raises formatVersion (until the first public release, version 1 may still change).",
   "type": "object",
-  "required": ["formatVersion", "tree"],
+  "required": [
+    "formatVersion",
+    "tree"
+  ],
   "additionalProperties": false,
   "properties": {
-    "formatVersion": { "const": 1 },
-    "tree": { "$ref": "#/$defs/tree" },
-    "contributors": { "type": "array", "items": { "$ref": "#/$defs/contributor" } },
-    "persons": { "type": "array", "items": { "$ref": "#/$defs/person" } },
-    "families": { "type": "array", "items": { "$ref": "#/$defs/family" } },
-    "familyChildren": { "type": "array", "items": { "$ref": "#/$defs/familyChild" } },
-    "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
-    "places": { "type": "array", "items": { "$ref": "#/$defs/place" } },
-    "media": { "type": "array", "items": { "$ref": "#/$defs/media" } },
-    "notes": { "type": "array", "items": { "$ref": "#/$defs/note" } }
+    "formatVersion": {
+      "const": 1
+    },
+    "tree": {
+      "$ref": "#/$defs/tree"
+    },
+    "contributors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contributor"
+      }
+    },
+    "persons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/person"
+      }
+    },
+    "families": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/family"
+      }
+    },
+    "familyChildren": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/familyChild"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/place"
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/media"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/note"
+      }
+    },
+    "gedcomRecords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Top-level GEDCOM records the model does not use (sources, repositories, submitters), kept as GEDCOM text and written back on export."
+    }
   },
   "$defs": {
     "id": {
@@ -32,79 +86,226 @@
     "record": {
       "description": "Fields every record has (SPEC §5.1).",
       "type": "object",
-      "required": ["id", "createdAt", "updatedAt"],
+      "required": [
+        "id",
+        "createdAt",
+        "updatedAt"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "createdAt": { "$ref": "#/$defs/timestamp" },
-        "updatedAt": { "$ref": "#/$defs/timestamp" },
-        "deleted": { "type": "boolean", "default": false, "description": "Tombstone." },
-        "contributor": { "$ref": "#/$defs/id", "description": "contributors[].id of who last changed the record." },
-        "mergedFrom": { "type": "array", "items": { "$ref": "#/$defs/id" }, "default": [] }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "deleted": {
+          "type": "boolean",
+          "default": false,
+          "description": "Tombstone."
+        },
+        "contributor": {
+          "$ref": "#/$defs/id",
+          "description": "contributors[].id of who last changed the record."
+        },
+        "mergedFrom": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "default": []
+        }
       }
     },
     "tree": {
       "type": "object",
-      "required": ["id", "name"],
+      "required": [
+        "id",
+        "name"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string" },
-        "homePersonId": { "$ref": "#/$defs/id" }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "homePersonId": {
+          "$ref": "#/$defs/id"
+        }
       }
     },
     "contributor": {
       "type": "object",
-      "required": ["id", "displayName"],
+      "required": [
+        "id",
+        "displayName"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "displayName": { "type": "string" }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "displayName": {
+          "type": "string"
+        }
       }
     },
     "person": {
-      "allOf": [{ "$ref": "#/$defs/record" }],
+      "allOf": [
+        {
+          "$ref": "#/$defs/record"
+        }
+      ],
       "unevaluatedProperties": false,
       "properties": {
-        "givenNames": { "type": "string" },
-        "surname": { "type": "string" },
-        "birthSurname": { "type": "string", "description": "Maiden name." },
-        "nickname": { "type": "string" },
-        "sex": { "enum": ["M", "F", "X", "U"], "default": "U" },
-        "living": { "type": "boolean", "description": "Set by the user. Missing: decided by the rule in SPEC §5.2." },
-        "primaryPhotoId": { "$ref": "#/$defs/id" }
+        "givenNames": {
+          "type": "string"
+        },
+        "surname": {
+          "type": "string"
+        },
+        "birthSurname": {
+          "type": "string",
+          "description": "Maiden name."
+        },
+        "nickname": {
+          "type": "string"
+        },
+        "sex": {
+          "enum": [
+            "M",
+            "F",
+            "X",
+            "U"
+          ],
+          "default": "U"
+        },
+        "living": {
+          "type": "boolean",
+          "description": "Set by the user. Missing: decided by the rule in SPEC §5.2."
+        },
+        "primaryPhotoId": {
+          "$ref": "#/$defs/id"
+        },
+        "gedcom": {
+          "$ref": "#/$defs/gedcomData"
+        }
       }
     },
     "family": {
-      "allOf": [{ "$ref": "#/$defs/record" }],
+      "allOf": [
+        {
+          "$ref": "#/$defs/record"
+        }
+      ],
       "unevaluatedProperties": false,
       "properties": {
-        "partner1Id": { "$ref": "#/$defs/id" },
-        "partner2Id": { "$ref": "#/$defs/id" },
-        "type": { "enum": ["MARRIED", "PARTNERS", "ENGAGED", "UNKNOWN"], "default": "UNKNOWN" }
+        "partner1Id": {
+          "$ref": "#/$defs/id"
+        },
+        "partner2Id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "MARRIED",
+            "PARTNERS",
+            "ENGAGED",
+            "UNKNOWN"
+          ],
+          "default": "UNKNOWN"
+        },
+        "gedcom": {
+          "$ref": "#/$defs/gedcomData"
+        }
       }
     },
     "familyChild": {
-      "allOf": [{ "$ref": "#/$defs/record" }],
-      "required": ["familyId", "childId"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/record"
+        }
+      ],
+      "required": [
+        "familyId",
+        "childId"
+      ],
       "unevaluatedProperties": false,
       "properties": {
-        "familyId": { "$ref": "#/$defs/id" },
-        "childId": { "$ref": "#/$defs/id" },
-        "pedigree": { "enum": ["BIRTH", "ADOPTED", "STEP", "FOSTER", "UNKNOWN"], "default": "BIRTH" }
+        "familyId": {
+          "$ref": "#/$defs/id"
+        },
+        "childId": {
+          "$ref": "#/$defs/id"
+        },
+        "pedigree": {
+          "enum": [
+            "BIRTH",
+            "ADOPTED",
+            "STEP",
+            "FOSTER",
+            "UNKNOWN"
+          ],
+          "default": "BIRTH"
+        },
+        "gedcom": {
+          "$ref": "#/$defs/gedcomData"
+        }
       }
     },
     "event": {
-      "allOf": [{ "$ref": "#/$defs/record" }],
-      "required": ["ownerId", "type"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/record"
+        }
+      ],
+      "required": [
+        "ownerId",
+        "type"
+      ],
       "unevaluatedProperties": false,
       "properties": {
-        "ownerId": { "$ref": "#/$defs/id", "description": "Person, or family for MARRIAGE and DIVORCE." },
-        "type": { "enum": ["BIRTH", "BAPTISM", "DEATH", "BURIAL", "MARRIAGE", "DIVORCE", "OCCUPATION", "RESIDENCE", "CUSTOM"] },
-        "customType": { "type": "string", "description": "Name of a CUSTOM event type." },
-        "date": { "$ref": "#/$defs/genDate" },
-        "placeId": { "$ref": "#/$defs/id" },
-        "description": { "type": "string" },
-        "isAlternative": { "type": "boolean", "default": false }
+        "ownerId": {
+          "$ref": "#/$defs/id",
+          "description": "Person, or family for MARRIAGE and DIVORCE."
+        },
+        "type": {
+          "enum": [
+            "BIRTH",
+            "BAPTISM",
+            "DEATH",
+            "BURIAL",
+            "MARRIAGE",
+            "DIVORCE",
+            "OCCUPATION",
+            "RESIDENCE",
+            "CUSTOM"
+          ]
+        },
+        "customType": {
+          "type": "string",
+          "description": "Name of a CUSTOM event type."
+        },
+        "date": {
+          "$ref": "#/$defs/genDate"
+        },
+        "placeId": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string"
+        },
+        "isAlternative": {
+          "type": "boolean",
+          "default": false
+        },
+        "gedcom": {
+          "$ref": "#/$defs/gedcomData"
+        }
       }
     },
     "genDate": {
@@ -113,54 +314,213 @@
       "additionalProperties": false,
       "properties": {
         "qualifier": {
-          "enum": ["EXACT", "ABOUT", "ESTIMATED", "CALCULATED", "BEFORE", "AFTER", "BETWEEN", "FROM_TO"],
+          "enum": [
+            "EXACT",
+            "ABOUT",
+            "ESTIMATED",
+            "CALCULATED",
+            "BEFORE",
+            "AFTER",
+            "BETWEEN",
+            "FROM_TO"
+          ],
           "default": "EXACT"
         },
-        "year": { "type": "integer" },
-        "month": { "type": "integer", "minimum": 1, "maximum": 12 },
-        "day": { "type": "integer", "minimum": 1, "maximum": 31 },
-        "endYear": { "type": "integer" },
-        "endMonth": { "type": "integer", "minimum": 1, "maximum": 12 },
-        "endDay": { "type": "integer", "minimum": 1, "maximum": 31 },
-        "calendar": { "enum": ["GREGORIAN", "JULIAN"], "default": "GREGORIAN" },
-        "text": { "type": "string", "description": "Original text, always kept." }
+        "year": {
+          "type": "integer"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        },
+        "endYear": {
+          "type": "integer"
+        },
+        "endMonth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "endDay": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        },
+        "calendar": {
+          "enum": [
+            "GREGORIAN",
+            "JULIAN"
+          ],
+          "default": "GREGORIAN"
+        },
+        "text": {
+          "type": "string",
+          "description": "Original text, always kept."
+        }
       }
     },
     "place": {
-      "allOf": [{ "$ref": "#/$defs/record" }],
-      "required": ["name"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/record"
+        }
+      ],
+      "required": [
+        "name"
+      ],
       "unevaluatedProperties": false,
       "properties": {
-        "name": { "type": "string", "description": "Settlement (mesto)." },
-        "municipality": { "type": "string" },
-        "district": { "type": "string" },
-        "country": { "type": "string" },
-        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
-        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
-        "historicalNames": { "type": "array", "items": { "type": "string" }, "default": [] }
+        "name": {
+          "type": "string",
+          "description": "Settlement (mesto)."
+        },
+        "municipality": {
+          "type": "string"
+        },
+        "district": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lng": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "historicalNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "gedcom": {
+          "$ref": "#/$defs/gedcomData"
+        }
       }
     },
     "media": {
-      "allOf": [{ "$ref": "#/$defs/record" }],
-      "required": ["fileName", "mimeType", "sha256"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/record"
+        }
+      ],
+      "required": [
+        "fileName",
+        "mimeType",
+        "sha256"
+      ],
       "unevaluatedProperties": false,
       "properties": {
-        "fileName": { "type": "string" },
-        "mimeType": { "type": "string" },
-        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-        "width": { "type": "integer", "minimum": 1 },
-        "height": { "type": "integer", "minimum": 1 },
-        "caption": { "type": "string" },
-        "personIds": { "type": "array", "items": { "$ref": "#/$defs/id" }, "default": [] }
+        "fileName": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "caption": {
+          "type": "string"
+        },
+        "personIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "default": []
+        },
+        "gedcom": {
+          "$ref": "#/$defs/gedcomData"
+        }
       }
     },
     "note": {
-      "allOf": [{ "$ref": "#/$defs/record" }],
-      "required": ["ownerId", "text"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/record"
+        }
+      ],
+      "required": [
+        "ownerId",
+        "text"
+      ],
       "unevaluatedProperties": false,
       "properties": {
-        "ownerId": { "$ref": "#/$defs/id" },
-        "text": { "type": "string" }
+        "ownerId": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string"
+        },
+        "gedcom": {
+          "$ref": "#/$defs/gedcomData"
+        }
+      }
+    },
+    "gedcomData": {
+      "description": "What a record kept from an imported GEDCOM file, written back on export (SPEC §8.1).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "xref": {
+          "type": "string",
+          "description": "The record's @xref@ in the file."
+        },
+        "tag": {
+          "type": "string",
+          "description": "Original tag where several map to one (CHR/BAPM)."
+        },
+        "value": {
+          "type": "string",
+          "description": "Original value where the model keeps a cleaned-up form (NAME, PLAC)."
+        },
+        "extras": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gedcomExtra"
+          },
+          "default": []
+        }
+      }
+    },
+    "gedcomExtra": {
+      "description": "A kept substructure: GEDCOM lines whose top line has level 0, written under the structure named by 'under' (dot-separated tags; empty = the record).",
+      "type": "object",
+      "required": [
+        "lines"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "under": {
+          "type": "string",
+          "default": ""
+        },
+        "lines": {
+          "type": "string"
+        }
       }
     }
   }

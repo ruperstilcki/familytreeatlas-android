@@ -30,6 +30,8 @@ data class Family(
     val partner1Id: String? = null,
     val partner2Id: String? = null,
     val type: FamilyType = FamilyType.UNKNOWN,
+    /** Kept from an imported GEDCOM file. */
+    val gedcom: GedcomData? = null,
 ) : Record
 
 @Serializable
@@ -61,4 +63,6 @@ data class FamilyChild(
     val childId: String,
     /** GEDCOM treats a missing `PEDI` as birth, so that is the default. */
     val pedigree: Pedigree = Pedigree.BIRTH,
+    /** Kept from an imported GEDCOM file. */
+    val gedcom: GedcomData? = null,
 ) : Record

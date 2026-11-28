@@ -53,4 +53,6 @@ data class Event(
      * 1890 according to one user and 1891 according to another. [contributor] says whose it is.
      */
     val isAlternative: Boolean = false,
+    /** Kept from an imported GEDCOM file. */
+    val gedcom: GedcomData? = null,
 ) : Record

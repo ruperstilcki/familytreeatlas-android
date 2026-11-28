@@ -27,4 +27,6 @@ data class Place(
     val lng: Double? = null,
     /** Earlier names of the place (e.g. under another state). */
     val historicalNames: List<String> = emptyList(),
+    /** Kept from an imported GEDCOM file. */
+    val gedcom: GedcomData? = null,
 ) : Record

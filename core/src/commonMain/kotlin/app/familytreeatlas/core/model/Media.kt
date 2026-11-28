@@ -24,4 +24,31 @@ data class Media(
     val caption: String? = null,
     /** Persons who appear in the photo. */
     val personIds: List<String> = emptyList(),
+    /** Kept from an imported GEDCOM file. */
+    val gedcom: GedcomData? = null,
 ) : Record
+
+/** File extension for a media type, as used in stored file names. */
+fun mediaFileExtension(mimeType: String): String = when (mimeType.lowercase()) {
+    "image/png" -> "png"
+    "image/webp" -> "webp"
+    "image/gif" -> "gif"
+    "image/heic", "image/heif" -> "heic"
+    "image/tiff" -> "tif"
+    "application/pdf" -> "pdf"
+    else -> "jpg"
+}
+
+/** Media type for a file name or extension; `image/jpeg` when unknown. */
+fun mediaTypeOf(fileName: String): String = when (fileName.substringAfterLast('.').lowercase()) {
+    "png" -> "image/png"
+    "webp" -> "image/webp"
+    "gif" -> "image/gif"
+    "heic", "heif" -> "image/heic"
+    "tif", "tiff" -> "image/tiff"
+    "pdf" -> "application/pdf"
+    else -> "image/jpeg"
+}
+
+/** Where the file lives in `.fta.zip`, on Drive and in GEDCOM exports: `media/<sha256>.<ext>`. */
+val Media.mediaPath: String get() = "media/$sha256.${mediaFileExtension(mimeType)}"

@@ -1,0 +1,16 @@
+0 HEAD
+1 SOUR STARIPROGRAM
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR ANSI
+0 @I1@ INDI
+1 NAME Ðorðe /Ðuriæ/
+1 SEX M
+1 BIRT
+2 DATE 1901
+2 PLAC Èaèak, Moravièki, Srbija
+0 @I2@ INDI
+1 NAME Žarko /Šæekiæ/
+1 SEX M
+0 TRLR

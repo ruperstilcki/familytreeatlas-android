@@ -43,6 +43,8 @@ data class TreeFile @OptIn(ExperimentalSerializationApi::class) constructor(
     val places: List<Place> = emptyList(),
     val media: List<Media> = emptyList(),
     val notes: List<Note> = emptyList(),
+    /** Top-level GEDCOM records the model does not use (sources, repositories…), kept as text. */
+    val gedcomRecords: List<String> = emptyList(),
 ) {
     /** All records, of every type. */
     val records: Sequence<Record>

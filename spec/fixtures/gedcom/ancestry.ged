@@ -1,0 +1,75 @@
+﻿0 HEAD
+1 SOUR Ancestry.com Family Trees
+2 NAME Ancestry.com Member Trees
+2 VERS 2026.11
+2 _TREE Marković Family Tree
+3 RIN 123456789
+1 DEST GED55
+1 DATE 28 Nov 2026
+1 SUBM @SUBM@
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @SUBM@ SUBM
+1 NAME Ancestry.com Member Trees Submitter
+0 @I101@ INDI
+1 NAME Jovan /Marković/
+1 SEX M
+1 BIRT
+2 DATE 14 Sep 1871
+2 PLAC Valjevo, Kolubarski, Serbia
+2 SOUR @S1@
+3 PAGE Knjiga rođenih 1871, str. 12
+3 _APID 1,1234::5678
+1 DEAT
+2 DATE 1938
+2 PLAC Beograd, Serbia
+1 RESI
+2 DATE 1910
+2 PLAC Valjevo, Kolubarski, Serbia
+1 FAMS @F10@
+1 OBJE @O1@
+0 @I102@ INDI
+1 NAME Stana /Lazić/
+1 SEX F
+1 BIRT
+2 DATE abt 1875
+1 FAMS @F10@
+0 @I103@ INDI
+1 NAME Milica /Marković/
+1 SEX F
+1 BIRT
+2 DATE 1899
+1 FAMC @F10@
+0 @I104@ INDI
+1 NAME Dragan /Marković/
+1 SEX M
+1 BIRT
+2 DATE 1903
+1 FAMC @F10@
+1 NOTE Usvojen nakon smrti roditelja u epidemiji.
+2 CONT Podatak iz porodične priče.
+0 @F10@ FAM
+1 HUSB @I101@
+1 WIFE @I102@
+1 MARR
+2 DATE 1897
+2 PLAC Valjevo, Kolubarski, Serbia
+1 CHIL @I103@
+2 _FREL Natural
+2 _MREL Natural
+1 CHIL @I104@
+2 _FREL Adopted
+2 _MREL Adopted
+0 @S1@ SOUR
+1 TITL Matične knjige Valjevo
+1 AUTH Crkvena opština Valjevo
+1 REPO @R1@
+0 @R1@ REPO
+1 NAME Istorijski arhiv Valjevo
+0 @O1@ OBJE
+1 FILE https://mediasvc.ancestry.com/v2/image/namespaces/1093/media/abc.jpg
+2 FORM jpg
+2 TITL Jovan, oko 1900.
+0 TRLR

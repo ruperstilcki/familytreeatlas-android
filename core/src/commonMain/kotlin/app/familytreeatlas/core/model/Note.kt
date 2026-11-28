@@ -14,4 +14,6 @@ data class Note(
     /** ID of the record the note is about. */
     val ownerId: String,
     val text: String,
+    /** Kept from an imported GEDCOM file. */
+    val gedcom: GedcomData? = null,
 ) : Record
