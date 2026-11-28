@@ -19,6 +19,18 @@ data class Tree(
     val homePersonId: String? = null,
 )
 
+/**
+ * Decisions from earlier merges (SPEC §9.4), so the next file from the same person only brings
+ * what is new. Keys for "their" persons are their record IDs or `uid:<GEDCOM _UID>`.
+ */
+@Serializable
+data class MergeMemory(
+    /** Their person key -> my person ID. */
+    val identities: Map<String, String> = emptyMap(),
+    /** "Not the same person" decisions, as `theirKey|myPersonId`. */
+    val notSame: List<String> = emptyList(),
+)
+
 /** A person who edits the tree. Records point here through [Record.contributor]. */
 @Serializable
 data class Contributor(
@@ -45,6 +57,8 @@ data class TreeFile @OptIn(ExperimentalSerializationApi::class) constructor(
     val notes: List<Note> = emptyList(),
     /** Top-level GEDCOM records the model does not use (sources, repositories…), kept as text. */
     val gedcomRecords: List<String> = emptyList(),
+    /** What earlier merges into this tree decided (SPEC §9.4). */
+    val mergeMemory: MergeMemory? = null,
 ) {
     /** All records, of every type. */
     val records: Sequence<Record>

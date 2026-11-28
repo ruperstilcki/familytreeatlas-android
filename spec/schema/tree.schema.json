@@ -70,6 +70,27 @@
         "type": "string"
       },
       "description": "Top-level GEDCOM records the model does not use (sources, repositories, submitters), kept as GEDCOM text and written back on export."
+    },
+    "mergeMemory": {
+      "description": "Decisions from earlier merges (SPEC §9.4).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Their person key (record ID or uid:<_UID>) -> my person ID."
+        },
+        "notSame": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "'Not the same person' decisions as theirKey|myPersonId."
+        }
+      }
     }
   },
   "$defs": {

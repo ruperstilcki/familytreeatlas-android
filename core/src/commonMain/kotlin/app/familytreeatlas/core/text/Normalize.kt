@@ -61,3 +61,22 @@ private const val LATIN_FROM =
     "àáâãäåçèéêëìíîïñòóôõöùúûüýÿāăąćĉċčďēĕėęěĝğġģĥĩīĭįĵķĺļľńņňōŏőŕŗřśŝşšţťũūŭůűųŵŷźżžơưǎǐǒǔǖǘǚǜǟǡǧǩǫǭǰǵǹǻȁȃȅȇȉȋȍȏȑȓȕȗșțȟȧȩȫȭȯȱȳḁḃḅḇḉḋḍḏḑḓḕḗḙḛḝḟḡḣḥḧḩḫḭḯḱḳḵḷḹḻḽḿṁṃṅṇṉṋṍṏṑṓṕṗṙṛṝṟṡṣṥṧṩṫṭṯṱṳṵṷṹṻṽṿẁẃẅẇẉẋẍẏẑẓẕẖẗẘẙạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"
 private const val LATIN_TO =
     "aaaaaaceeeeiiiinooooouuuuyyaaaccccdeeeeegggghiiiijklllnnnooorrrssssttuuuuuuwyzzzouaiouuuuuaagkoojgnaaaeeiioorruusthaeooooyabbbcdddddeeeeefghhhhhiikkkllllmmmnnnnoooopprrrrsssssttttuuuuuvvwwwwwxxyzzzhtwyaaaaaaaaaaaaeeeeeeeeiioooooooooooouuuuuuuyyyy"
+
+/**
+ * A rough sound-alike key for matching names across trees (SPEC §9.2): [normalizeName] plus
+ * spellings of the same sounds in other languages, so Petrovich = Petrović, Jovanovitch =
+ * Jovanović, Djurdjevic = Đurđević, Milosz = Miloš, and doubled letters count once.
+ */
+fun phoneticKey(text: String): String {
+    var s = normalizeName(text)
+    for ((from, to) in PHONETIC) s = s.replace(from, to)
+    val out = StringBuilder(s.length)
+    for (c in s) if (out.isEmpty() || out.last() != c || c == ' ') out.append(c)
+    return out.toString()
+}
+
+private val PHONETIC = listOf(
+    "tch" to "c", "tsch" to "c", "sch" to "s", "ch" to "c", "cz" to "c", "sz" to "s", "zh" to "z", "sh" to "s",
+    "ts" to "c", "tz" to "c", "ph" to "f", "th" to "t", "ck" to "k", "q" to "k", "w" to "v", "x" to "ks",
+    "y" to "i", "ij" to "i", "dz" to "z",
+)

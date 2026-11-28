@@ -1,0 +1,268 @@
+0 HEAD
+1 SOUR USER_A
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @A1@ INDI
+1 NAME Jovan /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1850
+2 PLAC Kragujevac, Srbija
+1 DEAT
+2 DATE 1920
+0 @A2@ INDI
+1 NAME Stana /Petrović/
+1 NAME Stana /Ilić/
+2 TYPE maiden
+1 SEX F
+1 BIRT
+2 DATE 1855
+2 PLAC Topola, Srbija
+1 DEAT
+2 DATE 4 JAN 1930
+0 @A3@ INDI
+1 NAME Milan /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 3 FEB 1880
+2 PLAC Kragujevac, Srbija
+1 DEAT
+2 DATE 1950
+0 @A4@ INDI
+1 NAME Jelena /Petrović/
+1 NAME Jelena /Jovanović/
+2 TYPE maiden
+1 SEX F
+1 BIRT
+2 DATE 1885
+2 PLAC Kragujevac, Srbija
+1 DEAT
+2 DATE 1960
+0 @A5@ INDI
+1 NAME Petar /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 1883
+2 PLAC Kragujevac, Srbija
+1 DEAT
+2 DATE 1944
+0 @A6@ INDI
+1 NAME Mara /Petrović/
+1 NAME Mara /Lazić/
+2 TYPE maiden
+1 SEX F
+1 BIRT
+2 DATE 1887
+2 PLAC Valjevo, Srbija
+1 DEAT
+2 DATE 1970
+0 @A7@ INDI
+1 NAME Desanka /Savić/
+1 NAME Desanka /Petrović/
+2 TYPE maiden
+1 SEX F
+1 BIRT
+2 DATE 1886
+2 PLAC Kragujevac, Srbija
+0 @A8@ INDI
+1 NAME Radomir /Savić/
+1 SEX M
+1 BIRT
+2 DATE 1882
+2 PLAC Čačak, Srbija
+1 DEAT
+2 DATE 1940
+0 @A9@ INDI
+1 NAME Dragan /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 5 MAY 1910
+2 PLAC Kragujevac, Srbija
+1 DEAT
+2 DATE 1985
+0 @A10@ INDI
+1 NAME Ljubica /Popović/
+1 NAME Ljubica /Petrović/
+2 TYPE maiden
+1 SEX F
+1 BIRT
+2 DATE 1913
+2 PLAC Kragujevac, Srbija
+1 DEAT
+2 DATE 2001
+0 @A11@ INDI
+1 NAME Živko /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 1916
+2 PLAC Kragujevac, Srbija
+1 DEAT
+2 DATE 1942
+0 @A12@ INDI
+1 NAME Nikola /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 1912
+2 PLAC Valjevo, Srbija
+1 DEAT
+2 DATE 1990
+0 @A13@ INDI
+1 NAME Sava /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 1915
+2 PLAC Valjevo, Srbija
+1 DEAT
+2 DATE 1999
+0 @A14@ INDI
+1 NAME Vesna /Petrović/
+1 NAME Vesna /Kostić/
+2 TYPE maiden
+1 SEX F
+1 BIRT
+2 DATE 1915
+2 PLAC Niš, Srbija
+1 DEAT
+2 DATE 2005
+0 @A15@ INDI
+1 NAME Milutin /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 1940
+2 PLAC Beograd, Srbija
+0 @A16@ INDI
+1 NAME Olga /Petrović/
+1 SEX F
+1 BIRT
+2 DATE 1943
+2 PLAC Beograd, Srbija
+0 @A17@ INDI
+1 NAME Zorka /Petrović/
+1 SEX F
+1 BIRT
+2 DATE 1918
+2 PLAC Šabac, Srbija
+1 DEAT
+2 DATE 2008
+0 @A18@ INDI
+1 NAME Branko /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 1945
+2 PLAC Valjevo, Srbija
+0 @A19@ INDI
+1 NAME Ruža /Petrović/
+1 SEX F
+1 BIRT
+2 DATE 1948
+2 PLAC Valjevo, Srbija
+0 @A20@ INDI
+1 NAME Danica /Petrović/
+1 NAME Danica /Ristić/
+2 TYPE maiden
+1 SEX F
+1 BIRT
+2 DATE 1942
+2 PLAC Beograd, Srbija
+0 @A21@ INDI
+1 NAME Ana /Petrović/
+1 SEX F
+1 BIRT
+2 DATE 1970
+2 PLAC Beograd, Srbija
+0 @A22@ INDI
+1 NAME Marko /Petrović/
+1 SEX M
+1 BIRT
+2 DATE 1973
+2 PLAC Beograd, Srbija
+0 @A23@ INDI
+1 NAME Stefan /Popović/
+1 SEX M
+1 BIRT
+2 DATE 1910
+2 PLAC Kraljevo, Srbija
+1 DEAT
+2 DATE 1980
+0 @A24@ INDI
+1 NAME Milica /Popović/
+1 SEX F
+1 BIRT
+2 DATE 1940
+2 PLAC Kraljevo, Srbija
+0 @A25@ INDI
+1 NAME Jovanka /Savić/
+1 SEX F
+1 BIRT
+2 DATE 1910
+2 PLAC Čačak, Srbija
+1 DEAT
+2 DATE 1995
+0 @A26@ INDI
+1 NAME Lazar /Savić/
+1 SEX M
+1 BIRT
+2 DATE 1912
+2 PLAC Čačak, Srbija
+1 DEAT
+2 DATE 1970
+0 @F1@ FAM
+1 HUSB @A1@
+1 WIFE @A2@
+1 CHIL @A3@
+1 CHIL @A5@
+1 CHIL @A7@
+1 MARR
+2 DATE 1878
+0 @F2@ FAM
+1 HUSB @A3@
+1 WIFE @A4@
+1 CHIL @A9@
+1 CHIL @A10@
+1 CHIL @A11@
+1 MARR
+2 DATE 6 MAY 1908
+0 @F3@ FAM
+1 HUSB @A5@
+1 WIFE @A6@
+1 CHIL @A12@
+1 CHIL @A13@
+1 MARR
+2 DATE 1910
+0 @F4@ FAM
+1 HUSB @A8@
+1 WIFE @A7@
+1 CHIL @A25@
+1 CHIL @A26@
+1 MARR
+2 DATE 1908
+0 @F5@ FAM
+1 HUSB @A9@
+1 WIFE @A14@
+1 CHIL @A15@
+1 CHIL @A16@
+1 MARR
+2 DATE 1938
+0 @F6@ FAM
+1 HUSB @A12@
+1 WIFE @A17@
+1 CHIL @A18@
+1 CHIL @A19@
+1 MARR
+2 DATE 1943
+0 @F7@ FAM
+1 HUSB @A15@
+1 WIFE @A20@
+1 CHIL @A21@
+1 CHIL @A22@
+1 MARR
+2 DATE 1968
+0 @F8@ FAM
+1 HUSB @A23@
+1 WIFE @A10@
+1 CHIL @A24@
+1 MARR
+2 DATE 1935
+0 TRLR
