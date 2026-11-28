@@ -234,13 +234,19 @@ private fun RootCard(
                     Text(stringResource(R.string.tree_open_profile))
                 }
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (s.canAddParent) AssistChip(onClick = onAddParent, label = { Text(stringResource(R.string.add_parent)) }, leadingIcon = { Icon(Icons.Default.Add, null) })
-                AssistChip(onClick = onAddSpouse, label = { Text(stringResource(R.string.add_spouse)) }, leadingIcon = { Icon(Icons.Default.Add, null) })
-                AssistChip(onClick = onAddChild, label = { Text(stringResource(R.string.add_child)) }, leadingIcon = { Icon(Icons.Default.Add, null) })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (s.canAddParent) AssistChip(onClick = onAddParent, label = { Text(stringResource(R.string.add_parent)) }, leadingIcon = { Icon(Icons.Default.Add, null) })
+                    AssistChip(onClick = onAddSpouse, label = { Text(stringResource(R.string.add_spouse)) }, leadingIcon = { Icon(Icons.Default.Add, null) })
+                    AssistChip(onClick = onAddChild, label = { Text(stringResource(R.string.add_child)) }, leadingIcon = { Icon(Icons.Default.Add, null) })
+                }
+                // Generations shown up and down.
+                IconButton(onClick = { onGenerations(s.generations - 1) }) { Icon(Icons.Default.Remove, null) }
+                Text("${s.generations}", style = MaterialTheme.typography.titleSmall)
+                IconButton(onClick = { onGenerations(s.generations + 1) }) { Icon(Icons.Default.Add, stringResource(R.string.tree_generations, s.generations)) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     val modes = listOf(
                         LayoutMode.ANCESTORS to R.string.mode_ancestors,
                         LayoutMode.HOURGLASS to R.string.mode_hourglass,
@@ -259,9 +265,6 @@ private fun RootCard(
                         )
                     }
                 }
-                IconButton(onClick = { onGenerations(s.generations - 1) }) { Icon(Icons.Default.Remove, null) }
-                Text("${s.generations}", style = MaterialTheme.typography.titleSmall)
-                IconButton(onClick = { onGenerations(s.generations + 1) }) { Icon(Icons.Default.Add, stringResource(R.string.tree_generations, s.generations)) }
             }
         }
     }
