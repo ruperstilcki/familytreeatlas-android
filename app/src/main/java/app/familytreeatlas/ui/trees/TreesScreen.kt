@@ -1,5 +1,7 @@
 package app.familytreeatlas.ui.trees
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -64,6 +67,9 @@ class TreesViewModel(private val repo: TreeRepository) : ViewModel() {
 @Composable
 fun TreesScreen(onOpen: (String) -> Unit, onSettings: () -> Unit) {
     val vm = appViewModel { c, _ -> TreesViewModel(c.repository) }
+    val importVm = appViewModel { c, _ -> ImportViewModel(c.importer) }
+    val importState by importVm.state.collectAsState()
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(importVm::start) }
     val trees by vm.trees.collectAsState()
     var naming by remember { mutableStateOf<TreeSummary?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -74,6 +80,7 @@ fun TreesScreen(onOpen: (String) -> Unit, onSettings: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.trees_title)) },
                 actions = {
+                    IconButton(onClick = { pickFile.launch(arrayOf("*/*")) }) { Icon(Icons.Default.FileOpen, stringResource(R.string.import_tree)) }
                     IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
                 },
             )
@@ -99,6 +106,7 @@ fun TreesScreen(onOpen: (String) -> Unit, onSettings: () -> Unit) {
                 Icon(Icons.Default.AccountTree, null, tint = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.trees_empty), textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
                 Button(onClick = { creating = true }) { Text(stringResource(R.string.tree_create)) }
+                TextButton(onClick = { pickFile.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.import_tree)) }
             }
             else -> LazyColumn(Modifier.fillMaxSize().padding(padding)) {
                 items(list, key = { it.id }) { tree ->
@@ -122,6 +130,8 @@ fun TreesScreen(onOpen: (String) -> Unit, onSettings: () -> Unit) {
             }
         }
     }
+
+    ImportDialogs(importState, importVm, onOpen)
 
     if (creating) {
         val default = stringResource(R.string.tree_default_name)

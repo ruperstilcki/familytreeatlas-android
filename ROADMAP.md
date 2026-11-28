@@ -2,14 +2,14 @@
 
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
-> **Trenutna faza: 2** (iz faze 0 ostali su provera žiga i domen, ne blokiraju kod)
+> **Trenutna faza: 3** (iz faze 0 ostali su provera žiga i domen, ne blokiraju kod)
 
 | Faza | Cilj | Status |
 |---|---|---|
 | 0 | Osnova projekta | 🔄 ostali žig i domen |
 | 1 | MVP Android, offline | ✅ |
-| 2 | Uvoz i izvoz podataka | 🔄 u toku |
-| 3 | Vizuelni izvoz (PDF, SVG, PNG) | ⏳ |
+| 2 | Uvoz i izvoz podataka | ✅ (prave GEDCOM izvoze treba dodati u testove) |
+| 3 | Vizuelni izvoz (PDF, SVG, PNG) | 🔄 u toku |
 | 4 | Google Drive sync | ⏳ |
 | 5 | Objava na Google Play-u | ⏳ |
 | 6 | Spajanje stabala | ⏳ |
@@ -63,14 +63,22 @@
 
 ## Faza 2: Uvoz i izvoz podataka
 
-- [ ] Format `.fta.zip` (manifest, tree.json, media) za uvoz i izvoz (SPEC §8.2)
-- [ ] GEDCOM 5.5.1 uvoz: zaglavlje `CHAR`, izbor Windows-1250/1251, čuvanje nepoznatih tagova
-- [ ] GEDCOM 5.5.1 izvoz: UTF-8, tag `_FTA_ID`
-- [ ] GEDCOM 7.0 uvoz
-- [ ] CSV izvoz
-- [ ] `spec/fixtures/`: GEDCOM fajlovi iz MyHeritage, Ancestry, FamilySearch i Gramps, i test uvoz → izvoz → uvoz bez gubitaka
+- [x] Format `.fta.zip` (manifest, tree.json, media) za uvoz i izvoz (SPEC §8.2)
+  - Fotografije se pri uvozu proveravaju po sha256.
+- [x] GEDCOM 5.5.1 uvoz: zaglavlje `CHAR`, izbor Windows-1250/1251, čuvanje nepoznatih tagova
+  - Kodiranja: UTF-8, UTF-16, ANSEL, Windows-1250/1251/1252, CP437, Mac Roman. Kad `CHAR` fali ili ne odgovara bajtovima, korisnik bira, a dijalog prikazuje imena u obe verzije.
+  - Nepoznato se čuva uz zapis kome pripada (`GedcomData`), a celi nepoznati zapisi (izvori, repozitorijumi) u `gedcomRecords`.
+- [x] GEDCOM 5.5.1 izvoz: UTF-8, tag `_FTA_ID`
+  - `_FTA_ID` ide i na događaje, mesta, beleške i veze dete–porodica, pa ponovni uvoz daje isto stablo.
+- [x] GEDCOM 7.0 uvoz (i GEDZIP sa fotografijama)
+- [x] CSV izvoz (UTF-8 sa BOM za Excel, zaštita od formula)
+- [~] `spec/fixtures/`: GEDCOM fajlovi iz MyHeritage, Ancestry, FamilySearch i Gramps, i test uvoz → izvoz → uvoz bez gubitaka
+  - ✅ Test postoji i prolazi za 9 fajlova, ali to su **imitacije** dijalekata (vidi `spec/fixtures/README.md`).
+  - [ ] Dodati prave izvoze iz tih programa.
 
 **Gotovo kad:** GEDCOM iz MyHeritage-a se uveze, i posle izvoza i ponovnog uvoza stablo je identično.
+
+✅ Proveravaju `GedcomFixturesTest` (core) i `ImportExportTest` (kroz aplikaciju na uređaju), za imitaciju MyHeritage fajla. Konačna potvrda je pravi MyHeritage izvoz.
 
 ## Faza 3: Vizuelni izvoz
 

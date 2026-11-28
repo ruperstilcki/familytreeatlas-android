@@ -47,6 +47,10 @@ android {
     buildFeatures {
         compose = true
     }
+    sourceSets {
+        // Shared test files (GEDCOM and others) for instrumented tests.
+        getByName("androidTest").assets.directories.add("../spec/fixtures")
+    }
 }
 
 room {

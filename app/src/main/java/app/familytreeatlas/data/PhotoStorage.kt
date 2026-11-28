@@ -56,6 +56,42 @@ class PhotoStorage(private val context: Context) {
         }
     }
 
+    /**
+     * Stores a file from a stream (zip entry). Returns null if [expectedSha] is given and the
+     * content does not match it.
+     */
+    fun store(input: java.io.InputStream, fileName: String, mimeType: String, expectedSha: String? = null): Stored? {
+        dir.mkdirs()
+        val tmp = File.createTempFile("store", ".tmp", context.cacheDir)
+        try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            tmp.outputStream().use { out ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    digest.update(buffer, 0, n)
+                    out.write(buffer, 0, n)
+                }
+            }
+            val sha = digest.digest().joinToString("") { "%02x".format(it) }
+            if (expectedSha != null && sha != expectedSha) return null
+            val target = file(sha, mimeType)
+            if (!target.exists() && !tmp.renameTo(target)) tmp.copyTo(target)
+            val (w, h) = dimensions(target)
+            return Stored(sha, mimeType, fileName, w, h)
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /** A photo already stored on this device, found by its content hash. */
+    fun existing(sha256: String, mimeType: String): Stored? {
+        val f = file(sha256, mimeType).takeIf { it.exists() } ?: return null
+        val (w, h) = dimensions(f)
+        return Stored(sha256, mimeType, f.name, w, h)
+    }
+
     /** A fresh file for the camera app to write into, and its shareable URI. */
     fun cameraTarget(): Pair<File, Uri> {
         val dir = File(context.cacheDir, "camera").apply { mkdirs() }
@@ -80,12 +116,6 @@ class PhotoStorage(private val context: Context) {
     }.getOrNull()
 
     companion object {
-        fun extension(mimeType: String): String = when (mimeType.lowercase()) {
-            "image/png" -> "png"
-            "image/webp" -> "webp"
-            "image/gif" -> "gif"
-            "image/heic", "image/heif" -> "heic"
-            else -> "jpg"
-        }
+        fun extension(mimeType: String): String = app.familytreeatlas.core.model.mediaFileExtension(mimeType)
     }
 }

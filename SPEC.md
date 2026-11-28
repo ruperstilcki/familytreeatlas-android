@@ -197,6 +197,11 @@ Tačna šema biće u `spec/schema/` (faza 1). Polja sa vrednošću `null` ili po
 - Izvoz je uvek UTF-8.
 - **Sopstveni tag `_FTA_ID`** čuva naš UUID. Kad se uveze fajl koji je izvezen iz Family Tree Atlas-a, osobe zadržavaju ID, pa spajanje ide brzim putem "zajedničko poreklo" (poglavlje 9).
 - Nepoznati tagovi se čuvaju i vraćaju pri izvozu, da se podaci iz drugih programa ne izgube.
+  - Uz svaki zapis se čuva `gedcom`: originalni `@xref@`, originalni tag kad se više tagova slika u jedan (`CHR`/`BAPM`), originalni tekst imena i mesta, i nepoznate podstrukture sa putanjom (`under`, npr. `NAME`, `PLAC`).
+  - Celi nepoznati zapisi (`SOUR`, `REPO`, `SUBM`…) se čuvaju kao tekst u `gedcomRecords`.
+  - Pri izvozu se originalni tekst koristi dok god znači isto što i podaci; ako je korisnik nešto promenio, piše se novo.
+- Naši tagovi: `_FTA_ID` (na svim zapisima, događajima, mestima, beleškama i vezama), `_FTA_TREE` (ID i naziv stabla, kućna osoba), `_FTA_TYPE` (vrsta zajednice), `_FTA_PEDI` (pastorče i nepoznato, kojih nema u 5.5.1), `_FTA_LIVING`, `_FTA_PHOTO`, `_FTA_ALT`, `_FTA_FILE`.
+- `HEAD` se uvek piše iznova, pa se njegovi podaci iz drugih programa ne prenose.
 
 ### 8.2 Format `.fta.zip`
 
@@ -334,3 +339,5 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-11-28 | Izmene stabla (`TreeEditor`), raspored, pretraga i parser datuma su u `core` | Web dobija isto ponašanje bez ponovnog pisanja |
 | 2026-11-28 | Jezik se bira i u aplikaciji, ne samo u sistemu | Na Androidu 7–12 nema sistemskog izbora po aplikaciji, a izbor latinica/ćirilica je bitan |
 | 2026-11-28 | Unos datuma prihvata slobodan tekst (srpski, engleski, GEDCOM) i pokazuje kako je shvaćen | Brže od biranja iz kalendara, a za genealogiju su česti delimični i približni datumi |
+| 2026-11-28 | Nepoznati GEDCOM podaci se čuvaju uz zapis kome pripadaju, a ne u jednom bloku za ceo fajl | Ostaju uz osobu i kad se ona menja, i vraćaju se na isto mesto pri izvozu |
+| 2026-11-28 | Ćirilica se generiše iz latinice skriptom (`tools/latin_to_cyrillic.py`) | Jedan izvor teksta, bez ručnog prepisivanja i grešaka |

@@ -155,4 +155,36 @@
     <string name="note_add">Add note</string>
     <string name="note_edit">Edit note</string>
     <string name="note_hint">Note</string>
+
+    <!-- Import and export -->
+    <string name="import_tree">Import</string>
+    <string name="import_title">Import a tree</string>
+    <string name="import_working">Reading the file…</string>
+    <string name="import_choose_encoding">This file does not say how its letters are encoded. Choose the version in which the names look right:</string>
+    <string name="import_encoding_latin">Windows-1250 (Latin)</string>
+    <string name="import_encoding_cyrillic">Windows-1251 (Cyrillic)</string>
+    <plurals name="import_done">
+        <item quantity="one">Imported %d person.</item>
+        <item quantity="other">Imported %d persons.</item>
+    </plurals>
+    <string name="import_warnings">Warnings about the file: %1$d</string>
+    <string name="import_open">Open</string>
+    <string name="import_failed">Could not import: %1$s</string>
+    <string name="import_unsupported">“%1$s” is not a GEDCOM or Family Tree Atlas file.</string>
+    <string name="export_tree">Export</string>
+    <string name="export_title">Export tree</string>
+    <string name="export_gedcom">GEDCOM 5.5.1 (.ged)</string>
+    <string name="export_gedcom_hint">For MyHeritage, Ancestry, FamilySearch, Gramps…</string>
+    <string name="export_fta">Family Tree Atlas (.fta.zip)</string>
+    <string name="export_fta_hint">Complete backup with photos</string>
+    <string name="export_csv">Table (.csv)</string>
+    <string name="export_csv_hint">Persons for Excel or LibreOffice</string>
+    <string name="export_done">Saved.</string>
+    <string name="export_failed">Could not save: %1$s</string>
+    <string name="csv_birth_date">Birth date</string>
+    <string name="csv_birth_place">Birth place</string>
+    <string name="csv_death_date">Death date</string>
+    <string name="csv_death_place">Death place</string>
+    <string name="csv_parent">Parent %1$d</string>
+    <string name="csv_partners">Partners</string>
 </resources>

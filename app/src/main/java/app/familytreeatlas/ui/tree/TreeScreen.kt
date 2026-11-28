@@ -16,12 +16,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -123,6 +127,8 @@ fun TreeScreen(
         TreeViewModel(c.repository, route.treeId, route.focusId)
     }
     val state by vm.state.collectAsState()
+    val exportVm = appViewModel { c, _ -> ExportViewModel(c.repository, c.exporter, vm.treeId) }
+    var menu by remember { mutableStateOf(false) }
     val labels = rememberLabels()
     var centerRequests by remember { mutableIntStateOf(0) }
     var choosingFamily by remember { mutableStateOf(false) }
@@ -136,6 +142,16 @@ fun TreeScreen(
                 actions = {
                     IconButton(onClick = { onSearch(vm.treeId) }) { Icon(Icons.Default.Search, stringResource(R.string.search)) }
                     IconButton(onClick = { vm.focus(null); centerRequests++ }) { Icon(Icons.Default.Home, stringResource(R.string.tree_go_home)) }
+                    Box {
+                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.export_tree)) },
+                                leadingIcon = { Icon(Icons.Default.Share, null) },
+                                onClick = { menu = false; exportVm.open() },
+                            )
+                        }
+                    }
                 },
             )
         },
@@ -180,6 +196,8 @@ fun TreeScreen(
             }
         }
     }
+
+    ExportDialogs(exportVm, labels)
 
     if (choosingFamily && s?.rootId != null) {
         ChooseFamilyDialog(

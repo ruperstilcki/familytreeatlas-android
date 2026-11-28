@@ -4,7 +4,8 @@
 Usage: python3 tools/latin_to_cyrillic.py
 Edit only the Latin file; run this after every change and review the diff.
 
-Kept as is: XML markup, format placeholders (%1$s, %d, {d}), and ALL-CAPS words (GEDCOM, PDF).
+Kept as is: XML markup, format placeholders (%1$s, %d, {d}), ALL-CAPS words (GEDCOM, PDF),
+file extensions (.ged) and the product names in KEEP.
 Latin digraphs lj, nj, dž become one letter (љ, њ, џ). Words where they are two letters
 (e.g. "nadživeti", "konjunkcija") must be listed in EXCEPTIONS.
 """
@@ -24,10 +25,15 @@ LETTERS = dict(zip(
 # Words in which lj/nj/dž are two separate letters.
 EXCEPTIONS = {"nadživeti": "надживети", "konjunkcija": "конјункција", "injekcija": "инјекција"}
 
-PROTECTED = re.compile(r"(<[^>]+>|%\d+\$[sd]|%[sd]|\{[a-z]+\}|\b[A-Z]{2,}\b|\\n|\\'|&[a-z]+;)")
+PROTECTED = re.compile(r"(<[^>]+>|%\d+\$[sd]|%[sd]|\{[a-z]+\}|\b[A-Z]{2,}\b|\\n|\\'|&[a-z]+;|\.[a-z]+(?:\.[a-z]+)*\b)")
+# Names that stay in Latin script in Cyrillic text (products, programs, the app itself).
+KEEP = {"Family", "Tree", "Atlas", "MyHeritage", "Ancestry", "FamilySearch", "Gramps", "Excel", "LibreOffice",
+        "Windows", "Google", "Drive", "Viber", "WhatsApp", "Android", "Play"}
 
 
 def word(text: str) -> str:
+    if text in KEEP:
+        return text
     if text.lower() in EXCEPTIONS:
         return EXCEPTIONS[text.lower()]
     out, i = [], 0

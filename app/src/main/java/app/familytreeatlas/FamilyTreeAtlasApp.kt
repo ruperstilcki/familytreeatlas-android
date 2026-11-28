@@ -6,6 +6,8 @@ import app.familytreeatlas.data.AtlasDatabase
 import app.familytreeatlas.data.PhotoStorage
 import app.familytreeatlas.data.Settings
 import app.familytreeatlas.data.TreeRepository
+import app.familytreeatlas.io.TreeExporter
+import app.familytreeatlas.io.TreeImporter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,4 +29,6 @@ class AppContainer(context: Context) {
     val database = AtlasDatabase.create(context)
     val repository = TreeRepository(database.treeDao(), settings, scope)
     val photos = PhotoStorage(context)
+    val importer = TreeImporter(context, repository, photos, settings)
+    val exporter = TreeExporter(context, photos, settings)
 }

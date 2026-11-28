@@ -147,4 +147,37 @@
     <string name="note_add">Додај белешку</string>
     <string name="note_edit">Измена белешке</string>
     <string name="note_hint">Белешка</string>
+
+    <!-- Import and export -->
+    <string name="import_tree">Увези</string>
+    <string name="import_title">Увоз стабла</string>
+    <string name="import_working">Читам фајл…</string>
+    <string name="import_choose_encoding">Фајл не каже како су записана слова. Изаберите верзију у којој имена изгледају исправно:</string>
+    <string name="import_encoding_latin">Windows-1250 (латиница)</string>
+    <string name="import_encoding_cyrillic">Windows-1251 (ћирилица)</string>
+    <plurals name="import_done">
+        <item quantity="one">Увезена је %d особа.</item>
+        <item quantity="few">Увезене су %d особе.</item>
+        <item quantity="other">Увезено је %d особа.</item>
+    </plurals>
+    <string name="import_warnings">Упозорења о фајлу: %1$d</string>
+    <string name="import_open">Отвори</string>
+    <string name="import_failed">Увоз није успео: %1$s</string>
+    <string name="import_unsupported">„%1$s“ није GEDCOM ни Family Tree Atlas фајл.</string>
+    <string name="export_tree">Извези</string>
+    <string name="export_title">Извоз стабла</string>
+    <string name="export_gedcom">GEDCOM 5.5.1 (.ged)</string>
+    <string name="export_gedcom_hint">За MyHeritage, Ancestry, FamilySearch, Gramps…</string>
+    <string name="export_fta">Family Tree Atlas (.fta.zip)</string>
+    <string name="export_fta_hint">Потпуна резервна копија са фотографијама</string>
+    <string name="export_csv">Табела (.csv)</string>
+    <string name="export_csv_hint">Особе за Excel или LibreOffice</string>
+    <string name="export_done">Сачувано.</string>
+    <string name="export_failed">Чување није успело: %1$s</string>
+    <string name="csv_birth_date">Датум рођења</string>
+    <string name="csv_birth_place">Место рођења</string>
+    <string name="csv_death_date">Датум смрти</string>
+    <string name="csv_death_place">Место смрти</string>
+    <string name="csv_parent">Родитељ %1$d</string>
+    <string name="csv_partners">Партнери</string>
 </resources>
