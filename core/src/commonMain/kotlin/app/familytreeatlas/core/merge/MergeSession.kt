@@ -279,8 +279,12 @@ class MergeSession(
 
     // ---- Differences ------------------------------------------------------------------------
 
-    fun differences(theirId: String): List<Difference> {
-        val myId = matched[theirId] ?: return emptyList()
+    /**
+     * What differs between their person and mine: the matched one, or [myId] to preview a
+     * suggestion before deciding (nothing in the session changes).
+     */
+    fun differences(theirId: String, myId: String? = matched[theirId]): List<Difference> {
+        if (myId == null) return emptyList()
         val t = their.person(theirId) ?: return emptyList()
         val m = my.person(myId) ?: return emptyList()
         val out = mutableListOf<Difference>()
@@ -320,11 +324,17 @@ class MergeSession(
             placeName(my, m.placeId) == placeName(their, t.placeId) &&
             m.description?.let(::normalizeName) == t.description?.let(::normalizeName)
 
-    /** Their event has everything mine has, and more. */
+    /** Their event has everything mine has, and more (e.g. 17 Oct 1944 where mine says 1944). */
     private fun covers(t: Event, m: Event): Boolean =
-        (m.date == null || m.date.copy(text = null) == t.date?.copy(text = null)) &&
+        (m.date == null || m.date.copy(text = null) == t.date?.copy(text = null) || refines(t.date, m.date)) &&
             (m.placeId == null || placeName(my, m.placeId) == placeName(their, t.placeId)) &&
             (m.description == null || normalizeName(m.description) == t.description?.let(::normalizeName))
+
+    /** [t] is [m] made more precise: same year and calendar, and the month and day where mine has them. */
+    private fun refines(t: app.familytreeatlas.core.model.GenDate?, m: app.familytreeatlas.core.model.GenDate): Boolean =
+        t != null && t.qualifier == m.qualifier && t.calendar == m.calendar && !t.hasEnd && !m.hasEnd &&
+            t.year != null && t.year == m.year && (m.month == null || m.month == t.month) && (m.day == null || m.day == t.day) &&
+            (t.month != null || t.day != null) && t != m
 
     // ---- Applying -----------------------------------------------------------------------
 

@@ -11,6 +11,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.familytreeatlas.AppContainer
 import app.familytreeatlas.FamilyTreeAtlasApp
+import app.familytreeatlas.ui.merge.IncomingScreen
+import app.familytreeatlas.ui.merge.MergeScreen
 import app.familytreeatlas.ui.person.EditPersonScreen
 import app.familytreeatlas.ui.person.PersonScreen
 import app.familytreeatlas.ui.search.SearchScreen
@@ -54,14 +56,29 @@ data class SearchRoute(val treeId: String)
 @Serializable
 object SettingsRoute
 
+/** A received or picked file; with [treeId] it is merged into that tree right away. */
+@Serializable
+data class IncomingRoute(val uri: String, val treeId: String? = null)
+
+/** Merging a received tree (waiting in the container under [key]) into [treeId]. */
+@Serializable
+data class MergeRoute(val treeId: String, val key: String)
+
 /** A ViewModel built from the app's container and the screen's saved state (route arguments). */
 @Composable
 inline fun <reified VM : ViewModel> appViewModel(crossinline create: (AppContainer, SavedStateHandle) -> VM): VM =
     viewModel { create((this[APPLICATION_KEY] as FamilyTreeAtlasApp).container, createSavedStateHandle()) }
 
 @Composable
-fun AppNavHost() {
+fun AppNavHost(incoming: android.net.Uri? = null, onIncomingHandled: () -> Unit = {}) {
     val nav = rememberNavController()
+    // A tree file opened from another app (Viber, WhatsApp, mail…): SPEC §10.
+    androidx.compose.runtime.LaunchedEffect(incoming) {
+        if (incoming != null) {
+            nav.navigate(IncomingRoute(incoming.toString()))
+            onIncomingHandled()
+        }
+    }
     NavHost(nav, startDestination = TreesRoute) {
         composable<TreesRoute> {
             TreesScreen(
@@ -75,6 +92,7 @@ fun AppNavHost() {
                 onPerson = { treeId, personId -> nav.navigate(PersonRoute(treeId, personId)) },
                 onEdit = { nav.navigate(it) },
                 onSearch = { nav.navigate(SearchRoute(it)) },
+                onMergeFile = { treeId, uri -> nav.navigate(IncomingRoute(uri.toString(), treeId)) },
             )
         }
         composable<PersonRoute> {
@@ -95,5 +113,23 @@ fun AppNavHost() {
             )
         }
         composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
+        composable<IncomingRoute> {
+            IncomingScreen(
+                onBack = { nav.popBackStack() },
+                onOpenTree = { nav.navigate(TreeRoute(it)) { popUpTo<IncomingRoute> { inclusive = true } } },
+                onMerge = { treeId, key -> nav.navigate(MergeRoute(treeId, key)) { popUpTo<IncomingRoute> { inclusive = true } } },
+            )
+        }
+        composable<MergeRoute> {
+            MergeScreen(
+                onBack = { nav.popBackStack() },
+                onOpenTree = { treeId ->
+                    nav.navigate(TreeRoute(treeId)) {
+                        popUpTo<MergeRoute> { inclusive = true }
+                        popUpTo<TreeRoute> { inclusive = true }
+                    }
+                },
+            )
+        }
     }
 }

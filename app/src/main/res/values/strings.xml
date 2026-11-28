@@ -228,4 +228,56 @@
     </plurals>
     <string name="export_png_small">Saved, but the tree is too large for a sharp picture. For printing, use PDF or SVG.</string>
     <string name="export_poster_scaled">Saved. The tree is larger than a PDF page can be (about 5 m), so it was scaled to %1$d%%; for full size, use A4 or A3 sheets.</string>
+
+    <!-- Sending and merging trees -->
+    <string name="send_tree">Send tree</string>
+    <string name="send_title">Send tree</string>
+    <string name="send_fta_hint">Best for merging: keeps photos and who is who</string>
+    <string name="send_gedcom_hint">For people using other genealogy programs</string>
+    <string name="merge_with_file">Merge with a file…</string>
+    <string name="merge_undo">Undo last merge</string>
+    <string name="merge_undo_confirm">Undo the merge with “%1$s”? Everything it added or changed goes back as it was.</string>
+    <string name="merge_undone">The merge was undone.</string>
+    <string name="merge_title">Merge trees</string>
+    <string name="merge_reading">Reading the file…</string>
+    <string name="merge_summary">“%1$s”: %2$s. Known: %3$d. To decide: %4$d. New: %5$d.</string>
+    <string name="merge_remaining">Suggestions left: %1$d</string>
+    <string name="merge_question">Is this the same person?</string>
+    <string name="merge_similarity">Similarity %1$d%%</string>
+    <string name="merge_relatives">Matching relatives: %1$d</string>
+    <string name="merge_mine">My tree</string>
+    <string name="merge_theirs">From the file</string>
+    <string name="merge_same">Same person</string>
+    <string name="merge_not_same">Not the same</string>
+    <string name="merge_skip">Later</string>
+    <string name="merge_no_more">No more suggestions. Everyone else will be added as new.</string>
+    <string name="merge_choice_mine">Mine</string>
+    <string name="merge_choice_theirs">Theirs</string>
+    <string name="merge_choice_both">Both</string>
+    <string name="merge_empty">(none)</string>
+    <string name="merge_matched">Merged persons</string>
+    <string name="merge_new">New persons (will be added)</string>
+    <string name="merge_is_same_as">Same as…</string>
+    <string name="merge_pick">Who is %1$s in your tree?</string>
+    <string name="merge_separate">Separate</string>
+    <string name="merge_apply">Merge trees</string>
+    <string name="merge_apply_hint">Adds %1$d, merges %2$d</string>
+    <string name="merge_working">Merging…</string>
+    <string name="merge_done">Trees merged</string>
+    <string name="merge_done_text">Persons added: %1$d, merged: %2$d. A backup was made: the merge can be undone from the tree menu.</string>
+    <string name="merge_check">Please check:</string>
+    <string name="merge_open">Open tree</string>
+    <string name="merge_failed">Could not merge: %1$s</string>
+    <string name="warning_two_fathers">%1$s has two fathers (%2$s)</string>
+    <string name="warning_two_mothers">%1$s has two mothers (%2$s)</string>
+    <string name="warning_born_before_parent">%1$s was born before the parent %2$s</string>
+    <string name="warning_parent_too_young">%2$s was under 12 when %1$s was born</string>
+    <string name="warning_born_after_mother_died">%1$s was born after the mother %2$s died</string>
+    <string name="warning_born_after_father_died">%1$s was born over a year after the father %2$s died</string>
+    <string name="warning_death_before_birth">%1$s died before being born</string>
+    <string name="warning_own_ancestor">%1$s is their own ancestor</string>
+    <string name="incoming_title">Received tree</string>
+    <string name="incoming_import">Import as a new tree</string>
+    <string name="incoming_merge">Merge into “%1$s”</string>
+    <string name="incoming_info">%1$s · %2$s</string>
 </resources>

@@ -54,7 +54,7 @@ class TreeImporter(
     private val settings: Settings,
 ) {
     suspend fun inspect(uri: Uri): Inspection = withContext(Dispatchers.IO) {
-        val name = displayName(uri) ?: "tree"
+        val name = displayName(uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "tree"
         val tmp = File.createTempFile("import", ".bin", context.cacheDir)
         context.contentResolver.openInputStream(uri).use { input ->
             requireNotNull(input) { "Cannot open $uri" }
@@ -92,24 +92,47 @@ class TreeImporter(
         .sortedByDescending { n -> n.count { it.code > 127 } }
         .take(4)
 
-    /** Imports a GEDCOM inspection; [charset] is required when the inspection has none. */
-    suspend fun importGedcom(g: Inspection.Gedcom, charset: GedcomCharset?): Imported = withContext(Dispatchers.Default) {
+    /** A file read into a tree (photos already stored), not yet saved as a tree. */
+    data class Read(val tree: TreeFile, val warnings: List<String>)
+
+    /**
+     * Reads a GEDCOM or `.fta.zip` inspection; [charset] is required for GEDCOM when the
+     * inspection has none. The person who sent a file is its contributor if the file does not say.
+     */
+    suspend fun read(inspection: Inspection, charset: GedcomCharset? = null): Read = when (inspection) {
+        is Inspection.Fta -> readFta(inspection)
+        // Someone else's records: they must not look like this user's (SPEC §9.4).
+        is Inspection.Gedcom -> readGedcom(inspection, charset, contributor = null)
+        is Inspection.Unsupported -> throw IllegalArgumentException("Unsupported file ${inspection.name}")
+    }
+
+    /** Imports a GEDCOM inspection as a new tree. */
+    suspend fun importGedcom(g: Inspection.Gedcom, charset: GedcomCharset?): Imported = save(readGedcom(g, charset, settings.userId))
+
+    /** Imports a `.fta.zip` as a new tree. */
+    suspend fun importFta(f: Inspection.Fta): Imported = save(readFta(f))
+
+    private suspend fun save(r: Read): Imported {
+        val treeId = repo.importTree(r.tree)
+        return Imported(treeId, r.tree.persons.count { !it.deleted }, r.warnings)
+    }
+
+    private suspend fun readGedcom(g: Inspection.Gedcom, charset: GedcomCharset?, contributor: String?): Read = withContext(Dispatchers.Default) {
         val cs = charset ?: g.charset ?: throw IllegalArgumentException("Choose an encoding")
         val text = GedcomCharsets.decode(g.bytes, cs)
         val zip = g.zip?.let { ZipFile(it) }
         try {
             val resolver = MediaResolver { path -> resolve(path, zip) }
-            val result = GedcomImport.import(text, treeName(g.name), contributor = settings.userId, media = resolver)
-            val treeId = repo.importTree(result.tree)
-            Imported(treeId, result.tree.persons.size, result.warnings)
+            val result = GedcomImport.import(text, treeName(g.name), contributor = contributor, media = resolver)
+            Read(result.tree, result.warnings)
         } finally {
             zip?.close()
             g.zip?.delete()
         }
     }
 
-    /** Imports a `.fta.zip`: manifest check, tree.json, and photos (checked against their hash). */
-    suspend fun importFta(f: Inspection.Fta): Imported = withContext(Dispatchers.IO) {
+    /** `.fta.zip`: manifest check, tree.json, and photos (checked against their hash). */
+    private suspend fun readFta(f: Inspection.Fta): Read = withContext(Dispatchers.IO) {
         try {
             ZipFile(f.file).use { zip ->
                 FtaPackage.readManifest(zip.getInputStream(zip.getEntry(FtaPackage.MANIFEST)).use { it.readBytes().decodeToString() })
@@ -120,8 +143,7 @@ class TreeImporter(
                     val stored = zip.getInputStream(entry).use { photos.store(it, entry.name, mediaTypeOf(entry.name), expectedSha = sha) }
                     if (stored == null) warnings += "${entry.name}: content does not match its name; skipped"
                 }
-                val treeId = repo.importTree(tree)
-                Imported(treeId, tree.persons.count { !it.deleted }, warnings)
+                Read(tree, warnings)
             }
         } finally {
             f.file.delete()

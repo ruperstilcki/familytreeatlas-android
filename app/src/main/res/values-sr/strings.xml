@@ -222,4 +222,56 @@
     </plurals>
     <string name="export_png_small">Сачувано, али стабло је превелико за оштру слику. За штампу користите PDF или SVG.</string>
     <string name="export_poster_scaled">Сачувано. Стабло је веће него што PDF страна сме да буде (око 5 м), па је смањено на %1$d%%; за пуну величину изаберите A4 или A3 листове.</string>
+
+    <!-- Sending and merging trees -->
+    <string name="send_tree">Пошаљи стабло</string>
+    <string name="send_title">Слање стабла</string>
+    <string name="send_fta_hint">Најбоље за спајање: чува фотографије и ко је ко</string>
+    <string name="send_gedcom_hint">За оне који користе друге генеалошке програме</string>
+    <string name="merge_with_file">Споји са фајлом…</string>
+    <string name="merge_undo">Поништи последње спајање</string>
+    <string name="merge_undo_confirm">Поништити спајање са „%1$s“? Све што је додато или промењено враћа се како је било.</string>
+    <string name="merge_undone">Спајање је поништено.</string>
+    <string name="merge_title">Спајање стабала</string>
+    <string name="merge_reading">Читам фајл…</string>
+    <string name="merge_summary">„%1$s“: %2$s. Познате: %3$d. За одлуку: %4$d. Нове: %5$d.</string>
+    <string name="merge_remaining">Преостало предлога: %1$d</string>
+    <string name="merge_question">Да ли је ово иста особа?</string>
+    <string name="merge_similarity">Сличност %1$d%%</string>
+    <string name="merge_relatives">Поклапа се рођака: %1$d</string>
+    <string name="merge_mine">Моје стабло</string>
+    <string name="merge_theirs">Из фајла</string>
+    <string name="merge_same">Иста особа</string>
+    <string name="merge_not_same">Није иста</string>
+    <string name="merge_skip">Касније</string>
+    <string name="merge_no_more">Нема више предлога. Остали ће бити додати као нове особе.</string>
+    <string name="merge_choice_mine">Моје</string>
+    <string name="merge_choice_theirs">Њихово</string>
+    <string name="merge_choice_both">Оба</string>
+    <string name="merge_empty">(нема)</string>
+    <string name="merge_matched">Спојене особе</string>
+    <string name="merge_new">Нове особе (биће додате)</string>
+    <string name="merge_is_same_as">Иста је као…</string>
+    <string name="merge_pick">Ко је %1$s у вашем стаблу?</string>
+    <string name="merge_separate">Раздвоји</string>
+    <string name="merge_apply">Споји стабла</string>
+    <string name="merge_apply_hint">Додаје %1$d, спаја %2$d</string>
+    <string name="merge_working">Спајам…</string>
+    <string name="merge_done">Стабла су спојена</string>
+    <string name="merge_done_text">Додато особа: %1$d, спојено: %2$d. Направљена је резервна копија: спајање се може поништити из менија стабла.</string>
+    <string name="merge_check">Проверите:</string>
+    <string name="merge_open">Отвори стабло</string>
+    <string name="merge_failed">Спајање није успело: %1$s</string>
+    <string name="warning_two_fathers">%1$s има два оца (%2$s)</string>
+    <string name="warning_two_mothers">%1$s има две мајке (%2$s)</string>
+    <string name="warning_born_before_parent">%1$s је рођен пре родитеља %2$s</string>
+    <string name="warning_parent_too_young">%2$s је имао мање од 12 година кад је рођен %1$s</string>
+    <string name="warning_born_after_mother_died">%1$s је рођен после смрти мајке %2$s</string>
+    <string name="warning_born_after_father_died">%1$s је рођен више од годину дана после смрти оца %2$s</string>
+    <string name="warning_death_before_birth">%1$s је умро пре рођења</string>
+    <string name="warning_own_ancestor">%1$s је сам себи предак</string>
+    <string name="incoming_title">Примљено стабло</string>
+    <string name="incoming_import">Увези као ново стабло</string>
+    <string name="incoming_merge">Споји са „%1$s“</string>
+    <string name="incoming_info">%1$s · %2$s</string>
 </resources>

@@ -272,6 +272,15 @@ Za svako polje koje se razlikuje korisnik bira **moje**, **njegovo** ili **oba**
   - osoba koja je sama sebi predak (ciklus);
   - nemoguć raspon godina (npr. roditelj mlađi od 12 godina).
 - **Poništavanje.** Pre spajanja se automatski pravi backup (`.fta.zip`), a ceo merge može da se vrati jednim dugmetom.
+  - Čuva se kopija pred poslednje spajanje. Poništavanje ne briše zapise, nego dodatim zapisima stavlja tombstone, a promenjenim vraća stari sadržaj kao novu izmenu, da bi se i poništavanje prenelo sync-om.
+
+### 9.5 Kako je urađeno (faza 6)
+
+- **Automatski se povezuju:** isti ID (zajedničko poreklo), osobe povezane ranije (mapa identiteta u `tree.json`, `mergeMemory`) i isti GEDCOM `_UID`.
+- **Zajedničko poreklo bez baze:** dok sync (faza 4) ne uvede poslednje zajedničko stanje, za isti zapis sa različitim podacima pita se korisnik, a podrazumevano se nudi novija verzija. Za događaje koji nisu rođenje, krštenje, smrt ili sahrana uzima se novija verzija bez pitanja. Brisanje iz tuđeg fajla se nikad ne prenosi samo; moje brisanje važi.
+- **Novi zapisi** zadržavaju ID i autora iz fajla. GEDCOM ne nosi autora, pa zapisi iz njega ostaju bez autora (ne pripisuju se meni).
+- **Porodice** se ne dupliraju: porodica sa istim partnerima je ista, a porodica sa jednim roditeljem je ista kao moja ako imaju zajedničko dete (prazno mesto partnera se popuni).
+- **Mesta** se prepoznaju po imenu bez obzira na pismo i dijakritike, fotografije po sha256.
 
 ## 10. Povezivanje sa drugim korisnicima
 
@@ -353,3 +362,5 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-11-28 | Domen se kupuje kasnije, posle testiranja; do tada besplatna adresa (Cloudflare Pages ili GitHub Pages) | Domen ne utiče na aplikaciju i može da se promeni i posle objave |
 | 2026-11-28 | Deljenje preko servera (Atlas Cloud) ide u kasnije verzije; prve verzije dele stablo fajlovima | Prvo istestirati aplikaciju, pa tek onda dodavati nove funkcije |
 | 2026-11-28 | "Grana" u vizuelnom izvozu znači očevu ili majčinu lozu (preci preko jednog roditelja) | "Potomci osobe X" su već poseban opseg |
+| 2026-11-28 | Spajanje stabala (faza 6) urađeno pre Drive sync-a (faza 4) | Deljenje fajlovima je izabrani način za prve verzije, a ne traži naloge |
+| 2026-11-28 | Pravo trostrano spajanje sa bazom čeka sync; do tada korisnik odlučuje o razlikama u istom zapisu | Bezbedno je: ništa se ne gubi, samo se ponekad pita više nego što bi trebalo |

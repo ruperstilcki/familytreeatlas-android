@@ -116,6 +116,18 @@ class MergeSessionTest {
     }
 
     @Test
+    fun morePreciseDateOfTheSameYearIsOffered() {
+        val a = Builder("A", "a")
+        val m = a.person("Petar", "Petrović", Sex.M, 1883)
+        a.save(listOf(a.editor.event(m.id, EventType.DEATH, GenDate(year = 1944))))
+        val b = Builder("B", "b")
+        val t = b.person("Petar", "Petrović", Sex.M, 1883)
+        b.save(listOf(b.editor.event(t.id, EventType.DEATH, GenDate(year = 1944, month = 10, day = 17))))
+        val s = MergeSession(a.tree, b.tree, "a")
+        assertEquals(Choice.THEIRS, s.differences(t.id, m.id).single { it.key == "EVENT:DEATH" }.default)
+    }
+
+    @Test
     fun bothKeepsAnAlternativeEvent() {
         val a = Builder("A", "a")
         val m = a.person("Milan", "Petrović", Sex.M, 1890)

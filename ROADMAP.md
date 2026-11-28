@@ -12,7 +12,7 @@
 | 3 | Vizuelni izvoz (PDF, SVG, PNG) | ✅ (skupljanje testera je na tebi) |
 | 4 | Google Drive sync | ⏳ |
 | 5 | Objava na Google Play-u | ⏳ |
-| 6 | Spajanje stabala | ⏳ |
+| 6 | Spajanje stabala | ✅ (urađeno pre faza 4 i 5, po dogovoru) |
 | 7 | Web PWA | ⏳ |
 | 8 | Deljeno stablo bez servera (Drive) | ⏳ |
 | 9 | Donacije | ⏳ |
@@ -124,18 +124,26 @@
 
 ## Faza 6: Spajanje stabala
 
-- [ ] Normalizacija imena i fonetsko poređenje u `core`
-- [ ] Bodovanje sličnosti i grupisanje kandidata po prezimenu i deceniji
-- [ ] Spajanje od sidra kroz graf
-- [ ] Ekran za pregled parova: Spoji / Nisu ista osoba / Preskoči
-- [ ] Rešavanje razlika: moje / njegovo / oba (`isAlternative`)
-- [ ] Mapa identiteta, `mergedFrom`, pamćenje odluka "nisu ista osoba"
-- [ ] Provere konzistentnosti (dva oca, ciklus, nemogući datumi)
-- [ ] Automatski backup pre spajanja i poništavanje jednim dugmetom
-- [ ] "Pošalji stablo" (share sheet) i otvaranje `.fta.zip`/`.ged` priloga direktno na ekranu za spajanje
-- [ ] Scenariji u `spec/fixtures/merge/` (ulaz A + ulaz B, pa očekivani rezultat)
+- [x] Normalizacija imena i fonetsko poređenje u `core`
+- [x] Bodovanje sličnosti i grupisanje kandidata po prezimenu i deceniji
+- [x] Spajanje od sidra kroz graf
+  - Posle svakog potvrđenog para, roditelji, supružnici i deca tog para dolaze prvi među predlozima. "Ista je kao…" na novoj osobi je ručno sidro.
+- [x] Ekran za pregled parova: Spoji / Nisu ista osoba / Preskoči
+  - "Kasnije" pomera predlog na kraj; neodlučene osobe se dodaju kao nove.
+- [x] Rešavanje razlika: moje / njegovo / oba (`isAlternative`)
+  - Podrazumevano: ono što fali kod mene uzima se od njih; precizniji datum iste godine nudi se njihov; inače moje.
+- [x] Mapa identiteta, `mergedFrom`, pamćenje odluka "nisu ista osoba"
+  - Pamti se i GEDCOM `_UID`, pa i fajl iz MyHeritage-a ili Gramps-a poslat ponovo ne pravi duplikate.
+- [x] Provere konzistentnosti (dva oca, ciklus, nemogući datumi)
+- [x] Automatski backup pre spajanja i poništavanje jednim dugmetom (meni stabla, poslednje spajanje)
+- [x] "Pošalji stablo" (share sheet) i otvaranje `.fta.zip`/`.ged` priloga direktno na ekranu za spajanje
+- [x] Scenariji u `spec/fixtures/merge/` (ulaz A + ulaz B, pa očekivani rezultat)
+  - `independent/`: dva nezavisna stabla (26 i 32 osobe, 20 zajedničkih), tačni odgovori su u `_TEST_SAME`.
+- [ ] Pravo trostrano spajanje prema zajedničkom ranijem stanju (baza) — sa sync-om u fazi 4. Do tada se kod istog zapisa sa različitim podacima pita korisnik.
 
 **Gotovo kad:** dva nezavisno napravljena stabla sa 20 zajedničkih osoba se spoje bez duplikata, a drugo slanje istog stabla uveze samo novosti.
+
+✅ `MergeScenarioTest` (core): 20/20 pronađeno, nijedan pogrešan predlog, bez duplikata; drugo slanje iz aplikacije doda samo 3 nove osobe bez ijednog pitanja; isti fajl iz drugog programa poslat ponovo ne menja ništa. `MergeFlowTest` (na uređaju): prijem fajla kao iz Vibera, spajanje kroz ekran, poništavanje.
 
 ## Faza 7: Web PWA
 

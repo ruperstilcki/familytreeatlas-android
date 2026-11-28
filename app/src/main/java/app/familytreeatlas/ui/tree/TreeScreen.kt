@@ -18,6 +18,12 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SaveAlt
+import androidx.compose.material.icons.automirrored.filled.MergeType
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import app.familytreeatlas.ui.common.ConfirmDialog
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
@@ -75,6 +81,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Box size on screen and in exports: three short lines of text. */
 val TREE_STYLE: LayoutStyle = app.familytreeatlas.core.chart.ChartText.STYLE
@@ -91,7 +98,7 @@ data class TreeUiState(
     val canAddParent: Boolean,
 )
 
-class TreeViewModel(repo: TreeRepository, val treeId: String, focusId: String?) : ViewModel() {
+class TreeViewModel(private val repo: TreeRepository, val treeId: String, focusId: String?) : ViewModel() {
     private val focus = MutableStateFlow(focusId)
     private val mode = MutableStateFlow(LayoutMode.HOURGLASS)
     private val generations = MutableStateFlow(3)
@@ -110,6 +117,11 @@ class TreeViewModel(repo: TreeRepository, val treeId: String, focusId: String?) 
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun focus(personId: String?) { focus.value = personId }
+
+    /** The source of the last merge, while it can be undone (SPEC §9.4). */
+    fun lastMerge(): String? = repo.lastMerge(treeId)
+
+    fun undoMerge(onDone: () -> Unit) = viewModelScope.launch { repo.undoMerge(treeId); onDone() }
     fun setMode(m: LayoutMode) { mode.value = m }
     fun setGenerations(n: Int) { generations.value = n.coerceIn(1, 10) }
 }
@@ -121,6 +133,7 @@ fun TreeScreen(
     onPerson: (treeId: String, personId: String) -> Unit,
     onEdit: (EditPersonRoute) -> Unit,
     onSearch: (treeId: String) -> Unit,
+    onMergeFile: (treeId: String, uri: android.net.Uri) -> Unit,
 ) {
     val vm = appViewModel { c, handle ->
         val route = handle.toRoute<TreeRoute>()
@@ -129,6 +142,9 @@ fun TreeScreen(
     val state by vm.state.collectAsState()
     val exportVm = appViewModel { c, _ -> ExportViewModel(c.repository, c.exporter, vm.treeId) }
     var menu by remember { mutableStateOf(false) }
+    var undoing by remember { mutableStateOf<String?>(null) }
+    var undone by remember { mutableStateOf(false) }
+    val pickMergeFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { onMergeFile(vm.treeId, it) } }
     val labels = rememberLabels()
     var centerRequests by remember { mutableIntStateOf(0) }
     var choosingFamily by remember { mutableStateOf(false) }
@@ -146,10 +162,27 @@ fun TreeScreen(
                         IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.export_tree)) },
+                                text = { Text(stringResource(R.string.send_tree)) },
                                 leadingIcon = { Icon(Icons.Default.Share, null) },
+                                onClick = { menu = false; exportVm.openSend() },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.merge_with_file)) },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.MergeType, null) },
+                                onClick = { menu = false; pickMergeFile.launch(arrayOf("*/*")) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.export_tree)) },
+                                leadingIcon = { Icon(Icons.Default.SaveAlt, null) },
                                 onClick = { menu = false; exportVm.open(s?.rootId) },
                             )
+                            vm.lastMerge()?.let { source ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.merge_undo)) },
+                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.Undo, null) },
+                                    onClick = { menu = false; undoing = source },
+                                )
+                            }
                         }
                     }
                 },
@@ -198,6 +231,22 @@ fun TreeScreen(
     }
 
     ExportDialogs(exportVm, labels)
+
+    undoing?.let { source ->
+        ConfirmDialog(
+            text = stringResource(R.string.merge_undo_confirm, source),
+            confirm = stringResource(R.string.merge_undo),
+            onConfirm = { vm.undoMerge { undone = true } },
+            onDismiss = { undoing = null },
+        )
+    }
+    if (undone) {
+        AlertDialog(
+            onDismissRequest = { undone = false },
+            text = { Text(stringResource(R.string.merge_undone)) },
+            confirmButton = { TextButton(onClick = { undone = false }) { Text(stringResource(R.string.ok)) } },
+        )
+    }
 
     if (choosingFamily && s?.rootId != null) {
         ChooseFamilyDialog(

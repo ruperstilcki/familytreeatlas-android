@@ -74,6 +74,18 @@ class TreeExporter(private val context: Context, private val photos: PhotoStorag
             }
         }
 
+    /**
+     * Writes the tree into a file in the app's cache, for the system share sheet ("Send tree",
+     * SPEC §10). The file is shared through the app's FileProvider.
+     */
+    suspend fun shareFile(tree: TreeFile, format: ExportFormat, labels: Labels, options: ExportOptions = ExportOptions()): java.io.File =
+        withContext(Dispatchers.IO) {
+            val dir = java.io.File(context.cacheDir, "exports").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+            val file = java.io.File(dir, fileName(tree, format))
+            file.outputStream().use { write(tree, format, it, labels, options) }
+            file
+        }
+
     fun write(tree: TreeFile, format: ExportFormat, out: OutputStream, labels: Labels, options: ExportOptions = ExportOptions()): ExportResult {
         val t = if (options.hideLiving) Privacy.hideLiving(tree, currentYear(), context.getString(R.string.living_person)) else tree
         return when (format) {

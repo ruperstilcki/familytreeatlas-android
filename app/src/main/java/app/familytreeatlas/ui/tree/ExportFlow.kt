@@ -54,6 +54,8 @@ import kotlinx.coroutines.launch
 sealed interface ExportStatus {
     data object Idle : ExportStatus
     data object Choosing : ExportStatus
+    data object Sending : ExportStatus
+    data class Share(val file: java.io.File, val mimeType: String) : ExportStatus
     data class ChartOptions(val format: ExportFormat) : ExportStatus
     data object Working : ExportStatus
     data class Done(val format: ExportFormat, val result: ExportResult) : ExportStatus
@@ -82,6 +84,19 @@ class ExportViewModel(private val repo: TreeRepository, private val exporter: Tr
     }
 
     fun chartOptions(format: ExportFormat) { status.value = ExportStatus.ChartOptions(format) }
+
+    fun openSend() { status.value = ExportStatus.Sending }
+
+    /** "Send tree": writes the file and hands it to the share sheet (SPEC §10, variant A). */
+    fun send(format: ExportFormat, labels: Labels) = viewModelScope.launch {
+        status.value = ExportStatus.Working
+        status.value = runCatching {
+            val file: TreeFile = repo.current(treeId) ?: error("Tree not found")
+            val out = exporter.shareFile(file, format, labels, ExportOptions(hideLiving = hideLiving))
+            // .ged has no registered type; most apps send any file as a document this way.
+            ExportStatus.Share(out, if (format == ExportFormat.FTA) "application/zip" else "application/octet-stream")
+        }.getOrElse { ExportStatus.Failed(it.message ?: it.toString()) }
+    }
     fun dismiss() { status.value = ExportStatus.Idle }
 
     fun fileName(format: ExportFormat): String = tree.value?.let { exporter.fileName(it, format) } ?: ("tree" + format.extension)
@@ -121,8 +136,39 @@ fun ExportDialogs(vm: ExportViewModel, labels: Labels) {
     }
     val save = { f: ExportFormat -> launchers.getValue(f).launch(vm.fileName(f)) }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val shareTitle = stringResource(R.string.send_tree)
     when (val s = status) {
         ExportStatus.Idle -> Unit
+        ExportStatus.Sending -> AlertDialog(
+            onDismissRequest = vm::dismiss,
+            title = { Text(stringResource(R.string.send_title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.export_hide_living)) },
+                        supportingContent = { Text(stringResource(R.string.export_hide_living_hint)) },
+                        trailingContent = { Switch(checked = vm.hideLiving, onCheckedChange = { vm.hideLiving = it }) },
+                    )
+                    Option(R.string.export_fta, R.string.send_fta_hint) { vm.send(ExportFormat.FTA, labels) }
+                    Option(R.string.export_gedcom, R.string.send_gedcom_hint) { vm.send(ExportFormat.GEDCOM, labels) }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = vm::dismiss) { Text(stringResource(R.string.cancel)) } },
+        )
+        is ExportStatus.Share -> androidx.compose.runtime.LaunchedEffect(s) {
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", s.file)
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = s.mimeType
+                putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                putExtra(android.content.Intent.EXTRA_SUBJECT, s.file.name)
+                clipData = android.content.ClipData.newRawUri(s.file.name, uri)
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(android.content.Intent.createChooser(send, shareTitle))
+            vm.dismiss()
+        }
         ExportStatus.Choosing -> AlertDialog(
             onDismissRequest = vm::dismiss,
             title = { Text(stringResource(R.string.export_title)) },

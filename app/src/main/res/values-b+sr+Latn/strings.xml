@@ -221,4 +221,56 @@
     </plurals>
     <string name="export_png_small">Sačuvano, ali stablo je preveliko za oštru sliku. Za štampu koristite PDF ili SVG.</string>
     <string name="export_poster_scaled">Sačuvano. Stablo je veće nego što PDF strana sme da bude (oko 5 m), pa je smanjeno na %1$d%%; za punu veličinu izaberite A4 ili A3 listove.</string>
+
+    <!-- Sending and merging trees -->
+    <string name="send_tree">Pošalji stablo</string>
+    <string name="send_title">Slanje stabla</string>
+    <string name="send_fta_hint">Najbolje za spajanje: čuva fotografije i ko je ko</string>
+    <string name="send_gedcom_hint">Za one koji koriste druge genealoške programe</string>
+    <string name="merge_with_file">Spoji sa fajlom…</string>
+    <string name="merge_undo">Poništi poslednje spajanje</string>
+    <string name="merge_undo_confirm">Poništiti spajanje sa „%1$s“? Sve što je dodato ili promenjeno vraća se kako je bilo.</string>
+    <string name="merge_undone">Spajanje je poništeno.</string>
+    <string name="merge_title">Spajanje stabala</string>
+    <string name="merge_reading">Čitam fajl…</string>
+    <string name="merge_summary">„%1$s“: %2$s. Poznate: %3$d. Za odluku: %4$d. Nove: %5$d.</string>
+    <string name="merge_remaining">Preostalo predloga: %1$d</string>
+    <string name="merge_question">Da li je ovo ista osoba?</string>
+    <string name="merge_similarity">Sličnost %1$d%%</string>
+    <string name="merge_relatives">Poklapa se rođaka: %1$d</string>
+    <string name="merge_mine">Moje stablo</string>
+    <string name="merge_theirs">Iz fajla</string>
+    <string name="merge_same">Ista osoba</string>
+    <string name="merge_not_same">Nije ista</string>
+    <string name="merge_skip">Kasnije</string>
+    <string name="merge_no_more">Nema više predloga. Ostali će biti dodati kao nove osobe.</string>
+    <string name="merge_choice_mine">Moje</string>
+    <string name="merge_choice_theirs">Njihovo</string>
+    <string name="merge_choice_both">Oba</string>
+    <string name="merge_empty">(nema)</string>
+    <string name="merge_matched">Spojene osobe</string>
+    <string name="merge_new">Nove osobe (biće dodate)</string>
+    <string name="merge_is_same_as">Ista je kao…</string>
+    <string name="merge_pick">Ko je %1$s u vašem stablu?</string>
+    <string name="merge_separate">Razdvoji</string>
+    <string name="merge_apply">Spoji stabla</string>
+    <string name="merge_apply_hint">Dodaje %1$d, spaja %2$d</string>
+    <string name="merge_working">Spajam…</string>
+    <string name="merge_done">Stabla su spojena</string>
+    <string name="merge_done_text">Dodato osoba: %1$d, spojeno: %2$d. Napravljena je rezervna kopija: spajanje se može poništiti iz menija stabla.</string>
+    <string name="merge_check">Proverite:</string>
+    <string name="merge_open">Otvori stablo</string>
+    <string name="merge_failed">Spajanje nije uspelo: %1$s</string>
+    <string name="warning_two_fathers">%1$s ima dva oca (%2$s)</string>
+    <string name="warning_two_mothers">%1$s ima dve majke (%2$s)</string>
+    <string name="warning_born_before_parent">%1$s je rođen pre roditelja %2$s</string>
+    <string name="warning_parent_too_young">%2$s je imao manje od 12 godina kad je rođen %1$s</string>
+    <string name="warning_born_after_mother_died">%1$s je rođen posle smrti majke %2$s</string>
+    <string name="warning_born_after_father_died">%1$s je rođen više od godinu dana posle smrti oca %2$s</string>
+    <string name="warning_death_before_birth">%1$s je umro pre rođenja</string>
+    <string name="warning_own_ancestor">%1$s je sam sebi predak</string>
+    <string name="incoming_title">Primljeno stablo</string>
+    <string name="incoming_import">Uvezi kao novo stablo</string>
+    <string name="incoming_merge">Spoji sa „%1$s“</string>
+    <string name="incoming_info">%1$s · %2$s</string>
 </resources>

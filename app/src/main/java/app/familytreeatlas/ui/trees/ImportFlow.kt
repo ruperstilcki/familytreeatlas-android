@@ -77,28 +77,7 @@ fun ImportDialogs(state: ImportState, vm: ImportViewModel, onOpen: (String) -> U
             },
             confirmButton = {},
         )
-        is ImportState.ChooseCharset -> AlertDialog(
-            onDismissRequest = vm::dismiss,
-            title = { Text(stringResource(R.string.import_title)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.import_choose_encoding))
-                    listOf(
-                        GedcomCharset.CP1250 to R.string.import_encoding_latin,
-                        GedcomCharset.CP1251 to R.string.import_encoding_cyrillic,
-                    ).forEach { (cs, label) ->
-                        OutlinedCard(Modifier.fillMaxWidth().padding(top = 12.dp).clickable { vm.choose(state.inspection, cs) }) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
-                                state.inspection.previews[cs].orEmpty().forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = vm::dismiss) { Text(stringResource(R.string.cancel)) } },
-        )
+        is ImportState.ChooseCharset -> CharsetDialog(state.inspection, onChoose = { vm.choose(state.inspection, it) }, onDismiss = vm::dismiss)
         is ImportState.Done -> AlertDialog(
             onDismissRequest = vm::dismiss,
             title = { Text(stringResource(R.string.import_title)) },
@@ -122,4 +101,31 @@ fun ImportDialogs(state: ImportState, vm: ImportViewModel, onOpen: (String) -> U
             confirmButton = { TextButton(onClick = vm::dismiss) { Text(stringResource(R.string.ok)) } },
         )
     }
+}
+
+/** Asks which old encoding an unlabelled GEDCOM uses, showing a few names in each (SPEC §8.1). */
+@Composable
+fun CharsetDialog(inspection: Inspection.Gedcom, onChoose: (GedcomCharset) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.import_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.import_choose_encoding))
+                listOf(
+                    GedcomCharset.CP1250 to R.string.import_encoding_latin,
+                    GedcomCharset.CP1251 to R.string.import_encoding_cyrillic,
+                ).forEach { (cs, label) ->
+                    OutlinedCard(Modifier.fillMaxWidth().padding(top = 12.dp).clickable { onChoose(cs) }) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
+                            inspection.previews[cs].orEmpty().forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

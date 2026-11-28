@@ -27,8 +27,11 @@ class AppContainer(context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings = Settings(context)
     val database = AtlasDatabase.create(context)
-    val repository = TreeRepository(database.treeDao(), settings, scope)
+    val repository = TreeRepository(database.treeDao(), settings, scope, java.io.File(context.filesDir, "backups"))
     val photos = PhotoStorage(context)
     val importer = TreeImporter(context, repository, photos, settings)
     val exporter = TreeExporter(context, photos, settings)
+
+    /** Trees read from a received file, waiting for the merge screen (by a one-time key). */
+    val pendingTrees = java.util.concurrent.ConcurrentHashMap<String, app.familytreeatlas.core.model.TreeFile>()
 }

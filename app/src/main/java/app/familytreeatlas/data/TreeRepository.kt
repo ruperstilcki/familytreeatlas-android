@@ -11,6 +11,8 @@ import app.familytreeatlas.core.model.header
 import app.familytreeatlas.core.model.newId
 import app.familytreeatlas.core.model.nowTimestamp
 import app.familytreeatlas.core.model.withRecords
+import app.familytreeatlas.core.merge.MergeResult
+import app.familytreeatlas.core.merge.undoRecords
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * The local database is the source of truth (SPEC §2). An open tree is also kept in memory as a
@@ -33,6 +36,8 @@ class TreeRepository(
     private val dao: TreeDao,
     private val settings: Settings,
     private val scope: CoroutineScope,
+    /** Where the backup before a merge is kept (one per tree: the last merge). */
+    private val backupDir: File,
 ) {
     private val mutex = Mutex()
 
@@ -98,6 +103,44 @@ class TreeRepository(
         }
     }
 
+    /**
+     * Saves a merge (SPEC §9): first a backup of the tree as it is, then the merged records and
+     * the updated merge memory and kept GEDCOM records.
+     */
+    suspend fun applyMerge(treeId: String, result: MergeResult, sourceName: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val file = current(treeId) ?: error("Tree $treeId is not loaded")
+            backupDir.mkdirs()
+            backupFile(treeId).writeText(TreeJson.encode(file))
+            backupInfo(treeId).writeText(sourceName)
+            val updated = file.withRecords(result.records).copy(mergeMemory = result.memory, gedcomRecords = result.gedcomRecords)
+            dao.save(headerEntity(updated, nowTimestamp()), result.records.map { entity(treeId, it) })
+            cache(updated)
+        }
+    }
+
+    /** The file the last merge came from, if that merge can still be undone. */
+    fun lastMerge(treeId: String): String? = backupInfo(treeId).takeIf { it.exists() && backupFile(treeId).exists() }?.readText()
+
+    /** Undoes the last merge (SPEC §9.4): the tree as it was before, as new changes. */
+    suspend fun undoMerge(treeId: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val file = current(treeId) ?: return@withLock
+            val backup = TreeJson.decode(backupFile(treeId).readText())
+            val records = undoRecords(file, backup, TreeEditor(file, settings.userId))
+            val restored = file.withRecords(records).copy(
+                tree = backup.tree, mergeMemory = backup.mergeMemory, gedcomRecords = backup.gedcomRecords, contributors = backup.contributors,
+            )
+            dao.save(headerEntity(restored, nowTimestamp()), records.map { entity(treeId, it) })
+            cache(restored)
+            backupFile(treeId).delete()
+            backupInfo(treeId).delete()
+        }
+    }
+
+    private fun backupFile(treeId: String) = File(backupDir, "$treeId.json")
+    private fun backupInfo(treeId: String) = File(backupDir, "$treeId.source")
+
     suspend fun renameTree(treeId: String, name: String) = updateHeader(treeId) { it.copy(tree = it.tree.copy(name = name.trim())) }
 
     suspend fun setHomePerson(treeId: String, personId: String?) = updateHeader(treeId) { it.copy(tree = it.tree.copy(homePersonId = personId)) }
@@ -106,6 +149,8 @@ class TreeRepository(
         mutex.withLock {
             dao.deleteTree(treeId)
             synchronized(open) { open.remove(treeId) }
+            backupFile(treeId).delete()
+            backupInfo(treeId).delete()
         }
     }
 
