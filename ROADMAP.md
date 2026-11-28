@@ -47,7 +47,7 @@
 - [ ] Room baza i repozitorijum
 - [ ] Unos, izmena i brisanje osoba (tombstone), i brze akcije "dodaj roditelja / supružnika / dete"
 - [ ] Profil osobe: događaji, fotografije, beleške
-- [ ] Raspored stabla u `core` (preci, potomci, peščani sat)
+- [x] Raspored stabla u `core` (preci, potomci, peščani sat)
 - [ ] Prikaz stabla u Compose-u: zoom, pomeranje, kućna osoba
 - [ ] Pretraga sa normalizacijom imena (ćirilica, latinica, dijakritici)
 - [ ] Prevodi: engleski, srpski (latinica), srpski (ćirilica)
