@@ -94,41 +94,46 @@ SPEC.md  ROADMAP.md
 | Polje | Opis |
 |---|---|
 | `id` | UUID v4, globalno jedinstven, nikad se ne menja |
-| `createdAt`, `updatedAt` | ISO 8601, UTC |
+| `createdAt`, `updatedAt` | ISO 8601, UTC, uvek u obliku `2026-11-28T10:15:00.000Z` (tačno milisekunde). Sve oznake su iste dužine, pa poređenje stringova daje isti redosled kao poređenje vremena. Na tome se oslanja sync. |
 | `deleted` | tombstone: obrisan zapis ostaje kao oznaka, da bi se brisanje prenelo sync-om |
-| `contributor` | ko je uneo ili poslednji menjao zapis (lokalni ID korisnika, ime za prikaz) |
+| `contributor` | ko je uneo ili poslednji menjao zapis (lokalni ID korisnika). Ime za prikaz je u listi `contributors` u `tree.json`. |
 | `mergedFrom` | lista UUID-ova zapisa koji su spojeni u ovaj |
 
 ### 5.2 Entiteti
 
 Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez gubitaka.
 
-- **Person**: `givenNames`, `surname`, `birthSurname` (devojačko), `nickname`, `sex` (M / F / X / U), `living` (auto ili ručno), `primaryPhotoId`.
+- **Person**: `givenNames`, `surname`, `birthSurname` (devojačko), `nickname`, `sex` (M / F / X / U), `living` (`null` = automatski po pravilu ispod, `true`/`false` = ručno), `primaryPhotoId`.
 - **Family**: `partner1Id`, `partner2Id` (oba opciona, pa može i samohrani roditelj), `type` (brak, vanbračna zajednica, veridba, nepoznato).
 - **FamilyChild**: `familyId`, `childId`, `pedigree` (biološko, usvojeno, pastorče, hranjenik, nepoznato).
-- **Event**: `ownerId` (osoba ili porodica), `type`, `date`, `placeId`, `description`, `isAlternative`. Tipovi su rođenje, krštenje, smrt, sahrana, venčanje, razvod, zanimanje, prebivalište i prilagođen tip. `isAlternative` služi za čuvanje oba podatka posle spajanja.
+- **Event**: `ownerId` (osoba ili porodica), `type`, `date`, `placeId`, `description`, `isAlternative`. Tipovi su rođenje, krštenje, smrt, sahrana, venčanje, razvod, zanimanje, prebivalište i prilagođen tip (naziv mu je u `customType`). Venčanje i razvod pripadaju porodici, prilagođen tip osobi ili porodici, a ostali osobi. `isAlternative` služi za čuvanje oba podatka posle spajanja.
 - **GenDate**: genealoški datum.
   - `qualifier`: tačno, oko (ABT), procenjeno (EST), izračunato (CAL), pre (BEF), posle (AFT), između (BET…AND) ili od-do (FROM…TO).
-  - `year`, `month` i `day` mogu biti prazni.
+  - `year`, `month` i `day` mogu biti prazni. Za BET…AND i FROM…TO drugi datum je u `endYear`, `endMonth` i `endDay`.
   - `calendar`: gregorijanski ili julijanski. Crkvene knjige u Srbiji su do 1919. vođene po julijanskom kalendaru.
-  - Uvek se čuva i originalni tekst.
-- **Place**: `name`, hijerarhija (mesto, opština, okrug, država), opciono `lat`/`lng`, istorijski nazivi.
+  - Uvek se čuva i originalni tekst (`text`). Datum koji ne može da se razume ima samo tekst.
+- **Place**: `name` (mesto), `municipality`, `district`, `country`, opciono `lat`/`lng`, istorijski nazivi (`historicalNames`).
 - **Media**: `fileName`, `mimeType`, `sha256`, `width`/`height`, `caption`, oznake osoba.
 - **Note**: tekst vezan za bilo koji zapis.
 - **Source** (kasnije): izvor podatka (matična knjiga, popis, usmeno...).
 
 **Pravilo za "živu osobu":** osoba je živa ako nema događaj smrti i rođena je pre manje od 100 godina, ili joj je datum rođenja nepoznat a nema drugih podataka. Korisnik može ručno da promeni oznaku.
 
+- Smrt ili sahrana znači da osoba nije živa.
+- Ako je datum rođenja nepoznat, ali postoje drugi događaji sa godinom, najraniji od njih je gornja granica za godinu rođenja (niko nema događaje pre rođenja). Primer: prebivalište 1900. znači da osoba nije živa.
+- Nesiguran datum se čita kao najkasniji mogući ("posle 1900" ne dokazuje ništa, "između 1920. i 1930." se čita kao 1930). U nedoumici osoba se tretira kao živa, jer je bolje sakriti jednu osobu viška nego prikazati živu.
+
 ### 5.3 Primer `tree.json`
 
-Tačna šema biće u `spec/schema/` (faza 1).
+Tačna šema biće u `spec/schema/` (faza 1). Polja sa vrednošću `null` ili podrazumevanom vrednošću se ne upisuju. Nepoznata polja se pri čitanju preskaču, zato **svaka promena formata podiže `formatVersion`**: starija aplikacija tada odbije noviji fajl umesto da tiho izgubi podatke.
 
 ```json
 {
   "formatVersion": 1,
   "tree": { "id": "b1e0…", "name": "Petrovići", "homePersonId": "3f2c…" },
+  "contributors": [{ "id": "a7d1…", "displayName": "Ana" }],
   "persons": [{
-    "id": "3f2c…", "updatedAt": "2026-11-28T10:15:00Z", "deleted": false,
+    "id": "3f2c…", "createdAt": "2026-11-28T10:15:00.000Z", "updatedAt": "2026-11-28T10:15:00.000Z", "deleted": false,
     "givenNames": "Milan", "surname": "Petrović", "birthSurname": null,
     "sex": "M", "living": false, "contributor": "a7d1…"
   }],
