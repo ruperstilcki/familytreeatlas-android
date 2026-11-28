@@ -27,8 +27,8 @@
 - [x] SPEC.md i ROADMAP.md
 - [x] Preimenovanje projekta i paketa u `app.familytreeatlas`
 - [x] Preimenovanje foldera projekta u `FamilyTreeAtlas`
-- [ ] Git repozitorijum i prvi commit
-- [ ] Šablon prebaciti na Jetpack Compose i dodati `MainActivity` (prazan ekran "Family Tree Atlas")
+- [x] Git repozitorijum i prvi commit
+- [x] Šablon prebaciti na Jetpack Compose i dodati `MainActivity` (prazan ekran "Family Tree Atlas")
 - [ ] Provera žiga "Family Tree Atlas" (EUIPO / TMview / USPTO)
 - [ ] Kupiti domen `familytreeatlas.app` (najkasnije pre faze 5), opciono i `.com`
 
