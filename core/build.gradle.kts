@@ -34,6 +34,10 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        getByName("androidHostTest").dependencies {
+            // Checks that TreeJson output matches spec/schema/tree.schema.json.
+            implementation(libs.json.schema.validator)
+        }
     }
 }
 

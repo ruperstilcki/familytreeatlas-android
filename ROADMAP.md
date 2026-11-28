@@ -43,7 +43,7 @@
   - JS: ES moduli + TypeScript definicije; `./gradlew :core:jsSmokeTest` uvozi build iz Node.js. Veličina za sad zanemarljiva (~0,7 KB gzip), prava mera kad se izveze model.
 - [x] Model podataka u `core`: Person, Family, FamilyChild, Event, GenDate, Place, Media, Note (SPEC §5)
   - Uz model: čitanje i pisanje `tree.json` (`TreeJson`), provera ispravnosti (`validate`), pravilo za živu osobu (`isLiving`), ID-jevi i vremenske oznake.
-- [ ] JSON Schema za `tree.json` u `spec/schema/`
+- [x] JSON Schema za `tree.json` u `spec/schema/` (test proverava da se slaže sa `TreeJson`)
 - [ ] Room baza i repozitorijum
 - [ ] Unos, izmena i brisanje osoba (tombstone), i brze akcije "dodaj roditelja / supružnika / dete"
 - [ ] Profil osobe: događaji, fotografije, beleške
