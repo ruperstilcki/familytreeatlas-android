@@ -86,11 +86,12 @@ object TreeLayouts {
         generationsUp: Int = 4,
         generationsDown: Int = 4,
         style: LayoutStyle = LayoutStyle(),
+        branch: Branch? = null,
     ): TreeLayout {
         if (rootId !in index.persons) return TreeLayout.EMPTY.copy(style = style)
         val out = Canvas()
         when (mode) {
-            LayoutMode.ANCESTORS -> Ancestors(index, style, generationsUp).place(rootId, out)
+            LayoutMode.ANCESTORS -> Ancestors(index, style, generationsUp, branch).place(rootId, out)
             LayoutMode.DESCENDANTS -> Descendants(index, style, generationsDown).place(rootId, 0.0, out)
             LayoutMode.HOURGLASS -> {
                 val down = Canvas()
@@ -107,6 +108,77 @@ object TreeLayouts {
         }
         return out.finish(style)
     }
+
+    /**
+     * The whole tree as one chart: a descendant chart from every oldest ancestor whose line is not
+     * already fully shown, largest first, packed in rows. Everyone appears at least once; people who
+     * married into a line also appear in their own parents' chart.
+     */
+    fun wholeTree(index: TreeIndex, style: LayoutStyle = LayoutStyle()): TreeLayout {
+        val order = index.file.persons.filter { it.id in index.persons }.map { it.id }
+        val roots = order.filter { index.parents(it) == (null to null) }
+        val sizes = roots.associateWith { descendantsAndSelf(index, it).size }
+        val placed = HashSet<String>()
+        val charts = mutableListOf<TreeLayout>()
+        for (root in roots.sortedByDescending { sizes[it] }) {
+            if (placed.containsAll(descendantsAndSelf(index, root))) continue
+            val chart = layout(index, root, LayoutMode.DESCENDANTS, 0, ALL_GENERATIONS, style)
+            charts += chart
+            chart.boxes.mapTo(placed) { it.personId }
+        }
+        // Only bad data (a cycle with no oldest ancestor) leaves anyone out.
+        for (id in order) if (id !in placed) {
+            val chart = layout(index, id, LayoutMode.DESCENDANTS, 0, ALL_GENERATIONS, style)
+            charts += chart
+            chart.boxes.mapTo(placed) { it.personId }
+        }
+        return pack(charts, style)
+    }
+
+    /** Practically unlimited generations. */
+    const val ALL_GENERATIONS = 200
+
+    private fun descendantsAndSelf(index: TreeIndex, id: String): Set<String> {
+        val seen = LinkedHashSet<String>()
+        val stack = ArrayDeque(listOf(id))
+        while (stack.isNotEmpty()) {
+            val p = stack.removeLast()
+            if (!seen.add(p)) continue
+            index.childrenOf(p).forEach { stack.addLast(it.id) }
+        }
+        return seen
+    }
+
+    /** Places charts left to right in rows of about equal width, so a poster is not a long strip. */
+    private fun pack(charts: List<TreeLayout>, style: LayoutStyle): TreeLayout {
+        if (charts.isEmpty()) return TreeLayout.EMPTY.copy(style = style)
+        if (charts.size == 1) return charts.single()
+        val gapX = style.siblingGap * 4
+        val gapY = style.generationGap * 2
+        val area = charts.sumOf { it.width * it.height }
+        val rowWidth = max(charts.maxOf { it.width }, kotlin.math.sqrt(area) * 1.6)
+        val out = Canvas()
+        var x = 0.0
+        var y = 0.0
+        var rowHeight = 0.0
+        for (c in charts.sortedByDescending { it.width * it.height }) {
+            if (x > 0 && x + c.width > rowWidth) { x = 0.0; y += rowHeight + gapY; rowHeight = 0.0 }
+            out.boxes += c.boxes.map { it.copy(x = it.x + x, y = it.y + y) }
+            out.lines += c.lines.map { LayoutLine(Point(it.from.x + x, it.from.y + y), Point(it.to.x + x, it.to.y + y)) }
+            x += c.width + gapX
+            rowHeight = max(rowHeight, c.height)
+        }
+        return out.finish(style)
+    }
+}
+
+/** Which parent's ancestors a "branch" chart follows (SPEC §8.3). */
+enum class Branch {
+    /** Through partner 1 of the birth family (usually the father). */
+    FIRST_PARENT,
+
+    /** Through partner 2 (usually the mother). */
+    SECOND_PARENT,
 }
 
 /** Collects boxes and lines, then moves them so the chart starts at (0, 0). */
@@ -137,7 +209,7 @@ internal class Canvas {
 private fun rowY(style: LayoutStyle, generation: Int) = generation * (style.boxHeight + style.generationGap)
 
 /** Pedigree: each person's parents side by side above them, the child centred below. */
-private class Ancestors(val index: TreeIndex, val s: LayoutStyle, val maxUp: Int) {
+private class Ancestors(val index: TreeIndex, val s: LayoutStyle, val maxUp: Int, val branch: Branch? = null) {
     private class Node(val id: String, val gen: Int, val repeated: Boolean, val more: Boolean, val parents: List<Node>, val width: Double)
 
     private val seen = HashSet<String>()
@@ -147,7 +219,12 @@ private class Ancestors(val index: TreeIndex, val s: LayoutStyle, val maxUp: Int
     private fun build(id: String, gen: Int, path: Set<String>): Node {
         val repeated = !seen.add(id)
         val (p1, p2) = index.parents(id)
-        val ids = listOfNotNull(p1?.id, p2?.id).filter { it != id && it !in path }
+        val chosen = when {
+            gen != 0 || branch == null -> listOf(p1, p2)
+            branch == Branch.FIRST_PARENT -> listOf(p1)
+            else -> listOf(p2)
+        }
+        val ids = chosen.mapNotNull { it?.id }.filter { it != id && it !in path }
         val expand = !repeated && -gen < maxUp
         val parents = if (expand) ids.map { build(it, gen - 1, path + id) } else emptyList()
         val width = max(s.boxWidth, parents.sumOf { it.width } + s.siblingGap * (parents.size - 1).coerceAtLeast(0))
