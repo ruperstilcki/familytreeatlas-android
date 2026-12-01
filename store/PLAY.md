@@ -1,0 +1,136 @@
+# Google Play: objava i zatvoreno testiranje
+
+Sve što treba za Play Console, korak po korak. Materijal je u ovom folderu:
+
+| Šta | Gde |
+|---|---|
+| Naslov, kratak i pun opis (EN, SR latinica, SR ćirilica) | `listing/*.txt` (delovi su razdvojeni sa `---`) |
+| Ikonica 512 × 512 | `icon-512.png` |
+| Feature graphic 1024 × 500 | `feature-graphic-{en,sr-latn,sr-cyrl}.png` |
+| Screenshot-ovi telefona 1080 × 2160 | `screenshots/{en,sr-Latn}/` |
+| Politika privatnosti i sajt | `../site/` (adresa: vidi korak 2) |
+| App bundle | `app/build/outputs/bundle/release/app-release.aab` (`./gradlew :app:bundleRelease`) |
+
+Ikonica i grafike se prave sa `python3 tools/make_icons.py`, a screenshot-ovi sa `tools/store_screenshots.py` (emulator, release APK).
+
+## 1. Pre svega: rezervna kopija ključa
+
+Upload ključ je `~/keystores/familytreeatlas-upload.jks`, a lozinka je u `keystore.properties` (nisu u git-u).
+
+- Kopirajte oba na sigurno mesto van ovog računara (password manager, USB u fioci).
+- Uz Play App Signing gubitak upload ključa nije katastrofa (Google ga može zameniti na zahtev), ali traje danima.
+
+## 2. Sajt sa politikom privatnosti
+
+- Politika: `site/privacy/index.html` (engleski i srpski na jednoj strani). Pre objave zameniti `CONTACT_EMAIL` pravom adresom.
+- Adresa za Play Console: `https://<adresa sajta>/privacy/`.
+- Mora da bude javna HTML stranica (ne PDF), dostupna bez prijave.
+
+## 3. Napravite aplikaciju
+
+Play Console › **Create app**:
+
+- App name: `Family Tree Atlas: Genealogy`
+- Default language: English (United States) – en-US
+- App or game: **App**; Free or paid: **Free**
+- Potvrdite Developer Program Policies i US export laws.
+
+## 4. Dashboard › "Set up your app"
+
+| Stavka | Odgovor |
+|---|---|
+| **Privacy policy** | adresa iz koraka 2 |
+| **App access** | All functionality is available without special access |
+| **Ads** | No, my app does not contain ads |
+| **Content rating** | vidi ispod |
+| **Target audience** | 13–15, 16–17, 18 and over. "Appeal to children": No |
+| **News app** | No |
+| **Data safety** | vidi ispod |
+| **Government app** | No |
+| **Financial features** | My app doesn't provide any financial features |
+| **Health** | My app does not have any health features |
+| **Advertising ID** | No (aplikacija ga ne koristi) |
+| **App category** | Lifestyle (tu je većina aplikacija za rodoslov); Books & Reference je druga opcija |
+| **Contact details** | mejl (javno se prikazuje), sajt iz koraka 2 |
+
+### Content rating (IARC upitnik)
+
+- Category: **Reference, News, or Educational**.
+- Nasilje, seks, psovke, droge, kockanje, strašan sadržaj: **No** na sve.
+- "Do users interact or exchange content?": **No**. Fajl se šalje preko drugih aplikacija (share sheet); u samoj aplikaciji nema razmene sa drugim korisnicima.
+- "Shares user's current location": **No**. "Digital purchases": **No**.
+- Očekivana ocena: Everyone / PEGI 3.
+
+### Data safety
+
+Proveren u Google-ovim pravilima ([Data safety](https://support.google.com/googleplay/android-developer/answer/10787469)):
+
+- "Does your app collect or share any of the required user data types?" **No.**
+- Rezultat na Play-u: "No data collected", "No data shared".
+
+Zašto je to tačno:
+
+- Aplikacija **nema dozvolu za internet** (`INTERNET` nije u manifestu), pa ništa ne može da pošalje sama.
+- "Collect" znači slanje podataka sa uređaja autoru ili trećoj strani. Podaci se obrađuju samo na uređaju.
+- Izvoz i "Pošalji stablo" su korisnikova radnja ka aplikaciji koju sam izabere. Pravila to ne računaju kao deljenje ("user-initiated action, where the user reasonably expects the data to be shared").
+- Android rezervna kopija ide na korisnikov Google nalog i vodi je sistem, a autor nema pristup. Isti princip važi kao za Drive/Dropbox u Google-ovom FAQ-u: ne prijavljuje se.
+- Čak i bez prikupljanja, formular i politika privatnosti su obavezni.
+- ⚠️ Sa Drive sync-om (faza 4) odgovor ostaje "ne prikupljamo" samo ako podaci idu isključivo na korisnikov Drive. Tada treba ponovo pregledati formular i dopuniti politiku.
+
+## 5. Store listing
+
+Grow users › Store presence › **Main store listing**:
+
+- **en-US**: iz `listing/en.txt`, feature graphic `feature-graphic-en.png`, screenshot-ovi `screenshots/en/` (redom 01–05).
+- **Add translation › Serbian (sr)**: iz `listing/sr-Latn.txt`, feature graphic `feature-graphic-sr-latn.png`, screenshot-ovi `screenshots/sr-Latn/`.
+  - Play ima samo jedan srpski (`sr`). Predlog je latinica, jer su i screenshot-ovi na latinici. Ćirilična verzija je spremna u `listing/sr-Cyrl.txt` i `feature-graphic-sr-cyrl.png`.
+- App icon: `icon-512.png`.
+
+## 6. Zatvoreno testiranje
+
+Testing › **Closed testing** › Create track (ili "Alpha"):
+
+1. **Countries/regions**: dodajte sve (ili bar zemlje u kojima su testeri).
+2. **Testers**: "Create email list", unesite Gmail adrese 12+ testera. To moraju biti nalozi kojima su prijavljeni na Play na telefonu.
+3. **Feedback URL or email**: vaš mejl.
+4. **Create new release**:
+   - Play App Signing: prihvatite (Google čuva ključ za potpisivanje, mi potpisujemo upload ključem).
+   - Upload: `app-release.aab`.
+   - Release name: `0.1.0 (1)`.
+   - Release notes: ispod.
+5. **Review release › Start rollout to Closed testing**. Prvi pregled kod Google-a traje od nekoliko sati do nekoliko dana.
+6. Kad prođe: na stranici trake kopirajte **"Join on Android"** link i pošaljite ga testerima (poruka ispod).
+
+**Pravilo 12 × 14:** lični nalozi napravljeni posle 13. 11. 2023. moraju imati zatvoreni test sa najmanje 12 testera koji su **neprekidno** prijavljeni 14 dana. Tek onda se može tražiti produkcija.
+
+- Tester koji se odjavi ne računa se. Brojač se ne resetuje, ali treba da ih bude 12 sve vreme, pa je bolje pozvati 14–15 ljudi.
+- Google gleda i da li se aplikacija stvarno koristi. Zamolite testere da je otvore više puta tokom dve nedelje.
+- Nova verzija tokom testa je dobar znak. Za svaku novu verziju povećajte `versionCode` u `app/build.gradle.kts` (2, 3, ...) i `versionName` (0.1.1, ...).
+- Beležite šta su testeri prijavili i šta je promenjeno. Prijava za produkciju pita baš to: kako ste našli testere, kakve su povratne informacije bile i šta ste ispravili.
+
+### Release notes (0.1.0)
+
+```
+<en-US>
+First test version. Please try: create a tree, import a GEDCOM file from another program, print a poster, and send your tree to another tester to merge. Every comment helps!
+</en-US>
+<sr>
+Prva test verzija. Probajte: napravite stablo, uvezite GEDCOM iz drugog programa, odštampajte poster i pošaljite stablo drugom testeru da ga spoji. Svaki komentar pomaže!
+</sr>
+```
+
+### Poruka za testere
+
+> Zdravo! Hvala što ćeš testirati **Family Tree Atlas**, aplikaciju za porodično stablo.
+>
+> 1. Na telefonu otvori ovaj link, prijavljen istim Gmail nalogom koji si mi dao: **<Join on Android link>**
+> 2. Dodirni "Become a tester", pa "Download it on Google Play" i instaliraj.
+> 3. Molim te da aplikaciju **držiš instaliranu bar 14 dana** i otvoriš je nekoliko puta, jer Google to traži pre javne objave.
+>
+> Šta da probaš: napravi stablo svoje porodice (ili uvezi GEDCOM iz MyHeritage-a ili drugog programa), pogledaj prikaz stabla, izvezi PDF poster, pošalji stablo nekom od testera da ga spoji sa svojim.
+>
+> Sve što ti zasmeta, nije jasno ili ne radi, javi mi (može i screenshot). Hvala!
+
+## 7. Produkcija
+
+Kad prođe 14 dana: Dashboard › **Apply for production**. Posle odobrenja: Production › Create new release (isti AAB ili novija verzija).

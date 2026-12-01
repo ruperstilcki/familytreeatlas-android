@@ -1,0 +1,31 @@
+Family Tree Atlas: Rodoslov
+---
+Porodično stablo na telefonu. Bez interneta, privatno, besplatno. GEDCOM uvoz.
+---
+Family Tree Atlas je besplatna aplikacija za porodično stablo koja sve čuva na vašem telefonu. Bez naloga, bez reklama, bez pretplate i bez interneta.
+
+NAPRAVITE STABLO
+• Dodajte osobe sa datumima i mestima rođenja, venčanja i smrti, beleškama i fotografijama
+• Istražujte pretke, potomke ili oba smera na prikazu koji možete da uvećate i pomerate
+• Unesite datume onako kako stoje u starim knjigama: „oko 1890.“, „pre 1900.“
+• Pretraga ne gleda na kvačice i pismo: „petrovic“ nalazi i Petrović i Петровић
+
+PRENESITE STABLO, PONESITE GA BILO GDE
+• Uvoz GEDCOM fajlova iz MyHeritage-a, Ancestry-ja, FamilySearch-a, Gramps-a i drugih programa (GEDCOM 5.5.1 i 7.0, uključujući starije fajlove u Windows, ćiriličnom ili DOS kodnom rasporedu)
+• Izvoz u GEDCOM 5.5.1, potpunu rezervnu kopiju sa fotografijama (.fta.zip) ili tabelu za Excel
+• Odštampajte stablo kao PDF poster (jedna velika strana ili A4/A3 listovi za lepljenje) ili kao porodičnu knjigu; sačuvajte ga kao SVG ili PNG sliku
+
+PODELITE SA PORODICOM
+• Pošaljite stablo jednim dodirom preko Vibera, WhatsApp-a, mejla ili Quick Share-a
+• Rođak dodirne fajl i spoji ga sa svojim stablom: aplikacija pronađe osobe koje oboje imate, pokaže razlike i pusti ga da izabere
+• Poništite poslednje spajanje jednim dodirom
+• Sakrijte žive osobe kada izvozite ili šaljete stablo
+
+PRIVATNOST PRE SVEGA
+• Aplikacija nema dozvolu za internet. Vaši podaci ne idu na naše servere, jer ih nema
+• Stabla ostaju na telefonu dok sami ne odlučite da ih izvezete ili pošaljete
+
+JEZICI
+Srpski (ćirilica i latinica) i engleski.
+
+Family Tree Atlas se aktivno razvija. Sledeće stiže: sinhronizacija preko vašeg Google Drive-a i web verzija.

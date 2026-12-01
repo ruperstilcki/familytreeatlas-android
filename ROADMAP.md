@@ -113,11 +113,20 @@
 ## Faza 5: Objava na Google Play-u
 
 - [ ] Jednostavan sajt sa politikom privatnosti (`/privacy`) na besplatnoj adresi (Cloudflare Pages `*.pages.dev` ili GitHub Pages)
+  - Sajt je gotov u `site/` (EN + SR). Ostaje: kontakt mejl umesto `CONTACT_EMAIL` i objava.
 - [ ] OAuth u režimu "Testing" za zatvoreno testiranje (bez potvrde domena); potvrda brenda i domena tek sa pravim domenom
-- [ ] Data safety formular (SPEC §14, pitanje 2)
-- [ ] Ikonica, screenshot-ovi, opis (EN + SR), naslov "Family Tree Atlas: Genealogy"
-- [ ] Potpisivanje (Play App Signing) i release build sa R8
+  - Nije potrebno dok nema Drive sync-a (faza 4).
+- [x] Data safety formular (SPEC §14, pitanje 2)
+  - Odgovor: ne prikupljamo i ne delimo podatke. Obrazloženje je u `store/PLAY.md`.
+- [x] Ikonica, screenshot-ovi, opis (EN + SR), naslov "Family Tree Atlas: Genealogy"
+  - Ikonica i grafike: `tools/make_icons.py`. Screenshot-ovi: `tools/store_screenshots.py`. Tekstovi: `store/listing/`.
+- [x] Potpisivanje (Play App Signing) i release build sa R8
+  - Upload ključ je van git-a (`keystore.properties`). Release je proveren smoke testom na emulatoru (adb + uiautomator).
+- [x] Android rezervna kopija: stabla i podešavanja idu na korisnikov Google nalog, a fotografije ne (limit od 25 MB)
+- [x] Samo jezici aplikacije u APK-u (`localeFilters`: en, sr, sr-Latn)
 - [ ] Zatvoreno testiranje: ≥12 testera tokom 14 dana
+  - Uputstvo za Play Console i poruka za testere: `store/PLAY.md`.
+  - Faza 4 (Drive sync) radi se tokom testiranja.
 - [ ] Produkcija
 
 **Gotovo kad:** aplikacija je javno dostupna na Google Play-u.

@@ -315,7 +315,8 @@ Za svako polje koje se razlikuje korisnik bira **moje**, **njegovo** ili **oba**
 ## 11. Privatnost, bezbednost i pravno
 
 - **Politika privatnosti** na adresi sajta (`/privacy`): za sada na besplatnoj adresi, kasnije `https://familytreeatlas.app/privacy`. Obavezna je za Play i za Google OAuth.
-- **Data safety:** u varijanti A podaci idu samo na uređaj i na korisnikov Drive, pa je očekivani odgovor "ne prikupljamo podatke". ⚠️ Pre objave to treba proveriti u Google-ovim pravilima za Data safety. Varijanta B menja odgovor.
+- **Data safety:** u varijanti A podaci idu samo na uređaj i na korisnikov Drive, pa je odgovor "ne prikupljamo i ne delimo podatke". Provereno u Google-ovim pravilima (obrazloženje u `store/PLAY.md`): aplikacija nema dozvolu za internet; izvoz i slanje pokreće korisnik; Android rezervnu kopiju na korisnikov Google nalog vodi sistem. Drive sync (faza 4) traži ponovni pregled formulara, a varijanta B menja odgovor.
+- **Android rezervna kopija:** stabla i podešavanja da, fotografije i kopije pre spajanja ne (iznad 25 MB Android prestaje da pravi kopiju). Prelazak na novi telefon prenosi sve.
 - **Google OAuth:** consent screen sa imenom i logom aplikacije. U režimu "Testing" (do 100 test korisnika) potvrda domena nije potrebna. Za javnu objavu sa Drive sync-om domen sa politikom privatnosti mora da bude potvrđen u Search Console-u. `drive.file` ne traži bezbednosnu proveru (CASA).
 - **Žive osobe:** opcija "sakrij žive osobe" pri izvozu i deljenju (8.4).
 - **Bez naloga i bez servera** u osnovnoj varijanti: nema baze sa ličnim podacima koja bi mogla da procuri.
@@ -336,7 +337,7 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | # | Pitanje / rizik | Kada se rešava |
 |---|---|---|
 | 1 | Dozvola za deljeni fajl sa `drive.file` na Androidu (Picker) | Faza 8, prototip |
-| 2 | Kako se klasifikuje Data safety kad podaci idu na korisnikov Drive | Faza 5 |
+| 2 | ~~Kako se klasifikuje Data safety kad podaci idu na korisnikov Drive~~ Rešeno: ne prikupljamo (§11); ponovo proveriti sa Drive sync-om | Faza 5 ✅, faza 4 |
 | 3 | Kotlin/JS: veličina bundle-a i rad sa React-om | Faza 1 (rani prototip), faza 7 |
 | 4 | Limiti i cena Supabase-a u trenutku uvođenja servera | Faza 10 |
 | 5 | Žig "Family Tree Atlas" (EUIPO / TMview / USPTO) | Faza 0 |
@@ -364,3 +365,5 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-11-28 | "Grana" u vizuelnom izvozu znači očevu ili majčinu lozu (preci preko jednog roditelja) | "Potomci osobe X" su već poseban opseg |
 | 2026-11-28 | Spajanje stabala (faza 6) urađeno pre Drive sync-a (faza 4) | Deljenje fajlovima je izabrani način za prve verzije, a ne traži naloge |
 | 2026-11-28 | Pravo trostrano spajanje sa bazom čeka sync; do tada korisnik odlučuje o razlikama u istom zapisu | Bezbedno je: ništa se ne gubi, samo se ponekad pita više nego što bi trebalo |
+| 2026-12-01 | Zatvoreno testiranje na Play-u pre Drive sync-a; sync se radi tokom 14 dana testiranja | 12 testera čeka, a rok od 14 dana počinje tek kad dobiju aplikaciju |
+| 2026-12-01 | Fotografije ne idu u Android rezervnu kopiju | Iznad 25 MB Android ne pravi nikakvu kopiju, pa bi i stablo ostalo bez nje |
