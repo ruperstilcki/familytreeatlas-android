@@ -14,6 +14,8 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parent.parent
 ADB = [sys.argv[1], "-s", "emulator-5554"]
 APK = sys.argv[2]
@@ -80,7 +82,9 @@ def shot(lang, name):
     time.sleep(1.5)
     folder = OUT / lang
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{name}.png").write_bytes(subprocess.run(ADB + ["exec-out", "screencap", "-p"], capture_output=True).stdout)
+    png = folder / f"{name}.png"
+    png.write_bytes(subprocess.run(ADB + ["exec-out", "screencap", "-p"], capture_output=True).stdout)
+    Image.open(png).convert("RGB").save(png, optimize=True)  # Play wants 24-bit PNG, no alpha
     print("  ", folder / f"{name}.png")
 
 

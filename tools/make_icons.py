@@ -160,7 +160,7 @@ def main() -> None:
         legacy_icon(size, False).save(folder / "ic_launcher.png", optimize=True)
         legacy_icon(size, True).save(folder / "ic_launcher_round.png", optimize=True)
     STORE.mkdir(exist_ok=True)
-    square_icon(512).save(STORE / "icon-512.png", optimize=True)
+    square_icon(512).convert("RGBA").save(STORE / "icon-512.png", optimize=True)  # Play: 32-bit PNG
     if (ROOT / "web/public").is_dir():
         square_icon(192).save(ROOT / "web/public/icon.png", optimize=True)
     for lang, tagline in TAGLINES.items():
