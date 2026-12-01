@@ -33,6 +33,9 @@ android {
     androidResources {
         // Per-app language in Android 13+ settings: en, sr (Cyrillic), sr-Latn.
         generateLocaleConfig = true
+        // Only the app's languages: library strings in other languages would mix with English
+        // (dialogs half in German) and make Play list ~80 supported languages.
+        localeFilters += listOf("en", "sr", "b+sr+Latn")
     }
 
     bundle {

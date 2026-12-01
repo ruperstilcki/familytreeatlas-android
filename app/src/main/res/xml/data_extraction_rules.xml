@@ -1,19 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android backup, Android 12 and later (Android 11 and earlier: backup_rules.xml).
+    Cloud backup goes to the user's own Google account and stops altogether above 25 MB, so it
+    keeps the trees and settings and leaves out photos and the copies made before merging.
+    Moving to a new phone (device transfer) has no such limit and takes everything.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="file" path="media/" />
+        <exclude domain="file" path="backups/" />
     </cloud-backup>
-    <!--
-    <device-transfer>
-        <include .../>
-        <exclude .../>
-    </device-transfer>
-    -->
 </data-extraction-rules>

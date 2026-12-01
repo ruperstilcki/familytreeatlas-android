@@ -220,7 +220,8 @@ fun MergeScreen(onBack: () -> Unit, onOpenTree: (String) -> Unit) {
                             stringResource(
                                 R.string.merge_summary, session.theirs.tree.name,
                                 androidx.compose.ui.res.pluralStringResource(R.plurals.person_count, session.theirPersons.size, session.theirPersons.size),
-                                v.known, v.remaining, v.unmatched.size,
+                                // Known + to decide + new adds up to their persons (one suggestion per person).
+                                v.known, v.remaining, v.unmatched.size - v.remaining,
                             ),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(16.dp),
