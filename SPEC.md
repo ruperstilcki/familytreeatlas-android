@@ -30,7 +30,7 @@
 | Ime aplikacije | Family Tree Atlas |
 | Naslov na Google Play-u | Family Tree Atlas: Genealogy (28/30 znakova) |
 | Paket (applicationId) | `app.familytreeatlas` (ne može da se menja posle prve objave) |
-| Adresa (za sada) | Besplatna: `familytreeatlas.aleksandar-djordjevic90.workers.dev` (Cloudflare Worker sa statičnim fajlovima), za sajt i politiku privatnosti |
+| Adresa (za sada) | Besplatna: `familytreeatlas.pages.dev` (Cloudflare Pages), za sajt i politiku privatnosti |
 | Domeni (kasnije) | `familytreeatlas.app` (glavni), `familytreeatlas.com` (opciono): kupuju se posle testiranja aplikacije |
 | Web aplikacija | na besplatnoj adresi, kasnije `https://familytreeatlas.app` |
 
@@ -71,7 +71,7 @@ Web treba preseliti pre nego što dobije korisnike, jer su lokalni podaci u brow
   - React, TypeScript i Vite.
   - IndexedDB preko Dexie-ja, i service worker za offline rad i instalaciju.
   - Google Identity Services i Drive REST API.
-  - Hosting na Cloudflare-u (Worker sa statičnim fajlovima), sa objavom na svaki `git push` repo-a `web/`.
+  - Hosting na Cloudflare Pages, sa objavom na svaki `git push` repo-a `web/`.
 - **`core`**: Kotlin Multiplatform modul sa metama **Android** i **JS** (`@JsExport` za React). Sadrži samo logiku, bez UI-ja:
   - model podataka i validaciju;
   - GEDCOM parser i pisač;
@@ -95,7 +95,7 @@ FamilyTreeAtlas/        lokalni git (nije na GitHub-u)
   spec/fixtures/        zajednički test fajlovi: GEDCOM, JSON, scenariji spajanja
   store/  tools/        Play materijal, skripte
   SPEC.md  ROADMAP.md
-  web/                  poseban git repo → GitHub → Cloudflare (u root-u je u .gitignore)
+  web/                  poseban git repo → GitHub → Cloudflare Pages (u root-u je u .gitignore)
     public/             sajt i politika privatnosti; u fazi 7 i React PWA
 ```
 
