@@ -113,7 +113,7 @@
 ## Faza 5: Objava na Google Play-u
 
 - [ ] Jednostavan sajt sa politikom privatnosti (`/privacy`) na besplatnoj adresi (Cloudflare Pages `*.pages.dev` ili GitHub Pages)
-  - Sajt je u `web/` (EN + SR), zasebnom git repo-u kao kod Saldo-a: GitHub → Cloudflare Pages, objava na svaki `git push`. Ostaje: kontakt mejl umesto `CONTACT_EMAIL` i povezivanje na Cloudflare-u.
+  - Sajt je u `web/` (EN + SR), zasebnom git repo-u kao kod Saldo-a, i radi na `familytreeatlas.aleksandar-djordjevic90.workers.dev` (Cloudflare Worker sa statičnim fajlovima). Ostaje: povezati Worker sa GitHub-om, da se objavljuje na svaki `git push`.
 - [ ] OAuth u režimu "Testing" za zatvoreno testiranje (bez potvrde domena); potvrda brenda i domena tek sa pravim domenom
   - Nije potrebno dok nema Drive sync-a (faza 4).
 - [x] Data safety formular (SPEC §14, pitanje 2)

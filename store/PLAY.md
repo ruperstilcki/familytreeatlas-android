@@ -23,8 +23,8 @@ Upload ključ je `~/keystores/familytreeatlas-upload.jks`, a lozinka je u `keyst
 ## 2. Sajt sa politikom privatnosti
 
 - Politika: `web/public/privacy/index.html` (engleski i srpski na jednoj strani).
-- `web/` je poseban git repo na GitHub-u; Cloudflare Pages objavljuje svaki `git push` (vidi `web/README.md`).
-- Adresa za Play Console: `https://familytreeatlas.pages.dev/privacy/`.
+- `web/` je poseban git repo na GitHub-u; Cloudflare objavljuje svaki `git push` (vidi `web/README.md`).
+- Adresa za Play Console: `https://familytreeatlas.aleksandar-djordjevic90.workers.dev/privacy/`.
 - Mora da bude javna HTML stranica (ne PDF), dostupna bez prijave.
 
 ## 3. Napravite aplikaciju
