@@ -30,7 +30,7 @@
 | Ime aplikacije | Family Tree Atlas |
 | Naslov na Google Play-u | Family Tree Atlas: Genealogy (28/30 znakova) |
 | Paket (applicationId) | `app.familytreeatlas` (ne može da se menja posle prve objave) |
-| Adresa (za sada) | Besplatna: `familytreeatlas.pages.dev` (Cloudflare Pages) ili GitHub Pages, za sajt i politiku privatnosti |
+| Adresa (za sada) | Besplatna: `familytreeatlas.pages.dev` (Cloudflare Pages), za sajt i politiku privatnosti |
 | Domeni (kasnije) | `familytreeatlas.app` (glavni), `familytreeatlas.com` (opciono): kupuju se posle testiranja aplikacije |
 | Web aplikacija | na besplatnoj adresi, kasnije `https://familytreeatlas.app` |
 
@@ -71,7 +71,7 @@ Web treba preseliti pre nego što dobije korisnike, jer su lokalni podaci u brow
   - React, TypeScript i Vite.
   - IndexedDB preko Dexie-ja, i service worker za offline rad i instalaciju.
   - Google Identity Services i Drive REST API.
-  - Hosting na Cloudflare Pages ili GitHub Pages.
+  - Hosting na Cloudflare Pages, sa objavom na svaki `git push` repo-a `web/`.
 - **`core`**: Kotlin Multiplatform modul sa metama **Android** i **JS** (`@JsExport` za React). Sadrži samo logiku, bez UI-ja:
   - model podataka i validaciju;
   - GEDCOM parser i pisač;
@@ -83,16 +83,24 @@ Web treba preseliti pre nego što dobije korisnike, jer su lokalni podaci u brow
 
   Razlog: spajanje stabala je najsloženija logika u aplikaciji i ne pišemo je dva puta.
 
-### 4.2 Struktura repozitorijuma (ciljna)
+### 4.2 Struktura repozitorijuma
+
+Dva git repo-a, kao kod Saldo-a. Na GitHub ide samo `web/`.
 
 ```
-app/              Android aplikacija
-core/             zajednička logika (KMP)
-web/              React PWA
-spec/schema/      JSON Schema za .fta format
-spec/fixtures/    zajednički test fajlovi: GEDCOM, JSON, scenariji spajanja
-SPEC.md  ROADMAP.md
+FamilyTreeAtlas/        lokalni git (nije na GitHub-u)
+  app/                  Android aplikacija
+  core/                 zajednička logika (KMP)
+  spec/schema/          JSON Schema za .fta format
+  spec/fixtures/        zajednički test fajlovi: GEDCOM, JSON, scenariji spajanja
+  store/  tools/        Play materijal, skripte
+  SPEC.md  ROADMAP.md
+  web/                  poseban git repo → GitHub → Cloudflare Pages (u root-u je u .gitignore)
+    public/             sajt i politika privatnosti; u fazi 7 i React PWA
 ```
+
+- **`core` na webu:** Gradle prevodi `core` u JavaScript sa TypeScript tipovima. Rezultat se kopira u `web/` i commit-uje tamo, pa Cloudflare gradi samo `npm run build`, bez Jave i Gradle-a, a Android kod ostaje lokalno.
+- ⚠️ Lokalni repo postoji samo na ovom disku. Treba ga povremeno kopirati van računara (npr. `git bundle` na Drive ili privatni repo).
 
 ## 5. Model podataka
 
@@ -367,3 +375,4 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-11-28 | Pravo trostrano spajanje sa bazom čeka sync; do tada korisnik odlučuje o razlikama u istom zapisu | Bezbedno je: ništa se ne gubi, samo se ponekad pita više nego što bi trebalo |
 | 2026-12-01 | Zatvoreno testiranje na Play-u pre Drive sync-a; sync se radi tokom 14 dana testiranja | 12 testera čeka, a rok od 14 dana počinje tek kad dobiju aplikaciju |
 | 2026-12-01 | Fotografije ne idu u Android rezervnu kopiju | Iznad 25 MB Android ne pravi nikakvu kopiju, pa bi i stablo ostalo bez nje |
+| 2026-12-01 | Sajt na Cloudflare Pages iz zasebnog repo-a `web/` (GitHub); Android i `core` ostaju u lokalnom repo-u | Isti način kao Saldo; objava na svaki `git push`, a kod aplikacije nije javno izložen |

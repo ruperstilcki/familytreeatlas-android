@@ -113,7 +113,7 @@
 ## Faza 5: Objava na Google Play-u
 
 - [ ] Jednostavan sajt sa politikom privatnosti (`/privacy`) na besplatnoj adresi (Cloudflare Pages `*.pages.dev` ili GitHub Pages)
-  - Sajt je gotov u `site/` (EN + SR). Ostaje: kontakt mejl umesto `CONTACT_EMAIL` i objava.
+  - Sajt je u `web/` (EN + SR), zasebnom git repo-u kao kod Saldo-a: GitHub → Cloudflare Pages, objava na svaki `git push`. Ostaje: kontakt mejl umesto `CONTACT_EMAIL` i povezivanje na Cloudflare-u.
 - [ ] OAuth u režimu "Testing" za zatvoreno testiranje (bez potvrde domena); potvrda brenda i domena tek sa pravim domenom
   - Nije potrebno dok nema Drive sync-a (faza 4).
 - [x] Data safety formular (SPEC §14, pitanje 2)

@@ -8,7 +8,7 @@ Sve što treba za Play Console, korak po korak. Materijal je u ovom folderu:
 | Ikonica 512 × 512 | `icon-512.png` |
 | Feature graphic 1024 × 500 | `feature-graphic-{en,sr-latn,sr-cyrl}.png` |
 | Screenshot-ovi telefona 1080 × 2160 | `screenshots/{en,sr-Latn}/` |
-| Politika privatnosti i sajt | `../site/` (adresa: vidi korak 2) |
+| Politika privatnosti i sajt | `../web/public/` (poseban git repo, adresa: vidi korak 2) |
 | App bundle | `app/build/outputs/bundle/release/app-release.aab` (`./gradlew :app:bundleRelease`) |
 
 Ikonica i grafike se prave sa `python3 tools/make_icons.py`, a screenshot-ovi sa `tools/store_screenshots.py` (emulator, release APK).
@@ -22,8 +22,9 @@ Upload ključ je `~/keystores/familytreeatlas-upload.jks`, a lozinka je u `keyst
 
 ## 2. Sajt sa politikom privatnosti
 
-- Politika: `site/privacy/index.html` (engleski i srpski na jednoj strani). Pre objave zameniti `CONTACT_EMAIL` pravom adresom.
-- Adresa za Play Console: `https://<adresa sajta>/privacy/`.
+- Politika: `web/public/privacy/index.html` (engleski i srpski na jednoj strani).
+- `web/` je poseban git repo na GitHub-u; Cloudflare Pages objavljuje svaki `git push` (vidi `web/README.md`).
+- Adresa za Play Console: `https://familytreeatlas.pages.dev/privacy/`.
 - Mora da bude javna HTML stranica (ne PDF), dostupna bez prijave.
 
 ## 3. Napravite aplikaciju

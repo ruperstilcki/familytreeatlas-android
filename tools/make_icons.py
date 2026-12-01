@@ -7,7 +7,7 @@ Writes:
   app/src/main/res/mipmap-*/ic_launcher(_round).png      Android 7 (no adaptive icons)
   store/icon-512.png                                     Play Store icon
   store/feature-graphic-{en,sr-latn,sr-cyrl}.png         Play Store feature graphic (1024 x 500)
-  site/icon.png                                          the web site's icon
+  web/public/icon.png                                    the web site's icon (web/ is its own git repo)
 Run: python3 tools/make_icons.py
 """
 from pathlib import Path
@@ -161,7 +161,8 @@ def main() -> None:
         legacy_icon(size, True).save(folder / "ic_launcher_round.png", optimize=True)
     STORE.mkdir(exist_ok=True)
     square_icon(512).save(STORE / "icon-512.png", optimize=True)
-    square_icon(192).save(ROOT / "site/icon.png", optimize=True)
+    if (ROOT / "web/public").is_dir():
+        square_icon(192).save(ROOT / "web/public/icon.png", optimize=True)
     for lang, tagline in TAGLINES.items():
         feature_graphic(tagline).save(STORE / f"feature-graphic-{lang}.png", optimize=True)
     print("icons and store graphics written")
