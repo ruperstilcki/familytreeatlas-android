@@ -1,31 +1,31 @@
 Family Tree Atlas: Genealogy
 ---
-Your family tree on your phone. Offline, private, free. GEDCOM import & export.
+Build your family tree on your phone. Works offline. GEDCOM import & export.
 ---
-Family Tree Atlas is a free family tree app that keeps everything on your phone. No account, no ads, no subscription, and no internet needed.
+Family Tree Atlas keeps your whole family tree on your phone. It works without an account and without an internet connection.
 
-BUILD YOUR TREE
+Build your tree
 • Add people with dates and places of birth, marriage and death, notes and photos
 • Explore ancestors, descendants or both on a chart you can zoom and move
 • Enter dates the way old records have them: "about 1890", "before 1900"
 • Search ignores accents and script: "petrovic" finds both Petrović and Петровић
 
-BRING YOUR TREE, TAKE IT ANYWHERE
-• Import GEDCOM from MyHeritage, Ancestry, FamilySearch, Gramps and other programs (GEDCOM 5.5.1 and 7.0, including older files with Windows, Cyrillic or DOS encodings)
-• Export GEDCOM 5.5.1, a complete backup with photos (.fta.zip) or a table for Excel
+Bring your tree, take it anywhere
+• Import GEDCOM files from other genealogy programs and websites, such as MyHeritage or FamilySearch (GEDCOM 5.5.1 and 7.0, including older files with Windows, Cyrillic or DOS encodings)
+• Export GEDCOM 5.5.1, a complete backup with photos (.fta.zip) or a CSV table for spreadsheets
 • Print the tree as a PDF poster (one large page, or A4/A3 sheets to tape together) or as a family book; save it as an SVG or PNG image
 
-SHARE WITH YOUR FAMILY
-• Send your tree with one tap through Viber, WhatsApp, email or Quick Share
+Share with your family
+• Send your tree with one tap through a messaging app, email or Quick Share
 • Your relative taps the file and merges it into their own tree: the app finds the people you both have, shows what differs and lets them choose
 • Undo the last merge with one tap
 • Hide living persons when you export or send a tree
 
-PRIVATE BY DESIGN
+Private by design
 • The app has no internet permission. Your data does not go to our servers, because there are none
 • Your trees stay on your phone until you decide to export or send them
 
-LANGUAGES
+Languages
 English and Serbian (Cyrillic and Latin).
 
-Family Tree Atlas is in active development. Coming next: sync through your own Google Drive and a web version.
+Family Tree Atlas is in active development. Planned next: sync between your devices and a web version.

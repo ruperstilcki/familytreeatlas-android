@@ -87,6 +87,13 @@ Grow users › Store presence › **Main store listing**:
   - Play ima samo jedan srpski (`sr`). Predlog je latinica, jer su i screenshot-ovi na latinici. Ćirilična verzija je spremna u `listing/sr-Cyrl.txt` i `play/feature-graphic-sr-cyrl.png`.
 - App icon: `play/icon-512.png`.
 
+Pravila za tekstove i slike ([Metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842), [Best practices](https://support.google.com/googleplay/android-developer/answer/13393723)):
+
+- Bez cene i promocije: „free“, „no ads“, „besplatno“, „bez reklama“, „#1“, „best“. To je primer kršenja pravila, a ne samo savet. Play sam prikazuje da je aplikacija besplatna i da nema reklama.
+- Bez gomile tuđih brendova. Činjenica o kompatibilnosti je u redu („GEDCOM iz MyHeritage-a ili FamilySearch-a“); spisak imena nije.
+- Bez naslova velikim slovima („BUILD YOUR TREE“) i bez ponavljanja kratkog opisa u punom.
+- Tvrdnje moraju biti tačne: kad stigne Drive sync, „no internet permission“ i „bez internet veze“ se menjaju.
+
 ## 6. Zatvoreno testiranje
 
 Testing › **Closed testing** › Create track (ili "Alpha"):

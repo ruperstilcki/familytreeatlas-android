@@ -111,10 +111,11 @@ def square_icon(size: int) -> Image.Image:
     return big.resize((size, size), Image.LANCZOS)
 
 
+# No price or promotion ("free", "no ads"): Play's metadata policy counts it as a violation.
 TAGLINES = {
-    "en": "Your family tree. Offline, private, free.",
-    "sr-latn": "Vaše porodično stablo. Bez interneta, privatno, besplatno.",
-    "sr-cyrl": "Ваше породично стабло. Без интернета, приватно, бесплатно.",
+    "en": "Your family tree. Offline and private.",
+    "sr-latn": "Vaše porodično stablo. Bez interneta, privatno.",
+    "sr-cyrl": "Ваше породично стабло. Без интернета, приватно.",
 }
 
 
