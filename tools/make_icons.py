@@ -5,8 +5,8 @@ Writes:
   app/src/main/res/drawable/ic_launcher_foreground.xml   adaptive icon (vector), also the monochrome layer
   app/src/main/res/mipmap-anydpi-v26/ic_launcher(_round).xml
   app/src/main/res/mipmap-*/ic_launcher(_round).png      Android 7 (no adaptive icons)
-  store/icon-512.png                                     Play Store icon
-  store/feature-graphic-{en,sr-latn,sr-cyrl}.png         Play Store feature graphic (1024 x 500)
+  store/play/icon-512.png                                Play Store icon
+  store/play/feature-graphic-{en,sr-latn,sr-cyrl}.png    Play Store feature graphic (1024 x 500)
   web/public/icon.png                                    the web site's icon (web/ is its own git repo)
 Run: python3 tools/make_icons.py
 """
@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "app/src/main/res"
-STORE = ROOT / "store"
+STORE = ROOT / "store/play"  # everything Play Console asks for, next to the screenshots
 
 BACKGROUND = "#2E5E3A"  # deep green
 WHITE = "#FFFFFF"
@@ -159,7 +159,7 @@ def main() -> None:
             old.unlink()
         legacy_icon(size, False).save(folder / "ic_launcher.png", optimize=True)
         legacy_icon(size, True).save(folder / "ic_launcher_round.png", optimize=True)
-    STORE.mkdir(exist_ok=True)
+    STORE.mkdir(parents=True, exist_ok=True)
     square_icon(512).convert("RGBA").save(STORE / "icon-512.png", optimize=True)  # Play: 32-bit PNG
     if (ROOT / "web/public").is_dir():
         square_icon(192).save(ROOT / "web/public/icon.png", optimize=True)
