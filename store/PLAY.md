@@ -37,23 +37,21 @@ Play Console › **Create app**:
 - App or game: **App**; Free or paid: **Free**
 - Potvrdite Developer Program Policies i US export laws.
 
-## 4. Dashboard › "Set up your app"
+## 4. Dashboard › "Provide app information and create your store listing"
 
 | Stavka | Odgovor |
 |---|---|
 | **Privacy policy** | adresa iz koraka 2 |
-| **App access** | All functionality is available without special access |
+| **Sign in details** | All functionality in my app is available without any access restrictions (aplikacija nema prijavu; Google prijava stiže sa Drive sync-om i biće opciona) |
 | **Ads** | No, my app does not contain ads |
 | **Content rating** | vidi ispod |
 | **Target audience** | 13–15, 16–17, 18 and over. "Appeal to children": No |
-| **News app** | No |
 | **Data safety** | vidi ispod |
 | **Government app** | No |
 | **Financial features** | My app doesn't provide any financial features |
 | **Health** | My app does not have any health features |
-| **Advertising ID** | No (aplikacija ga ne koristi) |
-| **App category** | Lifestyle (tu je većina aplikacija za rodoslov); Books & Reference je druga opcija |
-| **Contact details** | mejl (javno se prikazuje), sajt iz koraka 2 |
+| **Advertising ID**, **News apps** (ako se pojave) | No |
+| **Select an app category and provide contact details** | Lifestyle (druga opcija: Books & Reference); mejl (javno se prikazuje), sajt iz koraka 2 |
 
 ### Content rating (IARC upitnik)
 
