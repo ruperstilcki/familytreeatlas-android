@@ -1,0 +1,402 @@
+<title>Objava na Google Play-u</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work: a calm checklist to keep open beside Play Console
+   IDEA the app's own icon: a branch whose nodes are the stages, the next one gold
+   PICTURE the progress branch across the green band, filled as steps are ticked
+   COLOUR white ground, the icon's deep green band, gold for "next", ink near-black green
+   TYPE Figtree 800 for titles, Figtree for text
+   LAYOUT band with title and branch full width; below, one column of stages with steps and copy boxes; phone: same order, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1511);--ink:light-dark(#1b261e,#e6ece5);--muted:light-dark(#56655b,#a4b2a7);--band:light-dark(#2e5e3a,#1e3f27);--gold:#f2bf48;--line:light-dark(#dbe3d9,#28332b);--panel:light-dark(#f3f6f2,#161e18);--accent:light-dark(#2e5e3a,#8fcb9c);--onband:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:880px;margin:0 auto}
+.band{padding-block:clamp(24px,4vw,48px) 8px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:var(--onband);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,48px))}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.lead{margin:0;max-width:62ch;color:#dbe8dc}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.count{font-weight:800;font-size:clamp(26px,4vw,34px);white-space:nowrap}
+.count small{display:block;font-weight:400;font-size:14px;color:#dbe8dc}
+.fig{position:relative;height:118px;margin-top:18px}
+.fig.compact{height:64px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.next{margin:4px 0 0;color:#dbe8dc;font-size:15px}
+.next b{color:var(--gold)}
+svg text{font:600 13px Figtree,system-ui,sans-serif}
+main.band{padding-bottom:64px}
+section.stage{padding-top:36px;scroll-margin-top:12px}
+section.stage+section.stage{border-top:1px solid var(--line);margin-top:28px}
+h2{font-weight:800;font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--band);color:#fff;font-size:16px;flex:none;transform:translateY(-3px)}
+section.done h2 .n{background:var(--gold);color:#1b261e}
+.where{color:var(--muted);margin:0 0 14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps>li{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;align-items:start}
+.steps input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--band);cursor:pointer}
+.steps label{cursor:pointer}
+.steps li>.more{grid-column:2}
+.steps input:checked+label{color:var(--muted)}
+.steps input:checked+label b{color:var(--muted)}
+b{font-weight:600}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.answers{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.answers>li{padding:10px 14px;border-top:1px solid var(--line)}
+.answers>li:first-child{border-top:0}
+.ans{display:block;color:var(--accent);font-weight:600}
+.copy{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-top:6px}
+.copy-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.copy pre{margin:0;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Figtree,system-ui,sans-serif;max-height:240px;overflow:auto}
+.copy.one pre{font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:none}
+button{font:600 14px Figtree,system-ui,sans-serif;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;min-height:36px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.ok{background:var(--band);color:#fff;border-color:var(--band)}
+.note{border-left:4px solid var(--gold);background:var(--panel);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 0}
+.files{display:grid;gap:6px;margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.tabs button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+footer{margin-top:40px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--muted);font-size:14px}
+a{color:var(--accent)}
+@media(max-width:600px){h2{font-size:22px}.copy pre{font-size:14px}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Objava na Google Play-u</h1>
+        <p class="lead">Family Tree Atlas, korak po korak: od sajta do testera i produkcije. Otvorite ovo pored Play Console-a, kopirajte tekstove dugmetom i čekirajte urađeno. Čekiranje se pamti u ovom pregledaču.</p>
+      </div>
+      <div class="count" id="count">0 / 0<small>koraka urađeno</small></div>
+    </div>
+    <div class="fig" id="branch" role="img" aria-label="Napredak po fazama"></div>
+    <p class="next" id="next"></p>
+  </div>
+</header>
+
+<main class="band">
+<div class="wrap">
+
+<section class="stage" id="kljuc" data-name="Ključ">
+  <h2><span class="n">1</span>Pre početka</h2>
+  <p class="where">Ključ za potpisivanje i telefon.</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="k1"><label for="k1">Kopirajte <b>upload ključ i lozinku</b> van računara (password manager, USB u fioci). Bez njih ne možete da pošaljete novu verziju; Google ih može zameniti, ali to traje danima.</label>
+      <div class="more files">
+        <div class="copy one"><div class="copy-head"><span>Ključ</span><button data-copy="p-jks">Kopiraj</button></div><pre id="p-jks">/home/coa/keystores/familytreeatlas-upload.jks</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Lozinka je u</span><button data-copy="p-props">Kopiraj</button></div><pre id="p-props">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/keystore.properties</pre></div>
+      </div></li>
+    <li><input type="checkbox" id="k2"><label for="k2">Znajte za telefon: verzija koju sam instalirao kablom potpisana je drugim ključem od verzije sa Play-a. Pre instalacije sa Play-a <b>obrišite je</b>, a stablo koje vam treba prvo izvezite kao <code>.fta.zip</code>.</label></li>
+  </ol>
+</section>
+
+<section class="stage" id="sajt" data-name="Sajt">
+  <h2><span class="n">2</span>Sajt na Cloudflare-u</h2>
+  <p class="where"><a href="https://dash.cloudflare.com">dash.cloudflare.com</a>. Pages umesto Worker-a: adresa <code>familytreeatlas.pages.dev</code>, bez imena naloga, i objava na svaki <code>git push</code>, kao Saldo.</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="c1"><label for="c1">Obrišite Worker: <b>Workers &amp; Pages › familytreeatlas › Settings</b> › na dnu <b>Delete</b> › upišite ime › Delete. (Tako se oslobodi ime <code>familytreeatlas</code>.)</label></li>
+    <li><input type="checkbox" id="c2"><label for="c2"><b>Workers &amp; Pages › Create application</b> › na dnu strane link <b>„Looking to deploy Pages? Get started“</b> › <b>Import an existing Git repository</b> › Get started.</label></li>
+    <li><input type="checkbox" id="c3"><label for="c3">GitHub › <code>ruperstilcki/familytreeatlas</code> › <b>Begin setup</b>. Ako ga nema na spisku: <b>Configure GitHub App</b> i dodajte ovaj repo pored <code>saldo</code>.</label></li>
+    <li><input type="checkbox" id="c4"><label for="c4">Project name <code>familytreeatlas</code>, Production branch <code>main</code>, Framework preset <b>None</b>, Build command <b>prazno</b>, Build output directory <code>public</code> › <b>Save and Deploy</b>. Web Analytics ne uključujte.</label></li>
+    <li><input type="checkbox" id="c5"><label for="c5">Javite mi adresu koju je Cloudflare dao (očekivano <code>familytreeatlas.pages.dev</code>). Proveriću je i upisati u vodič.</label></li>
+  </ol>
+</section>
+
+<section class="stage" id="app" data-name="Aplikacija">
+  <h2><span class="n">3</span>Nova aplikacija</h2>
+  <p class="where"><a href="https://play.google.com/console">play.google.com/console</a> › <b>Home › Create app</b>.</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="a1"><label for="a1">App name:</label>
+      <div class="more copy one"><div class="copy-head"><span>App name (28/30)</span><button data-copy="t-name">Kopiraj</button></div><pre id="t-name">Family Tree Atlas: Genealogy</pre></div></li>
+    <li><input type="checkbox" id="a5"><label for="a5">Package name, pa <b>Check availability</b>. Posle se ne može promeniti i mora biti isto kao u AAB-u.</label>
+      <div class="more copy one"><div class="copy-head"><span>Package name</span><button data-copy="t-pkg">Kopiraj</button></div><pre id="t-pkg">app.familytreeatlas</pre></div></li>
+    <li><input type="checkbox" id="a2"><label for="a2">Default language: <b>English (United States) – en-US</b>.</label></li>
+    <li><input type="checkbox" id="a3"><label for="a3">App or game: <b>App</b>. Free or paid: <b>Free</b> (besplatna aplikacija kasnije ne može da postane plaćena).</label></li>
+    <li><input type="checkbox" id="a4"><label for="a4">Čekirajte obe izjave (Developer Program Policies, US export laws) › <b>Create app</b>.</label></li>
+  </ol>
+</section>
+
+<section class="stage" id="sadrzaj" data-name="Sadržaj">
+  <h2><span class="n">4</span>Podaci o aplikaciji</h2>
+  <p class="where">Dashboard › <b>Provide app information and create your store listing</b> › „Let us know about the content of your app“. Svaka stavka je link na svoj formular; odgovori su ispod, istim redom. Posle svake: <b>Save</b> (ili <b>Submit</b>).</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="d1"><label for="d1"><b>Set privacy policy</b>: proverite da je upisana ova adresa (stara workers.dev više ne radi).</label>
+      <div class="more copy one"><div class="copy-head"><span>Privacy policy URL</span><button data-copy="t-privacy">Kopiraj</button></div><pre id="t-privacy">https://familytreeatlas.pages.dev/privacy/</pre></div></li>
+    <li><input type="checkbox" id="d2"><label for="d2"><b>Sign in details</b><span class="ans">All functionality in my app is available without any access restrictions</span>Aplikacija nema prijavu. Google prijava stiže tek sa Drive sync-om i biće opciona; tada se ovo dopuni.</label></li>
+    <li><input type="checkbox" id="d3"><label for="d3"><b>Ads</b><span class="ans">No, my app does not contain ads</span></label></li>
+    <li><input type="checkbox" id="d4"><label for="d4"><b>Content rating</b> › Start questionnaire<span class="ans">Email: vaš Gmail. Category: Reference, News, or Educational (ako je nema: All Other App Types).</span>Nasilje, seks, psovke, droge, kockanje, strašan sadržaj: <b>No</b> na sve. Interakcija među korisnicima, deljenje lokacije, digitalne kupovine: <b>No</b> (fajl se šalje preko drugih aplikacija, ne u našoj). Save › Submit. Očekivano: PEGI 3 / Everyone.</label></li>
+    <li><input type="checkbox" id="d5"><label for="d5"><b>Target audience and content</b><span class="ans">13–15, 16–17, 18 and over. Appeal to children: No</span></label></li>
+    <li><input type="checkbox" id="d7"><label for="d7"><b>Data safety</b><span class="ans">“Does your app collect or share any of the required user data types?” No</span>Next › Save › Submit. Na Play-u će pisati „No data collected“ i „No data shared“. To je tačno: aplikacija nema dozvolu za internet, izvoz i slanje pokreće korisnik, a Android rezervnu kopiju na korisnikov nalog vodi sistem.</label></li>
+    <li><input type="checkbox" id="d8"><label for="d8"><b>Government apps</b><span class="ans">No</span></label></li>
+    <li><input type="checkbox" id="d9"><label for="d9"><b>Financial features</b><span class="ans">My app doesn't provide any financial features</span></label></li>
+    <li><input type="checkbox" id="d10"><label for="d10"><b>Health</b><span class="ans">My app does not have any health features</span></label></li>
+    <li><input type="checkbox" id="d11"><label for="d11">Ako se kasnije pojavi <b>Advertising ID</b> ili <b>News apps</b> (sada ih nema na spisku)<span class="ans">No na oba</span></label></li>
+  </ol>
+</section>
+
+<section class="stage" id="prodavnica" data-name="Prodavnica">
+  <h2><span class="n">5</span>Stranica u prodavnici</h2>
+  <p class="where">Isti Dashboard, deo „Manage how your app is organized and presented“. Slike: u prozoru za izbor fajla pritisnite Ctrl+L i nalepite putanju.</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="l1"><label for="l1"><b>Select an app category and provide contact details</b> (Store settings): Category <b>Books &amp; Reference</b> (tu je i MyHeritage); Tags: <b>Manage tags</b> i do 5 koje odgovaraju (porodica, istorija, rodoslov), može i prazno; Email address: vaš Gmail (javno se vidi); Phone number: <b>prazno</b>; External marketing: ostavite čekirano. Website:</label>
+      <div class="more copy one"><div class="copy-head"><span>Website</span><button data-copy="t-site">Kopiraj</button></div><pre id="t-site">https://familytreeatlas.pages.dev</pre></div></li>
+    <li><input type="checkbox" id="l2"><label for="l2"><b>Set up your store listing</b> (English): naziv, kratak i pun opis. Za srpski pogledajte sledeći korak.</label>
+      <div class="more">
+        <div class="tabs" role="group" aria-label="Jezik">
+          <button type="button" data-lang="en" aria-pressed="true">English (en-US)</button>
+          <button type="button" data-lang="sr" aria-pressed="false">Srpski (sr)</button>
+        </div>
+        <div data-pane="en">
+          <div class="copy one"><div class="copy-head"><span>App name</span><button data-copy="en-title">Kopiraj</button></div><pre id="en-title">Family Tree Atlas: Genealogy</pre></div>
+          <div class="copy"><div class="copy-head"><span>Short description (80)</span><button data-copy="en-short">Kopiraj</button></div><pre id="en-short">Your family tree on your phone. Offline, private, free. GEDCOM import &amp; export.</pre></div>
+          <div class="copy"><div class="copy-head"><span>Full description</span><button data-copy="en-full">Kopiraj</button></div><pre id="en-full">Family Tree Atlas is a free family tree app that keeps everything on your phone. No account, no ads, no subscription, and no internet needed.
+
+BUILD YOUR TREE
+• Add people with dates and places of birth, marriage and death, notes and photos
+• Explore ancestors, descendants or both on a chart you can zoom and move
+• Enter dates the way old records have them: "about 1890", "before 1900"
+• Search ignores accents and script: "petrovic" finds both Petrović and Петровић
+
+BRING YOUR TREE, TAKE IT ANYWHERE
+• Import GEDCOM from MyHeritage, Ancestry, FamilySearch, Gramps and other programs (GEDCOM 5.5.1 and 7.0, including older files with Windows, Cyrillic or DOS encodings)
+• Export GEDCOM 5.5.1, a complete backup with photos (.fta.zip) or a table for Excel
+• Print the tree as a PDF poster (one large page, or A4/A3 sheets to tape together) or as a family book; save it as an SVG or PNG image
+
+SHARE WITH YOUR FAMILY
+• Send your tree with one tap through Viber, WhatsApp, email or Quick Share
+• Your relative taps the file and merges it into their own tree: the app finds the people you both have, shows what differs and lets them choose
+• Undo the last merge with one tap
+• Hide living persons when you export or send a tree
+
+PRIVATE BY DESIGN
+• The app has no internet permission. Your data does not go to our servers, because there are none
+• Your trees stay on your phone until you decide to export or send them
+
+LANGUAGES
+English and Serbian (Cyrillic and Latin).
+
+Family Tree Atlas is in active development. Coming next: sync through your own Google Drive and a web version.</pre></div>
+        </div>
+        <div data-pane="sr" hidden>
+          <div class="copy one"><div class="copy-head"><span>Naziv</span><button data-copy="sr-title">Kopiraj</button></div><pre id="sr-title">Family Tree Atlas: Rodoslov</pre></div>
+          <div class="copy"><div class="copy-head"><span>Kratak opis (80)</span><button data-copy="sr-short">Kopiraj</button></div><pre id="sr-short">Porodično stablo na telefonu. Bez interneta, privatno, besplatno. GEDCOM uvoz.</pre></div>
+          <div class="copy"><div class="copy-head"><span>Pun opis</span><button data-copy="sr-full">Kopiraj</button></div><pre id="sr-full">Family Tree Atlas je besplatna aplikacija za porodično stablo koja sve čuva na vašem telefonu. Bez naloga, bez reklama, bez pretplate i bez interneta.
+
+NAPRAVITE STABLO
+• Dodajte osobe sa datumima i mestima rođenja, venčanja i smrti, beleškama i fotografijama
+• Istražujte pretke, potomke ili oba smera na prikazu koji možete da uvećate i pomerate
+• Unesite datume onako kako stoje u starim knjigama: „oko 1890.“, „pre 1900.“
+• Pretraga ne gleda na kvačice i pismo: „petrovic“ nalazi i Petrović i Петровић
+
+PRENESITE STABLO, PONESITE GA BILO GDE
+• Uvoz GEDCOM fajlova iz MyHeritage-a, Ancestry-ja, FamilySearch-a, Gramps-a i drugih programa (GEDCOM 5.5.1 i 7.0, uključujući starije fajlove u Windows, ćiriličnom ili DOS kodnom rasporedu)
+• Izvoz u GEDCOM 5.5.1, potpunu rezervnu kopiju sa fotografijama (.fta.zip) ili tabelu za Excel
+• Odštampajte stablo kao PDF poster (jedna velika strana ili A4/A3 listovi za lepljenje) ili kao porodičnu knjigu; sačuvajte ga kao SVG ili PNG sliku
+
+PODELITE SA PORODICOM
+• Pošaljite stablo jednim dodirom preko Vibera, WhatsApp-a, mejla ili Quick Share-a
+• Rođak dodirne fajl i spoji ga sa svojim stablom: aplikacija pronađe osobe koje oboje imate, pokaže razlike i pusti ga da izabere
+• Poništite poslednje spajanje jednim dodirom
+• Sakrijte žive osobe kada izvozite ili šaljete stablo
+
+PRIVATNOST PRE SVEGA
+• Aplikacija nema dozvolu za internet. Vaši podaci ne idu na naše servere, jer ih nema
+• Stabla ostaju na telefonu dok sami ne odlučite da ih izvezete ili pošaljete
+
+JEZICI
+Srpski (ćirilica i latinica) i engleski.
+
+Family Tree Atlas se aktivno razvija. Sledeće stiže: sinhronizacija preko vašeg Google Drive-a i web verzija.</pre></div>
+        </div>
+      </div></li>
+    <li><input type="checkbox" id="l3"><label for="l3">Grafika za engleski: App icon, Feature graphic i 5 screenshot-ova telefona (redom 01–05). Sve je u <code>store/play/</code>. Tablet screenshot-ovi i video nisu obavezni: preskočite ih.</label>
+      <div class="more files">
+        <div class="copy one"><div class="copy-head"><span>App icon 512 × 512</span><button data-copy="f-icon">Kopiraj</button></div><pre id="f-icon">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/icon-512.png</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Feature graphic (baner) 1024 × 500</span><button data-copy="f-fg-en">Kopiraj</button></div><pre id="f-fg-en">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/feature-graphic-en.png</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Phone screenshots (folder, 5 slika 1080 × 1920)</span><button data-copy="f-sh-en">Kopiraj</button></div><pre id="f-sh-en">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/en/</pre></div>
+      </div></li>
+    <li><input type="checkbox" id="l4"><label for="l4"><b>Save</b>.</label></li>
+    <li><input type="checkbox" id="l5"><label for="l5"><b>Translations › Add your own translation text › Serbian – sr</b>: tekstovi sa kartice „Srpski“ iznad, feature graphic i screenshot-ovi ispod. Save.</label>
+      <div class="more files">
+        <div class="copy one"><div class="copy-head"><span>Feature graphic (srpski)</span><button data-copy="f-fg-sr">Kopiraj</button></div><pre id="f-fg-sr">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/feature-graphic-sr-latn.png</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Phone screenshots (folder, 5 slika 1080 × 1920)</span><button data-copy="f-sh-sr">Kopiraj</button></div><pre id="f-sh-sr">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/sr-Latn/</pre></div>
+      </div>
+      <p class="more note">U prozoru za izbor fajla uđite u folder i označite svih 5 slika odjednom (Ctrl+A). Play ima samo jedan srpski. Ovde je latinica, kao na screenshot-ovima; ćirilica je spremna u <code>store/listing/sr-Cyrl.txt</code> i <code>store/play/feature-graphic-sr-cyrl.png</code>.</p></li>
+  </ol>
+</section>
+
+<section class="stage" id="test" data-name="Test">
+  <h2><span class="n">6</span>Zatvoreno testiranje</h2>
+  <p class="where"><b>Test and release › Testing › Closed testing</b> › traka <b>Alpha</b> › Manage track.</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="z1"><label for="z1"><b>Countries / regions</b> › Add countries / regions › izaberite sve › Save.</label></li>
+    <li><input type="checkbox" id="z2"><label for="z2"><b>Testers › Create email list</b>: ime „Testeri“, nalepite Gmail adrese, razdvojene zarezom. Pozovite <b>14–15 ljudi</b>, ne tačno 12, i dodajte i sebe. Save, pa čekirajte listu.</label></li>
+    <li><input type="checkbox" id="z3"><label for="z3">Na istoj strani: <b>Feedback URL or email address</b>: vaš Gmail › Save.</label></li>
+    <li><input type="checkbox" id="z4"><label for="z4"><b>Create new release</b>. Kad pita za Play App Signing: <b>Next / Use Google-generated key</b>. Google čuva ključ kojim se aplikacija potpisuje, a mi šaljemo AAB potpisan upload ključem.</label></li>
+    <li><input type="checkbox" id="z5"><label for="z5"><b>Upload</b> App bundle:</label>
+      <div class="more copy one"><div class="copy-head"><span>app-release.aab</span><button data-copy="f-aab">Kopiraj</button></div><pre id="f-aab">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/app/build/outputs/bundle/release/app-release.aab</pre></div></li>
+    <li><input type="checkbox" id="z6"><label for="z6"><b>Release name</b> i <b>Release notes</b>:</label>
+      <div class="more">
+        <div class="copy one"><div class="copy-head"><span>Release name</span><button data-copy="t-rel">Kopiraj</button></div><pre id="t-rel">0.1.0 (1)</pre></div>
+        <div class="copy"><div class="copy-head"><span>Release notes (oba jezika odjednom)</span><button data-copy="t-notes">Kopiraj</button></div><pre id="t-notes">&lt;en-US&gt;
+First test version. Please try: create a tree, import a GEDCOM file from another program, print a poster, and send your tree to another tester to merge. Every comment helps!
+&lt;/en-US&gt;
+&lt;sr&gt;
+Prva test verzija. Probajte: napravite stablo, uvezite GEDCOM iz drugog programa, odštampajte poster i pošaljite stablo drugom testeru da ga spoji. Svaki komentar pomaže!
+&lt;/sr&gt;</pre></div>
+      </div></li>
+    <li><input type="checkbox" id="z7"><label for="z7"><b>Next › Save</b>. Upozorenja (žuta) su u redu, greške (crvene) nisu: ako ih ima, pošaljite mi screenshot.</label></li>
+    <li><input type="checkbox" id="z8"><label for="z8"><b>Publishing overview › Send changes for review</b>.</label></li>
+  </ol>
+</section>
+
+<section class="stage" id="testeri" data-name="Testeri">
+  <h2><span class="n">7</span>Odobrenje i testeri</h2>
+  <p class="where">Google pregleda prvu verziju; obično traje nekoliko dana, za nov nalog nekad i nedelju. Kad prođe, stiže mejl.</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="t1"><label for="t1">Closed testing › Alpha › <b>Testers</b> › „How testers join your test“ › kopirajte link <b>Join on Android</b>.</label></li>
+    <li><input type="checkbox" id="t2"><label for="t2">Pošaljite testerima poruku, sa linkom umesto <code>&lt;link&gt;</code>:</label>
+      <div class="more copy"><div class="copy-head"><span>Poruka za testere</span><button data-copy="t-msg">Kopiraj</button></div><pre id="t-msg">Zdravo! Hvala što ćeš testirati Family Tree Atlas, aplikaciju za porodično stablo.
+
+1. Na telefonu otvori ovaj link, prijavljen istim Gmail nalogom koji si mi dao: &lt;link&gt;
+2. Dodirni "Become a tester", pa "Download it on Google Play" i instaliraj.
+3. Molim te da aplikaciju držiš instaliranu bar 14 dana i otvoriš je nekoliko puta, jer Google to traži pre javne objave.
+
+Šta da probaš: napravi stablo svoje porodice (ili uvezi GEDCOM iz MyHeritage-a ili drugog programa), pogledaj prikaz stabla, izvezi PDF poster, pošalji stablo nekom od testera da ga spoji sa svojim.
+
+Sve što ti zasmeta, nije jasno ili ne radi, javi mi (može i screenshot). Hvala!</pre></div></li>
+    <li><input type="checkbox" id="t3"><label for="t3">Vi: obrišite verziju sa kabla, otvorite isti link na telefonu, <b>Become a tester</b>, pa instalirajte sa Play-a.</label></li>
+  </ol>
+</section>
+
+<section class="stage" id="dani" data-name="14 dana">
+  <h2><span class="n">8</span>14 dana testiranja</h2>
+  <p class="where">Pravilo za lične naloge: najmanje 12 testera, neprekidno prijavljenih 14 dana. Tek onda se traži produkcija.</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="g1"><label for="g1">Podsetite testere da aplikaciju <b>otvaraju više puta</b>; Google gleda i da li se stvarno koristi.</label></li>
+    <li><input type="checkbox" id="g2"><label for="g2">Beležite šta su prijavili i šta je ispravljeno. Baš to pitaju u prijavi za produkciju.</label></li>
+    <li><input type="checkbox" id="g3"><label for="g3">Bar jedna nova verzija tokom testa. Javite mi; povećam broj verzije, napravim novi AAB, a vi ga pošaljete na istu traku (Create new release).</label></li>
+  </ol>
+</section>
+
+<section class="stage" id="produkcija" data-name="Produkcija">
+  <h2><span class="n">9</span>Produkcija</h2>
+  <p class="where">Posle 14 dana, na Dashboard-u.</p>
+  <ol class="steps">
+    <li><input type="checkbox" id="p1"><label for="p1"><b>Apply for production</b>. Odgovori: testeri su porodica i prijatelji; šta su prijavili; šta je ispravljeno; zašto je aplikacija spremna.</label></li>
+    <li><input type="checkbox" id="p2"><label for="p2">Posle odobrenja: <b>Production › Create new release</b> (isti ili noviji AAB) › Countries › Send for review.</label></li>
+  </ol>
+</section>
+
+<footer><button type="button" id="reset">Poništi sva čekiranja</button><span>Isto uputstvo kao tekst: <code>store/PLAY.md</code>.</span></footer>
+</div>
+</main>
+
+<script>
+{
+  const KEY = 'fta-play-guide-v1';
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const stages = [...document.querySelectorAll('section.stage')];
+  const boxes = [...document.querySelectorAll('.steps input[type=checkbox]')];
+  const fig = document.getElementById('branch');
+  const countEl = document.getElementById('count');
+  const nextEl = document.getElementById('next');
+
+  const progress = () => stages.map(s => {
+    const bs = [...s.querySelectorAll('.steps input[type=checkbox]')];
+    return { id: s.id, name: s.dataset.name, done: bs.filter(b => b.checked).length, total: bs.length };
+  });
+
+  const draw = () => {
+    const p = progress();
+    const W = fig.clientWidth, H = fig.clientHeight;
+    const n = p.length, y = 34;
+    const showNames = (W - 80) / (n - 1) >= 74;
+    const pad = showNames ? 40 : 22;
+    const step = (W - 2 * pad) / (n - 1);
+    fig.classList.toggle('compact', !showNames);
+    const cur = p.findIndex(s => s.done < s.total);
+    const r = W < 520 ? 10 : 14;
+    const xs = p.map((_, i) => pad + i * step);
+    const reach = cur === -1 ? xs[n - 1] : xs[cur];
+    let svg = `<line x1="${xs[0]}" y1="${y}" x2="${xs[n - 1]}" y2="${y}" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/>`;
+    svg += `<line x1="${xs[0]}" y1="${y}" x2="${reach}" y2="${y}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+    p.forEach((s, i) => {
+      const x = xs[i];
+      const done = s.done === s.total;
+      const isCur = i === cur;
+      const fill = done ? '#fff' : isCur ? '#f2bf48' : '#2e5e3a';
+      const stroke = done || isCur ? 'none' : 'rgba(255,255,255,.7)';
+      const num = done ? '✓' : String(i + 1);
+      const numFill = done || isCur ? '#1b261e' : '#fff';
+      svg += `<a href="#${s.id}" aria-label="${s.name}"><circle cx="${x}" cy="${y}" r="${isCur ? r + 3 : r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      svg += `<text x="${x}" y="${y + 4.5}" text-anchor="middle" fill="${numFill}" style="font-size:${r < 12 ? 11 : 13}px">${num}</text>`;
+      if (showNames) svg += `<text x="${x}" y="${y + r + 26}" text-anchor="middle" fill="${isCur ? '#f2bf48' : '#ffffff'}" opacity="${done || isCur ? 1 : .75}">${s.name}</text>`;
+      if (showNames && s.done > 0 && !done) svg += `<text x="${x}" y="${y + r + 44}" text-anchor="middle" fill="#dbe8dc" style="font-weight:400">${s.done}/${s.total}</text>`;
+      svg += `</a>`;
+    });
+    fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`;
+    const all = p.reduce((a, s) => a + s.total, 0), done = p.reduce((a, s) => a + s.done, 0);
+    countEl.firstChild.textContent = `${done} / ${all}`;
+    nextEl.innerHTML = '';
+    if (cur === -1) { nextEl.textContent = 'Sve je urađeno. Aplikacija je na Google Play-u.'; }
+    else {
+      nextEl.append('Sledeće: ');
+      const b = document.createElement('b');
+      b.textContent = `${cur + 1}. ${document.querySelector('#' + p[cur].id + ' h2').lastChild.textContent}`;
+      nextEl.append(b, ` (${p[cur].done} od ${p[cur].total})`);
+    }
+    stages.forEach((s, i) => s.classList.toggle('done', p[i].done === p[i].total));
+  };
+
+  boxes.forEach(b => {
+    b.checked = !!state[b.id];
+    b.addEventListener('change', () => { state[b.id] = b.checked; save(); draw(); });
+  });
+
+  document.querySelectorAll('button[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.dataset.copy);
+      const text = el.textContent;
+      const label = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Kopirano';
+        btn.classList.add('ok');
+      } catch (e) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        btn.textContent = 'Označeno: Ctrl+C';
+      }
+      setTimeout(() => { btn.textContent = label; btn.classList.remove('ok'); }, 1600);
+    });
+  });
+
+  document.querySelectorAll('.tabs button').forEach(t => {
+    t.addEventListener('click', () => {
+      const lang = t.dataset.lang;
+      t.parentElement.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', String(o === t)));
+      document.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== lang; });
+    });
+  });
+
+  const reset = document.getElementById('reset');
+  let armed = false;
+  reset.addEventListener('click', () => {
+    if (!armed) { armed = true; reset.textContent = 'Sigurno? Klik još jednom'; setTimeout(() => { armed = false; reset.textContent = 'Poništi sva čekiranja'; }, 3000); return; }
+    armed = false; state = {}; save(); boxes.forEach(b => { b.checked = false; }); reset.textContent = 'Poništi sva čekiranja'; draw();
+  });
+
+  const ro = new ResizeObserver(draw);
+  ro.observe(fig);
+  draw();
+}
+</script>
