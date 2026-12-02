@@ -83,7 +83,7 @@ Zašto je to tačno:
 Grow users › Store presence › **Main store listing**:
 
 - **en-US**: iz `listing/en.txt`, feature graphic `play/feature-graphic-en.png`, screenshot-ovi `play/en/` (redom 01–05).
-- **Add translation › Serbian (sr)**: iz `listing/sr-Latn.txt`, feature graphic `play/feature-graphic-sr-latn.png`, screenshot-ovi `play/sr-Latn/`.
+- **Serbian (sr)**: na istoj strani, padajući meni "Select a language to edit" › dodavanje jezika (ne Grow users › Translations, to je plaćeni prevod). Tekst iz `listing/sr-Latn.txt`, feature graphic `play/feature-graphic-sr-latn.png`, screenshot-ovi `play/sr-Latn/`.
   - Play ima samo jedan srpski (`sr`). Predlog je latinica, jer su i screenshot-ovi na latinici. Ćirilična verzija je spremna u `listing/sr-Cyrl.txt` i `play/feature-graphic-sr-cyrl.png`.
 - App icon: `play/icon-512.png`.
 - Review › **AI asset declaration**: **Don't label assets**. Deklaracija važi za slike i video ([pomoć](https://support.google.com/googleplay/android-developer/answer/17262077)). Ikonica i baner su nacrtani kodom (`tools/make_icons.py`), a screenshot-ovi su iz prave aplikacije; nijednu sliku nije napravio AI model. Ako ikad stavimo sliku iz AI generatora, nju treba označiti.
