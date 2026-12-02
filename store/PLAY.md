@@ -97,22 +97,23 @@ Pravila za tekstove i slike ([Metadata policy](https://support.google.com/google
 
 ## 6. Zatvoreno testiranje
 
-Testing › **Closed testing** › Create track (ili "Alpha"):
+Test and release › Testing › **Closed testing**. Jedna traka već postoji (obično "Closed testing – Alpha") › **Manage track**. "Create new release" je sivo dok zadaci sa Dashboard-a nisu gotovi.
 
-1. **Countries/regions**: dodajte sve (ili bar zemlje u kojima su testeri).
-2. **Testers**: "Create email list", unesite Gmail adrese 12+ testera. To moraju biti nalozi kojima su prijavljeni na Play na telefonu.
-3. **Feedback URL or email**: vaš mejl.
+1. **Countries / regions**: dodajte sve (ili bar zemlje u kojima su testeri).
+2. **Testers** › **Create email list**: Gmail adrese 12+ testera, razdvojene zarezom › Save changes › Create, pa čekirajte listu. To moraju biti nalozi kojima su prijavljeni na Play na telefonu.
+3. **Feedback URL or email address**: vaš mejl › Save changes.
 4. **Create new release**:
    - Play App Signing: prihvatite (Google čuva ključ za potpisivanje, mi potpisujemo upload ključem).
    - Upload: `app-release.aab`.
-   - Release name: `0.1.0 (1)`.
-   - Release notes: ispod.
-5. **Review release › Start rollout to Closed testing**. Prvi pregled kod Google-a traje od nekoliko sati do nekoliko dana.
-6. Kad prođe: na stranici trake kopirajte **"Join on Android"** link i pošaljite ga testerima (poruka ispod).
+   - Release name: `0.1.0 (1)` (vidi se samo u Console-u).
+   - What's new in this release?: ispod (do 500 znakova po jeziku).
+5. **Next** › Preview and confirm (greške moraju da se reše, upozorenja ne) › **Save** (ili "Start rollout to Closed testing").
+6. **Publishing overview › Send changes for review**. Prvi pregled kod Google-a traje od nekoliko sati do nekoliko dana, za nov nalog i do nedelju dana.
+7. Kad status postane **Published**: Testers › link za prijavu (**Join on Android**) › Copy link, i pošaljite ga testerima (poruka ispod). Link proradi tek posle objave, nekad i nekoliko sati kasnije.
 
 **Pravilo 12 × 14:** lični nalozi napravljeni posle 13. 11. 2023. moraju imati zatvoreni test sa najmanje 12 testera koji su **neprekidno** prijavljeni 14 dana. Tek onda se može tražiti produkcija.
 
-- Tester koji se odjavi ne računa se. Brojač se ne resetuje, ali treba da ih bude 12 sve vreme, pa je bolje pozvati 14–15 ljudi.
+- 14 dana se broji za svakog testera od njegove prijave. Tester koji se odjavi pre 14. dana ne računa se, a ako se ponovo prijavi, brojanje kreće iz početka. Zato je bolje pozvati 14–15 ljudi i zamoliti ih da se prijave prvog dana.
 - Google gleda i da li se aplikacija stvarno koristi. Zamolite testere da je otvore više puta tokom dve nedelje.
 - Nova verzija tokom testa je dobar znak. Za svaku novu verziju povećajte `versionCode` u `app/build.gradle.kts` (2, 3, ...) i `versionName` (0.1.1, ...).
 - Beležite šta su testeri prijavili i šta je promenjeno. Prijava za produkciju pita baš to: kako ste našli testere, kakve su povratne informacije bile i šta ste ispravili.
@@ -134,7 +135,7 @@ Prva test verzija. Probajte: napravite stablo, uvezite GEDCOM iz drugog programa
 >
 > 1. Na telefonu otvori ovaj link, prijavljen istim Gmail nalogom koji si mi dao: **<Join on Android link>**
 > 2. Dodirni "Become a tester", pa "Download it on Google Play" i instaliraj.
-> 3. Molim te da aplikaciju **držiš instaliranu bar 14 dana** i otvoriš je nekoliko puta, jer Google to traži pre javne objave.
+> 3. Molim te da aplikaciju **držiš instaliranu i ostaneš prijavljen kao tester bar 14 dana**, i da je otvoriš nekoliko puta, jer Google to traži pre javne objave.
 >
 > Šta da probaš: napravi stablo svoje porodice (ili uvezi GEDCOM iz MyHeritage-a ili drugog programa), pogledaj prikaz stabla, izvezi PDF poster, pošalji stablo nekom od testera da ga spoji sa svojim.
 >
@@ -142,4 +143,14 @@ Prva test verzija. Probajte: napravite stablo, uvezite GEDCOM iz drugog programa
 
 ## 7. Produkcija
 
-Kad prođe 14 dana: Dashboard › **Apply for production**. Posle odobrenja: Production › Create new release (isti AAB ili novija verzija).
+Kad prođe 14 dana: Dashboard › **Apply for production**. Tri strane (Next, Next, **Apply**; bez toga se odgovori gube):
+
+1. **About your closed test**: koliko je bilo lako naći testere, kako su koristili aplikaciju (sve funkcije, kao pravi korisnici?), šta su prijavili i kako su utisci skupljeni.
+2. **About your app**: kome je namenjena, šta nudi, procena instalacija u prvoj godini.
+3. **Production readiness**: šta je promenjeno posle testa i kako je odlučeno da je spremna.
+
+Odgovor obično stiže za 7 dana ili manje. Ako testera nije bilo dovoljno ili aplikaciju nisu koristili, Google traži nastavak testa.
+
+Posle odobrenja: Production › Create new release (isti AAB ili novija verzija) › Countries / regions › Save › Publishing overview › Send changes for review.
+
+Izvori: [testiranje](https://support.google.com/googleplay/android-developer/answer/9845334), [12 testera i 14 dana](https://support.google.com/googleplay/android-developer/answer/14151465), [release](https://support.google.com/googleplay/android-developer/answer/9859348).

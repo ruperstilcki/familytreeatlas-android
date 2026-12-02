@@ -40,6 +40,7 @@ section.done h2 .n{background:var(--gold);color:#1b261e}
 .steps input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--band);cursor:pointer}
 .steps label{cursor:pointer}
 .steps li>.more{grid-column:2}
+.steps ul.more{margin:4px 0 0;padding-left:18px;display:grid;gap:4px}
 .steps input:checked+label{color:var(--muted)}
 .steps input:checked+label b{color:var(--muted)}
 b{font-weight:600}
@@ -232,40 +233,40 @@ Family Tree Atlas se aktivno razvija. U planu su sinhronizacija između vaših u
 
 <section class="stage" id="test" data-name="Test">
   <h2><span class="n">6</span>Zatvoreno testiranje</h2>
-  <p class="where"><b>Test and release › Testing › Closed testing</b> › traka <b>Alpha</b> › Manage track.</p>
+  <p class="where"><b>Test and release › Testing › Closed testing</b>. Jedna traka za zatvoreni test već postoji (obično „Closed testing – Alpha“) › <b>Manage track</b>. Dugme „Create new release“ je sivo dok zadaci sa Dashboard-a (koraci 4 i 5) nisu gotovi.</p>
   <ol class="steps">
-    <li><input type="checkbox" id="z1"><label for="z1"><b>Countries / regions</b> › Add countries / regions › izaberite sve › Save.</label></li>
-    <li><input type="checkbox" id="z2"><label for="z2"><b>Testers › Create email list</b>: ime „Testeri“, nalepite Gmail adrese, razdvojene zarezom. Pozovite <b>14–15 ljudi</b>, ne tačno 12, i dodajte i sebe. Save, pa čekirajte listu.</label></li>
-    <li><input type="checkbox" id="z3"><label for="z3">Na istoj strani: <b>Feedback URL or email address</b>: vaš Gmail › Save.</label></li>
-    <li><input type="checkbox" id="z4"><label for="z4"><b>Create new release</b>. Kad pita za Play App Signing: <b>Next / Use Google-generated key</b>. Google čuva ključ kojim se aplikacija potpisuje, a mi šaljemo AAB potpisan upload ključem.</label></li>
-    <li><input type="checkbox" id="z5"><label for="z5"><b>Upload</b> App bundle:</label>
+    <li><input type="checkbox" id="z1"><label for="z1">Kartica <b>Countries / regions</b> › Add countries / regions › izaberite sve › Save.</label></li>
+    <li><input type="checkbox" id="z2"><label for="z2">Kartica <b>Testers</b> › <b>Create email list</b>: ime „Testeri“, Gmail adrese razdvojene zarezom › <b>Save changes</b> › <b>Create</b>. Pozovite <b>14–15 ljudi</b>, ne tačno 12; dodajte i sebe, ali sebe ne računajte u 12. Zatim čekirajte listu (opcija Email je već izabrana).</label></li>
+    <li><input type="checkbox" id="z3"><label for="z3">Na istoj kartici: <b>Feedback URL or email address</b>: vaš Gmail › <b>Save changes</b>. Link za testere se tu pojavi tek kad Google odobri verziju (korak 7).</label></li>
+    <li><input type="checkbox" id="z4"><label for="z4"><b>Create new release</b> (gore desno). Kad pita za Play App Signing: <b>Use Google-generated key</b> / Next. Google čuva ključ kojim se aplikacija potpisuje, a mi šaljemo AAB potpisan upload ključem.</label></li>
+    <li><input type="checkbox" id="z5"><label for="z5"><b>Upload</b> App bundle (napravljen od najnovijeg koda, proveren 3. 12.):</label>
       <div class="more copy one"><div class="copy-head"><span>app-release.aab</span><button data-copy="f-aab">Kopiraj</button></div><pre id="f-aab">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/app/build/outputs/bundle/release/app-release.aab</pre></div></li>
-    <li><input type="checkbox" id="z6"><label for="z6"><b>Release name</b> i <b>Release notes</b>:</label>
+    <li><input type="checkbox" id="z6"><label for="z6"><b>Release name</b> (vidi se samo u Console-u) i <b>What's new in this release?</b> (do 500 znakova po jeziku):</label>
       <div class="more">
         <div class="copy one"><div class="copy-head"><span>Release name</span><button data-copy="t-rel">Kopiraj</button></div><pre id="t-rel">0.1.0 (1)</pre></div>
-        <div class="copy"><div class="copy-head"><span>Release notes (oba jezika odjednom)</span><button data-copy="t-notes">Kopiraj</button></div><pre id="t-notes">&lt;en-US&gt;
+        <div class="copy"><div class="copy-head"><span>What's new (oba jezika odjednom)</span><button data-copy="t-notes">Kopiraj</button></div><pre id="t-notes">&lt;en-US&gt;
 First test version. Please try: create a tree, import a GEDCOM file from another program, print a poster, and send your tree to another tester to merge. Every comment helps!
 &lt;/en-US&gt;
 &lt;sr&gt;
 Prva test verzija. Probajte: napravite stablo, uvezite GEDCOM iz drugog programa, odštampajte poster i pošaljite stablo drugom testeru da ga spoji. Svaki komentar pomaže!
 &lt;/sr&gt;</pre></div>
       </div></li>
-    <li><input type="checkbox" id="z7"><label for="z7"><b>Next › Save</b>. Upozorenja (žuta) su u redu, greške (crvene) nisu: ako ih ima, pošaljite mi screenshot.</label></li>
-    <li><input type="checkbox" id="z8"><label for="z8"><b>Publishing overview › Send changes for review</b>.</label></li>
+    <li><input type="checkbox" id="z7"><label for="z7"><b>Next</b> (ako ga nema: Save as draft › Next) › strana <b>Preview and confirm</b>. Upozorenja (žuta) su u redu, greške (crvene) nisu: ako ih ima, pošaljite mi screenshot. Zatim <b>Save</b> (ili <b>Start rollout to Closed testing</b>, ako tako piše).</label></li>
+    <li><input type="checkbox" id="z8"><label for="z8">Meni levo › <b>Publishing overview</b> › <b>Send changes for review</b> › potvrdite. Tek tada verzija ide Google-u na pregled.</label></li>
   </ol>
 </section>
 
 <section class="stage" id="testeri" data-name="Testeri">
   <h2><span class="n">7</span>Odobrenje i testeri</h2>
-  <p class="where">Google pregleda prvu verziju; obično traje nekoliko dana, za nov nalog nekad i nedelju. Kad prođe, stiže mejl.</p>
+  <p class="where">Google pregleda prvu verziju; obično nekoliko dana, za nov nalog nekad i nedelju. Kad prođe, stiže mejl i status postaje <b>Published</b>. Link za testere radi tek tada, nekad i nekoliko sati kasnije.</p>
   <ol class="steps">
-    <li><input type="checkbox" id="t1"><label for="t1">Closed testing › Alpha › <b>Testers</b> › „How testers join your test“ › kopirajte link <b>Join on Android</b>.</label></li>
+    <li><input type="checkbox" id="t1"><label for="t1">Closed testing › Manage track › kartica <b>Testers</b> › na dnu link za prijavu (<b>Join on Android</b>) › <b>Copy link</b>.</label></li>
     <li><input type="checkbox" id="t2"><label for="t2">Pošaljite testerima poruku, sa linkom umesto <code>&lt;link&gt;</code>:</label>
       <div class="more copy"><div class="copy-head"><span>Poruka za testere</span><button data-copy="t-msg">Kopiraj</button></div><pre id="t-msg">Zdravo! Hvala što ćeš testirati Family Tree Atlas, aplikaciju za porodično stablo.
 
 1. Na telefonu otvori ovaj link, prijavljen istim Gmail nalogom koji si mi dao: &lt;link&gt;
 2. Dodirni "Become a tester", pa "Download it on Google Play" i instaliraj.
-3. Molim te da aplikaciju držiš instaliranu bar 14 dana i otvoriš je nekoliko puta, jer Google to traži pre javne objave.
+3. Molim te da aplikaciju držiš instaliranu i ostaneš prijavljen kao tester bar 14 dana, i da je otvoriš nekoliko puta, jer Google to traži pre javne objave.
 
 Šta da probaš: napravi stablo svoje porodice (ili uvezi GEDCOM iz MyHeritage-a ili drugog programa), pogledaj prikaz stabla, izvezi PDF poster, pošalji stablo nekom od testera da ga spoji sa svojim.
 
@@ -276,20 +277,26 @@ Sve što ti zasmeta, nije jasno ili ne radi, javi mi (može i screenshot). Hvala
 
 <section class="stage" id="dani" data-name="14 dana">
   <h2><span class="n">8</span>14 dana testiranja</h2>
-  <p class="where">Pravilo za lične naloge: najmanje 12 testera, neprekidno prijavljenih 14 dana. Tek onda se traži produkcija.</p>
+  <p class="where">Pravilo za lične naloge napravljene posle 13. 11. 2023: najmanje 12 testera, neprekidno prijavljenih najmanje 14 dana. Dani se broje za svakog testera od njegove prijave, pa je najbolje da se svi prijave prvog dana. Tek onda se traži produkcija.</p>
   <ol class="steps">
+    <li><input type="checkbox" id="g4"><label for="g4">Tester koji se odjavi pre 14. dana <b>ne računa se</b>; ako se ponovo prijavi, 14 dana kreće iz početka. Zato 14–15 ljudi, ne 12.</label></li>
     <li><input type="checkbox" id="g1"><label for="g1">Podsetite testere da aplikaciju <b>otvaraju više puta</b>; Google gleda i da li se stvarno koristi.</label></li>
-    <li><input type="checkbox" id="g2"><label for="g2">Beležite šta su prijavili i šta je ispravljeno. Baš to pitaju u prijavi za produkciju.</label></li>
+    <li><input type="checkbox" id="g2"><label for="g2">Beležite šta su prijavili, kako ste skupljali utiske i šta je ispravljeno. Baš to pitaju u prijavi za produkciju.</label></li>
     <li><input type="checkbox" id="g3"><label for="g3">Bar jedna nova verzija tokom testa. Javite mi; povećam broj verzije, napravim novi AAB, a vi ga pošaljete na istu traku (Create new release).</label></li>
   </ol>
 </section>
 
 <section class="stage" id="produkcija" data-name="Produkcija">
   <h2><span class="n">9</span>Produkcija</h2>
-  <p class="where">Posle 14 dana, na Dashboard-u.</p>
+  <p class="where">Posle 14 dana, na Dashboard-u. Odgovor obično stiže za 7 dana ili manje.</p>
   <ol class="steps">
-    <li><input type="checkbox" id="p1"><label for="p1"><b>Apply for production</b>. Odgovori: testeri su porodica i prijatelji; šta su prijavili; šta je ispravljeno; zašto je aplikacija spremna.</label></li>
-    <li><input type="checkbox" id="p2"><label for="p2">Posle odobrenja: <b>Production › Create new release</b> (isti ili noviji AAB) › Countries › Send for review.</label></li>
+    <li><input type="checkbox" id="p1"><label for="p1"><b>Apply for production</b>. Formular ima tri strane, svaka se završava sa Next, a poslednja sa <b>Apply</b>; ako izađete bez toga, odgovori se gube. Javite mi pre toga, pa ćemo odgovore pripremiti zajedno iz beležaka.</label>
+      <ul class="more">
+        <li><b>About your closed test</b>: koliko je bilo lako naći testere, da li su koristili sve funkcije, šta su prijavili i kako ste skupljali utiske.</li>
+        <li><b>About your app</b>: kome je namenjena, šta nudi, procena broja instalacija u prvoj godini.</li>
+        <li><b>Production readiness</b>: šta ste promenili posle testa i kako ste zaključili da je spremna.</li>
+      </ul></li>
+    <li><input type="checkbox" id="p2"><label for="p2">Posle odobrenja: <b>Production › Create new release</b> (isti ili noviji AAB) › Countries / regions › Next › Save › Publishing overview › <b>Send changes for review</b>.</label></li>
   </ol>
 </section>
 
