@@ -7,11 +7,12 @@ Sve što treba za Play Console, korak po korak. Materijal je u ovom folderu:
 | Naslov, kratak i pun opis (EN, SR latinica, SR ćirilica) | `listing/*.txt` (delovi su razdvojeni sa `---`) |
 | Ikonica 512 × 512 | `icon-512.png` |
 | Feature graphic 1024 × 500 | `feature-graphic-{en,sr-latn,sr-cyrl}.png` |
-| Screenshot-ovi telefona 1080 × 2160 | `screenshots/{en,sr-Latn}/` |
+| Screenshot-ovi za Play (naslov + okvir telefona), 1080 × 1920 | `play/{en,sr-Latn}/` |
+| Obični screenshot-ovi iz aplikacije, 1080 × 2160 | `screenshots/{en,sr-Latn}/` |
 | Politika privatnosti i sajt | `../web/public/` (poseban git repo, adresa: vidi korak 2) |
 | App bundle | `app/build/outputs/bundle/release/app-release.aab` (`./gradlew :app:bundleRelease`) |
 
-Ikonica i grafike se prave sa `python3 tools/make_icons.py`, a screenshot-ovi sa `tools/store_screenshots.py` (emulator, release APK).
+Ikonica i grafike se prave sa `python3 tools/make_icons.py`, obični screenshot-ovi sa `tools/store_screenshots.py` (emulator, release APK), a slike za Play od njih sa `python3 tools/store_frames.py`.
 
 ## 1. Pre svega: rezervna kopija ključa
 
@@ -81,8 +82,8 @@ Zašto je to tačno:
 
 Grow users › Store presence › **Main store listing**:
 
-- **en-US**: iz `listing/en.txt`, feature graphic `feature-graphic-en.png`, screenshot-ovi `screenshots/en/` (redom 01–05).
-- **Add translation › Serbian (sr)**: iz `listing/sr-Latn.txt`, feature graphic `feature-graphic-sr-latn.png`, screenshot-ovi `screenshots/sr-Latn/`.
+- **en-US**: iz `listing/en.txt`, feature graphic `feature-graphic-en.png`, screenshot-ovi `play/en/` (redom 01–05).
+- **Add translation › Serbian (sr)**: iz `listing/sr-Latn.txt`, feature graphic `feature-graphic-sr-latn.png`, screenshot-ovi `play/sr-Latn/`.
   - Play ima samo jedan srpski (`sr`). Predlog je latinica, jer su i screenshot-ovi na latinici. Ćirilična verzija je spremna u `listing/sr-Cyrl.txt` i `feature-graphic-sr-cyrl.png`.
 - App icon: `icon-512.png`.
 

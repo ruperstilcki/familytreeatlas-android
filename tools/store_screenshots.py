@@ -109,16 +109,33 @@ def demo_status_bar(on: bool):
     if not on:
         send("-e", "command", "exit")
         return
+    send("-e", "command", "exit")  # start clean
     send("-e", "command", "enter")
     send("-e", "command", "clock", "-e", "hhmm", "1200")
     send("-e", "command", "battery", "-e", "level", "100", "-e", "plugged", "false")
-    send("-e", "command", "network", "-e", "wifi", "show", "-e", "level", "4")
+    # No "network" command: on the emulator its icons pile up after every locale or density change.
+    # Network and satellite icons are hidden through the status bar's icon blocklist instead.
     send("-e", "command", "notifications", "-e", "visible", "false")
+
+
+# The chart at a lower density shows more of the family on one screen; other screens keep the default.
+TREE_DENSITY = 300
+
+
+def start_app():
+    adb("shell", "am", "force-stop", PKG)
+    adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
+
+
+HIDDEN_ICONS = "satellite,wifi,mobile,airplane,ethernet,vpn,data_saver,location"
 
 
 def main():
     adb("shell", "wm", "size", "1080x2160")
-    demo_status_bar(True)
+    adb("shell", "settings", "put", "secure", "icon_blacklist", HIDDEN_ICONS)
+    # Not demo mode: on the emulator it adds network icons of its own that pile up after every
+    # locale or density change, and the blocklist does not hide those.
+    demo_status_bar(False)
     try:
         adb("uninstall", PKG, check=False)
         adb("install", "-r", APK)
@@ -133,33 +150,46 @@ def main():
                 open_file(tree_file)
                 tap(t["import"])
             else:
-                adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
+                start_app()
                 tap("Porodica Petrović")
-            # Centre the tree on Dragan, in the middle generation.
+            # Profile, then the tree centred on Dragan, in the middle generation.
             tap(t["search"], exact=False)
             type_into(0, "dragan")
             tap("Dragan Petrović")
             find(t["relatives"])
             shot(lang, "02-profile")
+            # Density first, so the chart is centred on Dragan at the density it is shot in.
+            adb("shell", "wm", "density", str(TREE_DENSITY))
+            time.sleep(3)
             tap(t["more"])
             tap(t["show"])
             shot(lang, "01-tree")
-            tap(t["search"], exact=False)
-            type_into(0, "petrovic")  # adb cannot type Cyrillic; still shows ć matched by c
-            hide_keyboard()
-            shot(lang, "03-search")
-            adb("shell", "input", "keyevent", "4")
-            time.sleep(1)
+            adb("shell", "wm", "density", "reset")
+            time.sleep(3)
             tap(t["more"])
             tap(t["export"])
             shot(lang, "05-export")
             adb("shell", "input", "keyevent", "4")
+            time.sleep(1)
+            # The received tree has names in Cyrillic: "jovan" also finds Јован Петровић.
+            if lang == "en":
+                open_file(received)
+                tap(t["import"])
+            else:
+                start_app()
+                tap("Petrovici od rodjaka")
+            tap(t["search"], exact=False)
+            type_into(0, "jovan")  # adb cannot type Cyrillic, which is the point: Latin finds Cyrillic
+            hide_keyboard()
+            shot(lang, "03-search")
             open_file(received)
             tap(t["merge_into"])
             time.sleep(3)
             shot(lang, "04-merge")
     finally:
         demo_status_bar(False)
+        adb("shell", "settings", "delete", "secure", "icon_blacklist", check=False)
+        adb("shell", "wm", "density", "reset")
         adb("shell", "wm", "size", "reset")
         adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "", check=False)
 
