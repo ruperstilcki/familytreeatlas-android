@@ -86,6 +86,7 @@ Grow users › Store presence › **Main store listing**:
 - **Add translation › Serbian (sr)**: iz `listing/sr-Latn.txt`, feature graphic `play/feature-graphic-sr-latn.png`, screenshot-ovi `play/sr-Latn/`.
   - Play ima samo jedan srpski (`sr`). Predlog je latinica, jer su i screenshot-ovi na latinici. Ćirilična verzija je spremna u `listing/sr-Cyrl.txt` i `play/feature-graphic-sr-cyrl.png`.
 - App icon: `play/icon-512.png`.
+- Review › **AI asset declaration**: **Don't label assets**. Deklaracija važi za slike i video ([pomoć](https://support.google.com/googleplay/android-developer/answer/17262077)). Ikonica i baner su nacrtani kodom (`tools/make_icons.py`), a screenshot-ovi su iz prave aplikacije; nijednu sliku nije napravio AI model. Ako ikad stavimo sliku iz AI generatora, nju treba označiti.
 
 Pravila za tekstove i slike ([Metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842), [Best practices](https://support.google.com/googleplay/android-developer/answer/13393723)):
 
