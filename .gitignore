@@ -26,5 +26,6 @@ keystore.properties
 *.keystore
 __pycache__/
 
-# Web: a separate git repo in web/, the only part that goes to GitHub (and Cloudflare Pages)
+# Web: a separate git repo in web/ (GitHub ruperstilcki/familytreeatlas + Cloudflare Pages).
+# This repo is ruperstilcki/familytreeatlas-android.
 /web/

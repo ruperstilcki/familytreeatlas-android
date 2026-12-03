@@ -8,11 +8,24 @@ plugins {
     alias(libs.plugins.room)
 }
 
-/** Release signing (Play upload key) lives in keystore.properties, never committed. */
+/**
+ * Release signing (Play upload key): keystore.properties locally (never committed), or SIGNING_*
+ * environment variables on CI (.github/workflows/play.yml). Without either, release is unsigned.
+ */
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
+fun signingValue(key: String, env: String): String? =
+    keystoreProps.getProperty(key) ?: providers.environmentVariable(env).orNull
+
+/**
+ * Every Play upload needs a higher version code. CI passes the commit count of main
+ * (-PappVersionCode=…); local builds keep 1, the code of the first, manual upload.
+ */
+val appVersionCode: Int = providers.gradleProperty("appVersionCode").orNull
+    ?.let { requireNotNull(it.toIntOrNull()) { "appVersionCode must be a number, got '$it'" } }
+    ?: 1
 
 android {
     namespace = "app.familytreeatlas"
@@ -24,7 +37,7 @@ android {
         applicationId = "app.familytreeatlas"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
+        versionCode = appVersionCode
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -44,12 +57,12 @@ android {
     }
 
     signingConfigs {
-        if (keystoreProps.isNotEmpty()) {
+        signingValue("storeFile", "SIGNING_STORE_FILE")?.let { path ->
             create("release") {
-                storeFile = file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
+                storeFile = file(path)
+                storePassword = signingValue("storePassword", "SIGNING_STORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "SIGNING_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "SIGNING_KEY_PASSWORD")
             }
         }
     }
