@@ -21,7 +21,10 @@ kotlin {
     js {
         outputModuleName = "familytreeatlas-core"
         // Node is enough for the prototype and tests; browser() is added with the web app (phase 7).
-        nodejs()
+        nodejs {
+            // Whole-tree layout tests take 1-2 s locally, near Mocha's 2 s default; CI runners are slower.
+            testTask { useMocha { timeout = "30s" } }
+        }
         useEsModules()
         binaries.library()
         generateTypeScriptDefinitions()
