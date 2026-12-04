@@ -215,6 +215,7 @@ class GedcomImportTest {
             places = places.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null) }.sortedBy { it.id },
             media = media.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null) }.sortedBy { it.id },
             notes = notes.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null) }.sortedBy { it.id },
+            associations = associations.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null) }.sortedBy { it.id },
             contributors = emptyList(),
         )
         assertEquals(tree.essence(), back.essence())

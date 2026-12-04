@@ -48,8 +48,10 @@ import app.familytreeatlas.R
 import app.familytreeatlas.core.geo.LatLng
 import app.familytreeatlas.core.geo.formatCoordinates
 import app.familytreeatlas.core.geo.parseCoordinates
+import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventType
+import app.familytreeatlas.core.model.ParentSide
 import app.familytreeatlas.core.model.Person
 import app.familytreeatlas.core.model.Place
 import app.familytreeatlas.core.model.Record
@@ -125,10 +127,17 @@ class EditPersonViewModel(private val repo: TreeRepository, val route: EditPerso
                     graveCoordinates = initialCoordinates
                 }
             } else if (route.relation != null) {
-                // A new child or parent usually shares the surname.
+                // A new child, parent, brother or sister usually shares the surname; a half-sibling
+                // on the mother's side has the other father's, and a kum is from another family.
                 val relative = index.person(route.relativeId)
-                if (route.relation != EditPersonRoute.SPOUSE) surname = relative?.surname.orEmpty()
+                val sameSurname = when (route.relation) {
+                    EditPersonRoute.SPOUSE, EditPersonRoute.GODPARENT, EditPersonRoute.WEDDING_WITNESS -> false
+                    EditPersonRoute.HALF_SIBLING -> route.side != EditPersonRoute.MOTHER
+                    else -> true
+                }
+                if (sameSurname) surname = relative?.surname.orEmpty()
                 if (route.relation == EditPersonRoute.SPOUSE) sex = when (relative?.sex) { Sex.M -> Sex.F; Sex.F -> Sex.M; else -> Sex.U }
+                route.sex?.let { s -> Sex.entries.firstOrNull { it.name == s } }?.let { sex = it }
             }
         }
     }
@@ -199,6 +208,14 @@ class EditPersonViewModel(private val repo: TreeRepository, val route: EditPerso
                     EditPersonRoute.PARENT -> editor.addParent(route.relativeId!!, person)
                     EditPersonRoute.SPOUSE -> editor.addSpouse(route.relativeId!!, person)
                     EditPersonRoute.CHILD -> editor.addChild(route.relativeId!!, person, route.familyId)
+                    EditPersonRoute.SIBLING -> editor.addSibling(route.relativeId!!, person)
+                    EditPersonRoute.HALF_SIBLING -> editor.addHalfSibling(
+                        route.relativeId!!, person,
+                        if (route.side == EditPersonRoute.MOTHER) ParentSide.MOTHER else ParentSide.FATHER,
+                        route.familyId,
+                    )
+                    EditPersonRoute.GODPARENT -> editor.addAssociation(route.relativeId!!, person, AssociationRole.GODPARENT)
+                    EditPersonRoute.WEDDING_WITNESS -> editor.addAssociation(route.familyId!!, person, AssociationRole.WEDDING_WITNESS)
                     else -> listOf(person)
                 }
             }
@@ -232,6 +249,9 @@ fun EditPersonScreen(onDone: () -> Unit) {
         EditPersonRoute.PARENT -> stringResource(R.string.person_new_parent, labels.name(relative))
         EditPersonRoute.SPOUSE -> stringResource(R.string.person_new_spouse, labels.name(relative))
         EditPersonRoute.CHILD -> stringResource(R.string.person_new_child, labels.name(relative))
+        EditPersonRoute.SIBLING, EditPersonRoute.HALF_SIBLING -> stringResource(R.string.person_new_sibling, labels.name(relative))
+        EditPersonRoute.GODPARENT -> stringResource(R.string.person_new_godparent, labels.name(relative))
+        EditPersonRoute.WEDDING_WITNESS -> stringResource(R.string.person_new_wedding_witness, labels.name(relative))
         else -> stringResource(if (vm.route.personId == null) R.string.person_new else R.string.person_edit)
     }
     val places = file?.places?.filter { !it.deleted }.orEmpty()

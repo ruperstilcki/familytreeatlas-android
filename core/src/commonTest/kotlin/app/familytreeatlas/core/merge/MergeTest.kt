@@ -1,5 +1,6 @@
 package app.familytreeatlas.core.merge
 
+import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.GenDate
@@ -171,6 +172,28 @@ class MergeSessionTest {
         assertEquals(0, result.report.personsAdded)
         assertTrue(result.report.keptDeleted >= 1)
         assertTrue(a.tree.withRecords(result.records).persons.first { it.id == gone.id }.deleted, "not brought back")
+    }
+
+    @Test
+    fun kumoviComeAlongOnce() {
+        val a = Builder("A", "a")
+        val m = a.person("Milan", "Petrović", Sex.M, 1880)
+        val b = Builder("B", "b")
+        val t = b.person("Milan", "Petrović", Sex.M, 1880)
+        val kum = b.person("Stevan", "Marković", Sex.M, 1850)
+        b.save(b.editor.linkAssociation(t.id, kum.id, AssociationRole.GODPARENT))
+
+        val s = MergeSession(a.tree, b.tree, "a")
+        s.accept(t.id, m.id)
+        val result = s.apply()
+        assertEquals(1, result.report.associationsAdded)
+        val merged = a.tree.withRecords(result.records).copy(mergeMemory = result.memory)
+        val index = TreeIndex(merged)
+        assertEquals(listOf("Stevan"), index.associations(m.id).map { index.person(it.associateId)?.givenNames })
+        assertEquals(emptyList(), validate(merged))
+
+        // The same file again brings no second kumstvo.
+        assertEquals(0, MergeSession(merged, b.tree, "a").apply().report.associationsAdded)
     }
 
     @Test

@@ -32,8 +32,13 @@ data class TreeRoute(val treeId: String, val focusId: String? = null)
 data class PersonRoute(val treeId: String, val personId: String)
 
 /**
- * Person form. Without [personId] it creates a person; with [relation] (`parent`, `spouse`,
- * `child`) the new person is attached to [relativeId] (and, for a child, to [familyId]).
+ * Person form. Without [personId] it creates a person; with [relation] the new person is
+ * attached to [relativeId]:
+ * - [PARENT], [SPOUSE], [CHILD] (in [familyId], when given), [SIBLING];
+ * - [HALF_SIBLING] on [side] ([FATHER] or [MOTHER]), in [familyId] of that parent or a new family;
+ * - [GODPARENT] of [relativeId], [WEDDING_WITNESS] of the couple [familyId].
+ *
+ * [sex] (`M`, `F`) is chosen in advance, e.g. for "sister".
  */
 @Serializable
 data class EditPersonRoute(
@@ -42,11 +47,20 @@ data class EditPersonRoute(
     val relation: String? = null,
     val relativeId: String? = null,
     val familyId: String? = null,
+    val sex: String? = null,
+    val side: String? = null,
 ) {
     companion object {
         const val PARENT = "parent"
         const val SPOUSE = "spouse"
         const val CHILD = "child"
+        const val SIBLING = "sibling"
+        const val HALF_SIBLING = "halfSibling"
+        const val GODPARENT = "godparent"
+        const val WEDDING_WITNESS = "weddingWitness"
+
+        const val FATHER = "father"
+        const val MOTHER = "mother"
     }
 }
 

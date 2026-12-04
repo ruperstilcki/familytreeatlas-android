@@ -41,9 +41,30 @@ class ValidationTest {
     }
 
     @Test
+    fun kumReferences() {
+        val tree = base.copy(
+            associations = listOf(
+                association("a1", "fam", "stevan"),
+                association("a2", "petar", "nobody"),
+                association("a3", "petar", "petar"),
+                association("a4", "fam", "milan", AssociationRole.WEDDING_WITNESS),
+            ),
+        )
+        assertEquals(
+            listOf(
+                Triple("a1", "ownerId", WRONG_REFERENCE_TYPE),
+                Triple("a2", "associateId", MISSING_REFERENCE),
+                Triple("a3", "associateId", INVALID_VALUE),
+                Triple("a4", "associateId", INVALID_VALUE),
+            ),
+            issues(tree),
+        )
+    }
+
+    @Test
     fun referenceToDeletedRecord() {
         val tree = base.copy(persons = base.persons.map { if (it.id == "petar") it.copy(deleted = true) else it })
-        assertEquals(listOf(Triple("fc", "childId", REFERENCE_TO_DELETED)), issues(tree))
+        assertEquals(listOf(Triple("fc", "childId", REFERENCE_TO_DELETED), Triple("kum", "ownerId", REFERENCE_TO_DELETED)), issues(tree))
     }
 
     @Test

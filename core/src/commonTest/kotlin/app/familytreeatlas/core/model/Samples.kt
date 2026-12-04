@@ -17,9 +17,13 @@ internal fun event(id: String, ownerId: String, type: EventType, date: GenDate? 
 
 internal fun place(id: String, name: String) = Place(id = id, createdAt = T0, updatedAt = T0, name = name)
 
+internal fun association(id: String, ownerId: String, kumId: String, role: AssociationRole = AssociationRole.GODPARENT) =
+    Association(id = id, createdAt = T0, updatedAt = T0, ownerId = ownerId, associateId = kumId, role = role)
+
 /**
  * A small but complete tree: Milan and Jelena Petrović, their son Petar, a Julian-calendar
- * birth, a place, a photo and a note. It is valid, so tests break one thing at a time.
+ * birth, a place, a photo and a note. Stevan Marković is their wedding kum and Petar's kršteni
+ * kum. It is valid, so tests break one thing at a time.
  */
 internal fun sampleTree(): TreeFile = TreeFile(
     tree = Tree(id = "tree", name = "Petrovići", homePersonId = "milan"),
@@ -28,6 +32,7 @@ internal fun sampleTree(): TreeFile = TreeFile(
         person("milan", "Milan", "Petrović", Sex.M).copy(contributor = "user-a", primaryPhotoId = "photo"),
         person("jelena", "Jelena", "Petrović", Sex.F).copy(birthSurname = "Jovanović"),
         person("petar", "Petar", "Petrović", Sex.M),
+        person("stevan", "Stevan", "Marković", Sex.M),
     ),
     families = listOf(family("fam", "milan", "jelena")),
     familyChildren = listOf(child("fc", "fam", "petar")),
@@ -44,4 +49,8 @@ internal fun sampleTree(): TreeFile = TreeFile(
         ),
     ),
     notes = listOf(Note(id = "note", createdAt = T0, updatedAt = T0, ownerId = "milan", text = "Iz priče deda-Petra.")),
+    associations = listOf(
+        association("kum", "petar", "stevan").copy(gedcom = GedcomData(value = "Kum")),
+        association("wedding-kum", "fam", "stevan", AssociationRole.WEDDING_WITNESS),
+    ),
 )

@@ -66,3 +66,12 @@ data class FamilyChild(
     /** Kept from an imported GEDCOM file. */
     val gedcom: GedcomData? = null,
 ) : Record
+
+/** Which parent two half-siblings share. */
+enum class ParentSide {
+    /** Po ocu. */
+    FATHER,
+
+    /** Po majci. */
+    MOTHER,
+}

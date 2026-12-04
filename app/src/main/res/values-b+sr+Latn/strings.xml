@@ -60,6 +60,9 @@
     <string name="person_new_parent">Novi roditelj: %1$s</string>
     <string name="person_new_spouse">Novi partner: %1$s</string>
     <string name="person_new_child">Novo dete: %1$s</string>
+    <string name="person_new_sibling">Brat ili sestra: %1$s</string>
+    <string name="person_new_godparent">Kršteni kum: %1$s</string>
+    <string name="person_new_wedding_witness">Venčani kum: %1$s</string>
     <string name="person_given_names">Ime</string>
     <string name="person_surname">Prezime</string>
     <string name="person_birth_surname">Rođeno prezime</string>
@@ -130,6 +133,44 @@
     <string name="family_unknown">Nepoznato</string>
     <string name="family_marriage">Venčanje</string>
     <string name="family_married_on">venčani %1$s</string>
+    <string name="couple_names">%1$s i %2$s</string>
+
+    <!-- Brothers and sisters -->
+    <string name="add_sibling">Dodaj brata ili sestru</string>
+    <string name="sibling_choose">Koga dodaješ?</string>
+    <string name="sibling_brother">Brat</string>
+    <string name="sibling_sister">Sestra</string>
+    <string name="sibling_any">Brat ili sestra</string>
+    <string name="half_brother">Polubrat</string>
+    <string name="half_sister">Polusestra</string>
+    <string name="half_sibling">Polubrat ili polusestra</string>
+    <string name="half_brother_father">Polubrat po ocu</string>
+    <string name="half_sister_father">Polusestra po ocu</string>
+    <string name="half_sibling_father">Polubrat ili polusestra po ocu</string>
+    <string name="half_brother_mother">Polubrat po majci</string>
+    <string name="half_sister_mother">Polusestra po majci</string>
+    <string name="half_sibling_mother">Polubrat ili polusestra po majci</string>
+    <string name="family_new_father">Drugi otac (nije u stablu)</string>
+    <string name="family_new_mother">Druga majka (nije u stablu)</string>
+
+    <!-- Kumovi: godparents and wedding witnesses -->
+    <string name="add_kum">Dodaj kuma</string>
+    <string name="kum_choose_kind">Koji kum?</string>
+    <string name="kum_baptism">Kršteni kum: %1$s</string>
+    <string name="kum_wedding">Venčani kum: %1$s</string>
+    <string name="kum_choose_person">Ko je kum?</string>
+    <string name="kum_new_person">Nova osoba</string>
+    <string name="kum_from_tree">Neko iz stabla</string>
+    <string name="kum_pick">Izaberi osobu</string>
+    <string name="godfather">Kršteni kum</string>
+    <string name="godmother">Krštena kuma</string>
+    <string name="godparent">Kršteni kum</string>
+    <string name="wedding_witness">Venčani kum</string>
+    <string name="wedding_witness_f">Venčana kuma</string>
+    <string name="godchild">Kumče</string>
+    <string name="wedding_witness_of">Kum na venčanju</string>
+    <string name="kum_remove">Ukloni</string>
+    <string name="kum_remove_confirm">Ukloniti kumstvo? %1$s ostaje u stablu.</string>
 
     <!-- Events -->
     <string name="events">Događaji</string>

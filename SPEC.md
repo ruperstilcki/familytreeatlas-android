@@ -135,6 +135,7 @@ Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez 
 - **Place**: `name` (mesto), `municipality`, `district`, `country`, opciono `lat`/`lng`, istorijski nazivi (`historicalNames`).
 - **Media**: `fileName`, `mimeType`, `sha256`, `width`/`height`, `caption`, oznake osoba.
 - **Note**: tekst vezan za bilo koji zapis.
+- **Association** (kumstvo, GEDCOM `ASSO`): `ownerId`, `associateId` (kum) i `role` (kršteni ili venčani kum). Za krštenog kuma `ownerId` je kumče (osoba), a za venčanog kuma par (porodica).
 - **Source** (kasnije): izvor podatka (matična knjiga, popis, usmeno...).
 
 **Pravilo za "živu osobu":** osoba je živa ako nema događaj smrti i rođena je pre manje od 100 godina, ili joj je datum rođenja nepoznat a nema drugih podataka. Korisnik može ručno da promeni oznaku.
@@ -153,6 +154,20 @@ Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez 
 - Ako se osobi označenoj kao živa doda događaj smrti ili sahrane, ručna oznaka se skida.
 - Ručna oznaka `living` se upisuje samo kad se izbor ne slaže sa pravilom (npr. živa osoba rođena pre više od 100 godina).
 - Ako korisnik ne dira čekboks kod žive osobe, odluku donosi pravilo. Primer: predak kome je upisana samo godina rođenja 1850.
+
+**Braća i sestre** nisu poseban zapis. Vide se iz porodica, kao u GEDCOM-u:
+
+- Brat i sestra su deca iste porodice. Ako osoba nema roditelje, pravi se porodica bez roditelja za oboje, pa roditelj dodat kasnije važi za oba deteta.
+- Polubrat i polusestra po ocu su deca druge porodice istog oca (isto važi po majci). Novi polubrat ide u izabranu drugu porodicu tog roditelja (npr. drugi brak) ili u novu porodicu sa nepoznatom majkom.
+- Ako zajednički roditelj nije unet, aplikacija ga doda bez imena, da veza bude zapisana. Ime se dopiše kasnije.
+- Braća, sestre i kumovi se vide na profilu osobe. Stablo ih ne prikazuje oko osobe u centru, nego kao decu roditelja.
+
+**Kumovi:**
+
+- Kršteni kum je kum osobe, a venčani kum je kum para.
+- Kum je osoba u stablu: nova, ili neko ko je već unet (kumstvo se često nasleđuje).
+- Na profilu kuma piše i kome je kum (kumčad). Uklanjanje kumstva ne briše osobu, a brisanje osobe briše i njena kumstva.
+- Opcija "sakrij žive osobe" izbacuje kumstvo ako je kum ili kumče živa osoba.
 
 **Lokacija groba** (opciono):
 
@@ -184,13 +199,13 @@ Tačna šema biće u `spec/schema/` (faza 1). Polja sa vrednošću `null` ili po
     "id": "77aa…", "ownerId": "3f2c…", "type": "BIRTH", "placeId": "p001…",
     "date": { "qualifier": "ABOUT", "year": 1890, "calendar": "JULIAN", "text": "ABT @#DJULIAN@ 1890" }
   }],
-  "places": [], "media": [], "notes": []
+  "places": [], "media": [], "notes": [], "associations": []
 }
 ```
 
 ## 6. Funkcije v1
 
-- Dodavanje, izmena i brisanje osoba, porodica i dece, uz brze akcije "dodaj roditelja / supružnika / dete".
+- Dodavanje, izmena i brisanje osoba, porodica i dece, uz brze akcije "dodaj roditelja / supružnika / dete / brata ili sestru / kuma".
 - **Prikaz stabla** sa zoom-om i pomeranjem i "kućnom" osobom kao fokusom. Režimi su preci, potomci i peščani sat (oba smera).
 - Profil osobe sa događajima, fotografijama i beleškama.
 - **Pretraga** po imenu. Ćirilica, latinica i oblik bez dijakritika se tretiraju isto.
@@ -243,6 +258,10 @@ Tačna šema biće u `spec/schema/` (faza 1). Polja sa vrednošću `null` ili po
   - Pri izvozu se originalni tekst koristi dok god znači isto što i podaci; ako je korisnik nešto promenio, piše se novo.
 - Naši tagovi: `_FTA_ID` (na svim zapisima, događajima, mestima, beleškama i vezama), `_FTA_TREE` (ID i naziv stabla, kućna osoba), `_FTA_TYPE` (vrsta zajednice), `_FTA_PEDI` (pastorče i nepoznato, kojih nema u 5.5.1), `_FTA_LIVING`, `_FTA_GRAVE_HIDDEN`, `_FTA_PHOTO`, `_FTA_ALT`, `_FTA_FILE`.
 - `HEAD` se uvek piše iznova, pa se njegovi podaci iz drugih programa ne prenose.
+- **Kumovi** su `ASSO` sa `RELA`:
+  - Kršteni kum ide pod kumčetov `INDI`, a venčani kum pod `FAM` para. GEDCOM 7 dozvoljava `ASSO` pod `FAM`, a 5.5.1 samo pod `INDI`.
+  - `RELA` je originalni tekst iz uvezenog fajla ("Kuma"), a inače `Godfather`, `Godmother`, `Godparent` ili `Witness`.
+  - Pri uvozu se kum prepoznaje po `RELA` (kum, kuma, kršteni, venčani, godfather, witness…, i ćirilicom) i po GEDCOM 7 `ROLE` (`GODP`, `WITN`), i kad je naveden pod krštenjem ili venčanjem. Ostale veze (npr. `RELA Friend`) se čuvaju kao nepoznati podaci.
 
 ### 8.2 Format `.fta.zip`
 
@@ -315,6 +334,7 @@ Za svako polje koje se razlikuje korisnik bira **moje**, **njegovo** ili **oba**
 - **Novi zapisi** zadržavaju ID i autora iz fajla. GEDCOM ne nosi autora, pa zapisi iz njega ostaju bez autora (ne pripisuju se meni).
 - **Porodice** se ne dupliraju: porodica sa istim partnerima je ista, a porodica sa jednim roditeljem je ista kao moja ako imaju zajedničko dete (prazno mesto partnera se popuni).
 - **Mesta** se prepoznaju po imenu bez obzira na pismo i dijakritike, fotografije po sha256.
+- **Kumstva** se prenose kad su u mom stablu i kum i kumče (ili par). Isto kumstvo se ne duplira.
 
 ## 10. Povezivanje sa drugim korisnicima
 
@@ -407,3 +427,6 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-12-04 | Lokacija groba je opciona (podešavanje, podrazumevano isključeno): mesto sahrane sa koordinatama, koje se otvara u Google mapama preko linka | Model i GEDCOM (`BURI`, `PLAC`, `MAP`) to već podržavaju; link ne traži API ključ ni dozvolu za internet, pa privatnost i Data safety ostaju isti |
 | 2026-12-04 | Isključen čekboks ("Osoba je preminula", "Lokacija groba") sakriva podatke, a ne briše ih | Čekboks se lako slučajno isključi, a korisnik ne bi znao kako da vrati obrisano |
 | 2026-12-04 | `graveHidden` je dodat u format 1, bez podizanja `formatVersion` | Do prve javne objave format 1 još može da se menja (kao što piše u šemi). Starija verzija bi polje zanemarila, pa bi se grob opet video, ali se ništa ne gubi |
+| 2026-12-04 | Braća i sestre se izvode iz porodica, bez novog zapisa. Za polubrata bez zajedničkog roditelja pravi se roditelj bez imena | Model i GEDCOM već tako rade, pa uvoz, izvoz i spajanje ostaju isti. Bez roditelja polubrat ne bi mogao da se razlikuje od brata |
+| 2026-12-04 | Kum je zapis `Association` (GEDCOM `ASSO`) koji pokazuje na osobu u stablu, a ne samo upisano ime | Kum je često već u stablu (kumstvo se nasleđuje), a veza vodi do njegovog profila |
+| 2026-12-04 | `associations` je dodat u format 1, bez podizanja `formatVersion` | Isto kao `graveHidden`: aplikacija još nije javno objavljena |

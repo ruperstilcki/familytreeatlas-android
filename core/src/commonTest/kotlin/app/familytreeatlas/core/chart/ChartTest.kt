@@ -122,6 +122,23 @@ class PrivacyTest {
     }
 
     @Test
+    fun kumstvaOfLivingPersonsAreHidden() {
+        // Stevan, the kum, has no data, so he counts as living, and so does Petar.
+        assertEquals(emptyList(), Privacy.hideLiving(sampleTree(), 2026, "Living").associations)
+
+        val base = sampleTree()
+        val tree = base.copy(
+            events = base.events + listOf(
+                event("jd", "jelena", EventType.DEATH, GenDate(year = 1960)),
+                event("sd", "stevan", EventType.DEATH, GenDate(year = 1950)),
+            ),
+        )
+        val hidden = Privacy.hideLiving(tree, 2026, "Living")
+        assertEquals(listOf("wedding-kum"), hidden.associations.map { it.id }, "living Petar's kum goes; his parents' wedding kum stays")
+        assertEquals(emptyList(), validate(hidden))
+    }
+
+    @Test
     fun marriageOfALivingPersonIsHidden() {
         // Milan was born about 1890, so he is not living; Jelena has no data, so she is.
         val hidden = Privacy.hideLiving(sampleTree(), 2026, "Living")

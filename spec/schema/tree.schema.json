@@ -64,6 +64,12 @@
         "$ref": "#/$defs/note"
       }
     },
+    "associations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/association"
+      }
+    },
     "gedcomRecords": {
       "type": "array",
       "items": {
@@ -500,6 +506,39 @@
         },
         "text": {
           "type": "string"
+        },
+        "gedcom": {
+          "$ref": "#/$defs/gedcomData"
+        }
+      }
+    },
+    "association": {
+      "description": "A kum (SPEC §5.2), as GEDCOM ASSO: associateId is the kum of ownerId.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/record"
+        }
+      ],
+      "required": [
+        "ownerId",
+        "associateId",
+        "role"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "ownerId": {
+          "$ref": "#/$defs/id",
+          "description": "The godchild (person) for GODPARENT, the couple (family) for WEDDING_WITNESS."
+        },
+        "associateId": {
+          "$ref": "#/$defs/id",
+          "description": "The kum (person)."
+        },
+        "role": {
+          "enum": [
+            "GODPARENT",
+            "WEDDING_WITNESS"
+          ]
         },
         "gedcom": {
           "$ref": "#/$defs/gedcomData"

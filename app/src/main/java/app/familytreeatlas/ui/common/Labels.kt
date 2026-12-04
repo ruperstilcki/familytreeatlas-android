@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalResources
 import app.familytreeatlas.FamilyTreeAtlasApp
 import app.familytreeatlas.R
 import app.familytreeatlas.core.chart.BoxText
+import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.DateQualifier
 import app.familytreeatlas.core.model.Event
@@ -19,6 +20,7 @@ import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.Person
 import app.familytreeatlas.core.model.Place
 import app.familytreeatlas.core.model.Sex
+import app.familytreeatlas.core.model.SiblingKind
 import app.familytreeatlas.core.model.TreeIndex
 import app.familytreeatlas.core.model.fullName
 
@@ -149,6 +151,24 @@ class Labels(
             FamilyType.PARTNERS -> R.string.family_partners
             FamilyType.ENGAGED -> R.string.family_engaged
             FamilyType.UNKNOWN -> R.string.family_unknown
+        },
+    )
+
+    /** "Brother", "Half-sister (same father)"…, by the sibling's sex. */
+    fun sibling(kind: SiblingKind, sex: Sex): String = res.getString(
+        when (kind) {
+            SiblingKind.FULL -> when (sex) { Sex.M -> R.string.sibling_brother; Sex.F -> R.string.sibling_sister; else -> R.string.sibling_any }
+            SiblingKind.HALF_FATHER -> when (sex) { Sex.M -> R.string.half_brother_father; Sex.F -> R.string.half_sister_father; else -> R.string.half_sibling_father }
+            SiblingKind.HALF_MOTHER -> when (sex) { Sex.M -> R.string.half_brother_mother; Sex.F -> R.string.half_sister_mother; else -> R.string.half_sibling_mother }
+            SiblingKind.HALF -> when (sex) { Sex.M -> R.string.half_brother; Sex.F -> R.string.half_sister; else -> R.string.half_sibling }
+        },
+    )
+
+    /** "Godfather", "Wedding witness"…: what a kum is, by the kum's sex. */
+    fun kum(role: AssociationRole, sex: Sex): String = res.getString(
+        when (role) {
+            AssociationRole.GODPARENT -> when (sex) { Sex.M -> R.string.godfather; Sex.F -> R.string.godmother; else -> R.string.godparent }
+            AssociationRole.WEDDING_WITNESS -> if (sex == Sex.F) R.string.wedding_witness_f else R.string.wedding_witness
         },
     )
 

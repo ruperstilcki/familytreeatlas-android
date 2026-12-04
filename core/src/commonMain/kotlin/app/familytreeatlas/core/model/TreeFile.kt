@@ -55,6 +55,8 @@ data class TreeFile @OptIn(ExperimentalSerializationApi::class) constructor(
     val places: List<Place> = emptyList(),
     val media: List<Media> = emptyList(),
     val notes: List<Note> = emptyList(),
+    /** Kumovi (SPEC §5.2). */
+    val associations: List<Association> = emptyList(),
     /** Top-level GEDCOM records the model does not use (sources, repositories…), kept as text. */
     val gedcomRecords: List<String> = emptyList(),
     /** What earlier merges into this tree decided (SPEC §9.4). */
@@ -62,7 +64,7 @@ data class TreeFile @OptIn(ExperimentalSerializationApi::class) constructor(
 ) {
     /** All records, of every type. */
     val records: Sequence<Record>
-        get() = sequenceOf(persons, families, familyChildren, events, places, media, notes).flatten()
+        get() = sequenceOf(persons, families, familyChildren, events, places, media, notes, associations).flatten()
 }
 
 /** `tree.json` could not be read. */

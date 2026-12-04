@@ -9,7 +9,8 @@ object Privacy {
     /**
      * A copy of [tree] in which every living person (by [TreeIndex.isLiving]) is only "[livingName]":
      * no names, dates, places, notes, photos or kept GEDCOM data. Events and notes of their
-     * partnerships are removed too, since a marriage date tells about them. The structure stays,
+     * partnerships are removed too, since a marriage date tells about them, and so are kumstva
+     * of living persons and of their partnerships. The structure stays,
      * so charts still connect the generations. Deleted records are left out; the stored tree is
      * not changed.
      */
@@ -45,6 +46,8 @@ object Privacy {
             places = tree.places.filter { !it.deleted && it.id in usedPlaces },
             media = media,
             notes = tree.notes.filter { !it.deleted && it.ownerId in keptOwners },
+            // A kumstvo tells about both people, so it goes when either side is private.
+            associations = tree.associations.filter { !it.deleted && it.ownerId !in privateOwners && it.associateId !in living },
         )
     }
 
@@ -56,5 +59,6 @@ object Privacy {
         places = tree.places.filter { !it.deleted },
         media = tree.media.filter { !it.deleted },
         notes = tree.notes.filter { !it.deleted },
+        associations = tree.associations.filter { !it.deleted },
     )
 }

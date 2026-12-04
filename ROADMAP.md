@@ -48,6 +48,8 @@
   - Svaki zapis je red sa svojim `tree.json` oblikom (JSON), pa nova polja u modelu ne traže migraciju baze. Otvoreno stablo se drži i u memoriji.
 - [x] Unos, izmena i brisanje osoba (tombstone), i brze akcije "dodaj roditelja / supružnika / dete"
   - Logika je u `core` (`TreeEditor`), da je web koristi istu.
+- [x] Braća i sestre, polubraća po ocu i po majci, kršteni i venčani kumovi (4. 12. 2026, SPEC §5.2)
+  - Braća su deca iste porodice, a kum je zapis `Association` (GEDCOM `ASSO`). Proverava `SiblingsAndGodparentsTest`.
 - [x] Profil osobe: događaji, fotografije, beleške
   - Fotografije iz galerije ili kamere, čuvaju se kao `media/<sha256>.<ext>`.
 - [x] Raspored stabla u `core` (preci, potomci, peščani sat)

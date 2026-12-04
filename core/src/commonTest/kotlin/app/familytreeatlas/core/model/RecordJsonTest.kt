@@ -16,6 +16,7 @@ class RecordJsonTest {
             t.copy(
                 persons = tree.persons.map { p -> t.persons.first { it.id == p.id } },
                 events = tree.events.map { e -> t.events.first { it.id == e.id } },
+                associations = tree.associations.map { a -> t.associations.first { it.id == a.id } },
             )
         })
     }

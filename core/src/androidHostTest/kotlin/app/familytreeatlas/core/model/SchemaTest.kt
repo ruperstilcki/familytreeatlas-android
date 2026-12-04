@@ -37,6 +37,10 @@ class SchemaTest {
                 municipality = "Topola", district = "Šumadijski", historicalNames = listOf("Topola (stara)"),
             ),
             media = base.media.map { it.copy(caption = "Milan, 1920.") },
+            associations = base.associations + association("a2", "x", "petar").copy(
+                deleted = true,
+                gedcom = GedcomData(value = "Kuma", extras = listOf(GedcomExtra(lines = "0 NOTE na krštenju"))),
+            ),
         )
         assertEquals(emptyList(), errors(TreeJson.encode(full)))
     }

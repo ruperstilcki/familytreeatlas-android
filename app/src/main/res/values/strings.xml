@@ -64,6 +64,9 @@
     <string name="person_new_parent">New parent of %1$s</string>
     <string name="person_new_spouse">New partner of %1$s</string>
     <string name="person_new_child">New child of %1$s</string>
+    <string name="person_new_sibling">New sibling of %1$s</string>
+    <string name="person_new_godparent">New godparent of %1$s</string>
+    <string name="person_new_wedding_witness">New wedding witness of %1$s</string>
     <string name="person_given_names">Given names</string>
     <string name="person_surname">Surname</string>
     <string name="person_birth_surname">Surname at birth</string>
@@ -139,6 +142,44 @@
     <string name="family_unknown">Unknown</string>
     <string name="family_marriage">Marriage</string>
     <string name="family_married_on">married %1$s</string>
+    <string name="couple_names">%1$s and %2$s</string>
+
+    <!-- Brothers and sisters -->
+    <string name="add_sibling">Add sibling</string>
+    <string name="sibling_choose">Who are you adding?</string>
+    <string name="sibling_brother">Brother</string>
+    <string name="sibling_sister">Sister</string>
+    <string name="sibling_any">Sibling</string>
+    <string name="half_brother">Half-brother</string>
+    <string name="half_sister">Half-sister</string>
+    <string name="half_sibling">Half-sibling</string>
+    <string name="half_brother_father">Half-brother (same father)</string>
+    <string name="half_sister_father">Half-sister (same father)</string>
+    <string name="half_sibling_father">Half-sibling (same father)</string>
+    <string name="half_brother_mother">Half-brother (same mother)</string>
+    <string name="half_sister_mother">Half-sister (same mother)</string>
+    <string name="half_sibling_mother">Half-sibling (same mother)</string>
+    <string name="family_new_father">Another father (not in the tree)</string>
+    <string name="family_new_mother">Another mother (not in the tree)</string>
+
+    <!-- Kumovi: godparents and wedding witnesses -->
+    <string name="add_kum">Add godparent</string>
+    <string name="kum_choose_kind">Which one?</string>
+    <string name="kum_baptism">Godparent of %1$s</string>
+    <string name="kum_wedding">Wedding witness: %1$s</string>
+    <string name="kum_choose_person">Who is it?</string>
+    <string name="kum_new_person">New person</string>
+    <string name="kum_from_tree">Someone in the tree</string>
+    <string name="kum_pick">Choose a person</string>
+    <string name="godfather">Godfather</string>
+    <string name="godmother">Godmother</string>
+    <string name="godparent">Godparent</string>
+    <string name="wedding_witness">Wedding witness</string>
+    <string name="wedding_witness_f">Wedding witness</string>
+    <string name="godchild">Godchild</string>
+    <string name="wedding_witness_of">Wedding witness of</string>
+    <string name="kum_remove">Remove</string>
+    <string name="kum_remove_confirm">Remove this godparent or wedding witness? %1$s stays in the tree.</string>
 
     <!-- Events -->
     <string name="events">Events</string>

@@ -1,6 +1,9 @@
 package app.familytreeatlas.core.gedcom
 
+import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.EventType
+import app.familytreeatlas.core.model.Sex
+import app.familytreeatlas.core.text.foldText
 
 /** How GEDCOM event and attribute tags map to [EventType], shared by import and export. */
 internal object GedcomTags {
@@ -35,4 +38,30 @@ internal object GedcomTags {
 
     /** Tags whose value is the fact itself (description), not "Y". */
     val VALUE_TAGS = setOf("OCCU", "FACT", "EVEN", "CAST", "DSCR", "EDUC", "IDNO", "NATI", "NCHI", "NMR", "PROP", "RELI", "SSN", "TITL")
+
+    /**
+     * What kind of kum an `ASSO` role names (`RELA` text, or GEDCOM 7 `ROLE` and its `PHRASE`),
+     * in Latin or Cyrillic. A plain "kum" is a godparent under a person and a wedding witness
+     * under a couple, so it fits [role] either way. Other roles (friend, neighbour…) are not kumovi.
+     */
+    fun namesKum(text: String?, role: AssociationRole): Boolean {
+        val t = foldText(text ?: return false)
+        val wedding = t == "witn" || "witness" in t || "venc" in t
+        val baptism = t.startsWith("god") || "krst" in t
+        val kum = t.startsWith("kum")
+        return when (role) {
+            AssociationRole.GODPARENT -> !wedding && (baptism || kum)
+            AssociationRole.WEDDING_WITNESS -> !baptism && (wedding || kum)
+        }
+    }
+
+    /** `RELA` written for a kum whose original text is not known. */
+    fun relaFor(role: AssociationRole, kumSex: Sex?): String = when (role) {
+        AssociationRole.GODPARENT -> when (kumSex) {
+            Sex.M -> "Godfather"
+            Sex.F -> "Godmother"
+            else -> "Godparent"
+        }
+        AssociationRole.WEDDING_WITNESS -> "Witness"
+    }
 }

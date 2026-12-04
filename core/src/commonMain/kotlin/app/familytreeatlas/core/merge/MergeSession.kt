@@ -1,5 +1,6 @@
 package app.familytreeatlas.core.merge
 
+import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventType
@@ -72,6 +73,7 @@ data class MergeReport(
     val familiesAdded: Int = 0,
     val linksAdded: Int = 0,
     val notesAdded: Int = 0,
+    val associationsAdded: Int = 0,
     val mediaAdded: Int = 0,
     /** Their records that this tree has deleted: the deletion stands. */
     val keptDeleted: Int = 0,
@@ -371,6 +373,7 @@ class MergeSession(
             families()
             familyEvents()
             links()
+            associations()
             notes()
             media()
             photos()
@@ -545,6 +548,20 @@ class MergeSession(
                 if (!have.add(family to child)) continue
                 put(l.copy(id = freshId(l.id), familyId = family, childId = child))
                 report = report.copy(linksAdded = report.linksAdded + 1)
+            }
+        }
+
+        /** Their kumovi, between persons and couples that are now in my tree; the same tie is not added twice. */
+        fun associations() {
+            val have = HashSet<Triple<String, String, AssociationRole>>()
+            mine.associations.filter { !it.deleted }.forEach { have += Triple(it.ownerId, it.associateId, it.role) }
+            for (a in theirs.associations) {
+                if (a.deleted || a.id in deletedHere) continue
+                val owner = (if (a.role == AssociationRole.GODPARENT) personMap[a.ownerId] else familyMap[a.ownerId]) ?: continue
+                val kum = personMap[a.associateId] ?: continue
+                if (owner == kum || !have.add(Triple(owner, kum, a.role))) continue
+                put(a.copy(id = freshId(a.id), ownerId = owner, associateId = kum))
+                report = report.copy(associationsAdded = report.associationsAdded + 1)
             }
         }
 

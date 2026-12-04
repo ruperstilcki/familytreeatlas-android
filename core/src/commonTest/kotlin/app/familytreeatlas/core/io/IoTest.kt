@@ -41,7 +41,7 @@ class CsvExportTest {
     fun onePersonPerRowWithRelatives() {
         val csv = CsvExport.persons(sampleTree(), headers, { it.name }, { it?.year?.toString().orEmpty() }, { it?.name.orEmpty() })
         val lines = csv.split("\r\n").filter { it.isNotEmpty() }
-        assertEquals(4, lines.size)
+        assertEquals(5, lines.size)
         assertEquals("ID,Given,Surname,Born,Nick,Sex,BirthDate,BirthPlace,DeathDate,DeathPlace,P1,P2,Partners", lines[0])
         assertEquals("milan,Milan,Petrović,,,M,1890,Kragujevac,,,,,Jelena Petrović", lines[1])
         assertEquals("petar,Petar,Petrović,,,M,,,,,Milan Petrović,Jelena Petrović,", lines[3])

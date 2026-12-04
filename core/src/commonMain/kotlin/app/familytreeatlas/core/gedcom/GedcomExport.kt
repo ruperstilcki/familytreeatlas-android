@@ -54,6 +54,8 @@ private class Exporter(
     private val links = tree.familyChildren.filter { !it.deleted && it.familyId in familySet && it.childId in personSet }
     private val eventsByOwner = tree.events.filter { !it.deleted }.groupBy { it.ownerId }
     private val notesByOwner = tree.notes.filter { !it.deleted }.groupBy { it.ownerId }
+    private val personById = persons.associateBy { it.id }
+    private val associationsByOwner = tree.associations.filter { !it.deleted && it.associateId in personSet }.groupBy { it.ownerId }
 
     private val reserved: MutableSet<String> = tree.gedcomRecords.mapNotNullTo(HashSet()) { XREF.find(it)?.groupValues?.get(1) }
     private val personX = xrefs(persons, "I")
@@ -77,6 +79,7 @@ private class Exporter(
                 link.gedcom?.extras?.filter { it.under == "CHIL" }?.forEach { chil.children += parse(it) }
             }
             eventsByOwner[f.id].orEmpty().forEach { event(n, it, GedcomTags.OTHER_FAMILY) }
+            associations(n, f.id)
             notes(n, f.id)
             attach(n, f.gedcom?.extras)
             out += n
@@ -140,6 +143,7 @@ private class Exporter(
         families.filter { it.partner1Id == p.id || it.partner2Id == p.id }.forEach { n.add("FAMS", "@${familyX[it.id]}@") }
         media.filter { p.id in it.personIds }.forEach { n.add("OBJE", "@${mediaX[it.id]}@") }
         p.primaryPhotoId?.let { mediaX[it] }?.let { n.add("_FTA_PHOTO", "@$it@") }
+        associations(n, p.id)
         notes(n, p.id)
         attach(n, p.gedcom?.extras)
         return n
@@ -194,6 +198,19 @@ private class Exporter(
         )
         return candidates.map { parts -> parts.joinToString(", ") { it.orEmpty() } }
             .first { GedcomImport.placeParts(it) == fields }
+    }
+
+    /**
+     * Kumovi as `ASSO` with `RELA`: a godparent under the godchild's `INDI`, a wedding witness under
+     * the couple's `FAM` (GEDCOM 7 allows `ASSO` there; 5.5.1 only under `INDI`).
+     */
+    private fun associations(parent: Node, ownerId: String) {
+        associationsByOwner[ownerId].orEmpty().forEach { a ->
+            val n = parent.add("ASSO", "@${personX[a.associateId]}@")
+            n.add("RELA", a.gedcom?.value ?: GedcomTags.relaFor(a.role, personById[a.associateId]?.sex))
+            n.add("_FTA_ID", a.id)
+            attach(n, a.gedcom?.extras)
+        }
     }
 
     private fun notes(parent: Node, ownerId: String) {

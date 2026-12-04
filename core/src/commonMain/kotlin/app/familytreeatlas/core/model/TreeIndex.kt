@@ -25,6 +25,10 @@ class TreeIndex(val file: TreeFile) {
     private val mediaByPerson: Map<String, List<Media>> = buildMap<String, MutableList<Media>> {
         for (m in media.values) m.personIds.distinct().forEach { getOrPut(it) { mutableListOf() } += m }
     }
+    private val liveAssociations: List<Association> =
+        file.associations.live().filter { it.associateId in persons && (it.ownerId in persons || it.ownerId in families) }
+    private val associationsByOwner: Map<String, List<Association>> = liveAssociations.groupBy { it.ownerId }
+    private val associationsByAssociate: Map<String, List<Association>> = liveAssociations.groupBy { it.associateId }
 
     fun person(id: String?): Person? = id?.let { persons[it] }
 
@@ -47,6 +51,62 @@ class TreeIndex(val file: TreeFile) {
         val f = birthFamily(personId) ?: return null to null
         return person(f.partner1Id) to person(f.partner2Id)
     }
+
+    /** The father or mother of [personId] from the birth family; see [parentOn]. */
+    fun parentOn(personId: String, side: ParentSide): Person? = birthFamily(personId)?.let { parentOn(it, side) }
+
+    /**
+     * The father or mother in [family]: the partner of that sex, else the other partner when one
+     * is of the opposite sex, else by slot (partner 1 is the father, partner 2 the mother).
+     */
+    fun parentOn(family: Family, side: ParentSide): Person? {
+        val (sex, opposite) = if (side == ParentSide.FATHER) Sex.M to Sex.F else Sex.F to Sex.M
+        val partners = listOfNotNull(person(family.partner1Id), person(family.partner2Id)).distinctBy { it.id }
+        partners.firstOrNull { it.sex == sex }?.let { return it }
+        val other = partners.firstOrNull { it.sex == opposite }
+        if (other != null) return partners.firstOrNull { it.id != other.id && it.sex != opposite }
+        return person(if (side == ParentSide.FATHER) family.partner1Id else family.partner2Id)
+    }
+
+    /**
+     * Brothers and sisters, oldest first. Children of the families the person is a child in are
+     * full siblings; children of their parents' other families are half-siblings, unless that
+     * family has the same two parents.
+     */
+    fun siblings(personId: String): List<Sibling> {
+        val kinds = LinkedHashMap<String, SiblingKind>()
+        for (link in parentLinks(personId)) {
+            for (l in childLinks(link.familyId)) if (l.childId != personId) kinds.getOrPut(l.childId) { SiblingKind.FULL }
+        }
+        val birth = birthFamily(personId)
+        if (birth != null) {
+            val couple = setOfNotNull(birth.partner1Id, birth.partner2Id)
+            val father = parentOn(birth, ParentSide.FATHER)?.id
+            val mother = parentOn(birth, ParentSide.MOTHER)?.id
+            for (parentId in couple) {
+                val kind = when (parentId) {
+                    father -> SiblingKind.HALF_FATHER
+                    mother -> SiblingKind.HALF_MOTHER
+                    else -> SiblingKind.HALF
+                }
+                for (f in familiesAsPartner(parentId)) {
+                    if (f.id == birth.id) continue
+                    val sameCouple = couple.size == 2 && setOfNotNull(f.partner1Id, f.partner2Id) == couple
+                    for (l in childLinks(f.id)) {
+                        if (l.childId != personId) kinds.getOrPut(l.childId) { if (sameCouple) SiblingKind.FULL else kind }
+                    }
+                }
+            }
+        }
+        return kinds.mapNotNull { (id, kind) -> persons[id]?.let { Sibling(it, kind) } }
+            .sortedWith(compareBy(nullsLast()) { birthSortKey(it.person.id) })
+    }
+
+    /** Kumovi of a person (godparents) or of a couple's family (wedding witnesses). */
+    fun associations(ownerId: String): List<Association> = associationsByOwner[ownerId].orEmpty()
+
+    /** Ties in which the person is the kum. */
+    fun associationsOf(personId: String): List<Association> = associationsByAssociate[personId].orEmpty()
 
     /** The other partner of [personId] in [family], if any. */
     fun spouse(family: Family, personId: String): Person? =
@@ -115,6 +175,22 @@ class TreeIndex(val file: TreeFile) {
             .thenBy { it.isAlternative }
     }
 }
+
+enum class SiblingKind {
+    /** Same parents (brat, sestra). */
+    FULL,
+
+    /** Same father only (po ocu). */
+    HALF_FATHER,
+
+    /** Same mother only (po majci). */
+    HALF_MOTHER,
+
+    /** One shared parent whose side is not known. */
+    HALF,
+}
+
+data class Sibling(val person: Person, val kind: SiblingKind)
 
 /** "Given Surname", or null when the person has no name at all. */
 val Person.fullName: String?

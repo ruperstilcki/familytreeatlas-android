@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
@@ -58,13 +60,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.toRoute
 import app.familytreeatlas.R
+import app.familytreeatlas.core.model.Association
+import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.Family
 import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.Media
 import app.familytreeatlas.core.model.Note
+import app.familytreeatlas.core.model.ParentSide
 import app.familytreeatlas.core.model.Person
+import app.familytreeatlas.core.model.Sex
 import app.familytreeatlas.ui.EditPersonRoute
 import app.familytreeatlas.ui.PersonRoute
 import app.familytreeatlas.ui.appViewModel
@@ -72,6 +78,7 @@ import app.familytreeatlas.ui.common.ConfirmDialog
 import app.familytreeatlas.ui.common.DatedText
 import app.familytreeatlas.ui.common.Labels
 import app.familytreeatlas.ui.common.PhotoThumbnail
+import app.familytreeatlas.ui.common.PickPersonDialog
 import app.familytreeatlas.ui.common.SectionTitle
 import app.familytreeatlas.ui.common.openInGoogleMaps
 import app.familytreeatlas.ui.common.point
@@ -105,6 +112,12 @@ fun PersonScreen(
     var addingNote by remember { mutableStateOf(false) }
     var editingFamily by remember { mutableStateOf<Family?>(null) }
     var choosingFamily by remember { mutableStateOf(false) }
+    var addingSibling by remember { mutableStateOf(false) }
+    var halfSibling by remember { mutableStateOf<Pair<ParentSide, Sex>?>(null) }
+    var addingKum by remember { mutableStateOf(false) }
+    var kumTarget by remember { mutableStateOf<KumTarget?>(null) }
+    var pickingKum by remember { mutableStateOf<KumTarget?>(null) }
+    var removingKum by remember { mutableStateOf<Pair<Association, String>?>(null) }
     var photoMenu by remember { mutableStateOf<Media?>(null) }
     var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -150,6 +163,34 @@ fun PersonScreen(
     ) { padding ->
         if (s == null || person == null) return@Scaffold
         val index = s.index
+
+        /** Opens the form for a brother or sister ([side] null), or a half-sibling in [familyId] (null: a new family). */
+        fun addSibling(side: ParentSide?, sex: Sex, familyId: String? = null) = onEdit(
+            EditPersonRoute(
+                vm.treeId, relation = if (side == null) EditPersonRoute.SIBLING else EditPersonRoute.HALF_SIBLING,
+                relativeId = person.id, familyId = familyId, sex = sex.name,
+                side = side?.let { if (it == ParentSide.FATHER) EditPersonRoute.FATHER else EditPersonRoute.MOTHER },
+            ),
+        )
+
+        /** The shared parent's families other than the person's own: where a half-sibling may belong. */
+        fun otherFamilies(side: ParentSide): List<Family> {
+            val parent = index.parentOn(person.id, side) ?: return emptyList()
+            val own = index.parentLinks(person.id).mapTo(HashSet()) { it.familyId }
+            return index.familiesAsPartner(parent.id).filter { it.id !in own }
+        }
+        val couples = index.familiesAsPartner(person.id).filter { index.spouse(it, person.id) != null }
+
+        /** Rows for kumovi; the trailing button removes the kumstvo, not the person. */
+        fun LazyListScope.kumRows(associations: List<Association>) = associations.forEach { a ->
+            val kum = index.person(a.associateId) ?: return@forEach
+            item(key = "kum-${a.id}") {
+                RelativeRow(kum, labels.kum(a.role, kum.sex), labels, s, onClick = { onPerson(vm.treeId, kum.id) }, trailing = {
+                    IconButton(onClick = { removingKum = a to labels.name(kum) }) { Icon(Icons.Default.Close, stringResource(R.string.kum_remove)) }
+                })
+            }
+        }
+
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item { Header(person, s, labels, vm) }
             error?.let { item { Text(stringResource(R.string.error_generic, it), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) } }
@@ -162,6 +203,12 @@ fun PersonScreen(
                     RelativeRow(parent, if (i == 0) stringResource(R.string.parents) else null, labels, s, onClick = { onPerson(vm.treeId, parent.id) })
                 }
             }
+            index.siblings(person.id).forEach { sibling ->
+                item(key = "sibling-${sibling.person.id}") {
+                    RelativeRow(sibling.person, labels.sibling(sibling.kind, sibling.person.sex), labels, s, onClick = { onPerson(vm.treeId, sibling.person.id) })
+                }
+            }
+            kumRows(index.associations(person.id))
             index.familiesAsPartner(person.id).forEach { family ->
                 val spouse = index.spouse(family, person.id)
                 val marriage = index.events(family.id).firstOrNull { it.type == EventType.MARRIAGE }
@@ -172,10 +219,23 @@ fun PersonScreen(
                         IconButton(onClick = { editingFamily = family }) { Icon(Icons.Default.Favorite, stringResource(R.string.family_edit)) }
                     })
                 }
+                kumRows(index.associations(family.id))
                 index.children(family.id).forEachIndexed { i, child ->
                     item(key = "child-${family.id}-${child.id}") {
                         RelativeRow(child, if (i == 0) stringResource(R.string.children) else null, labels, s, onClick = { onPerson(vm.treeId, child.id) })
                     }
+                }
+            }
+            // Kumčad: whose kum this person is.
+            index.associationsOf(person.id).forEach { a ->
+                val couple = index.families[a.ownerId]
+                val shown = index.person(a.ownerId) ?: couple?.let { index.person(it.partner1Id) ?: index.person(it.partner2Id) } ?: return@forEach
+                item(key = "kumce-${a.id}") {
+                    val name = couple?.let { coupleName(it, index, labels) } ?: labels.name(shown)
+                    val relation = stringResource(if (a.role == AssociationRole.GODPARENT) R.string.godchild else R.string.wedding_witness_of)
+                    RelativeRow(shown, relation, labels, s, name = name.takeIf { couple != null }, onClick = { onPerson(vm.treeId, shown.id) }, trailing = {
+                        IconButton(onClick = { removingKum = a to name }) { Icon(Icons.Default.Close, stringResource(R.string.kum_remove)) }
+                    })
                 }
             }
             item {
@@ -194,6 +254,14 @@ fun PersonScreen(
                             else onEdit(EditPersonRoute(vm.treeId, relation = EditPersonRoute.CHILD, relativeId = person.id))
                         },
                         label = { Text(stringResource(R.string.add_child)) }, leadingIcon = { Icon(Icons.Default.Add, null) },
+                    )
+                    AssistChip(
+                        onClick = { addingSibling = true },
+                        label = { Text(stringResource(R.string.add_sibling)) }, leadingIcon = { Icon(Icons.Default.Add, null) },
+                    )
+                    AssistChip(
+                        onClick = { if (couples.isEmpty()) kumTarget = KumTarget(person.id, AssociationRole.GODPARENT) else addingKum = true },
+                        label = { Text(stringResource(R.string.add_kum)) }, leadingIcon = { Icon(Icons.Default.Add, null) },
                     )
                 }
             }
@@ -279,6 +347,62 @@ fun PersonScreen(
                 onDismiss = { choosingFamily = false },
             )
         }
+        if (addingSibling) {
+            SiblingKindDialog(
+                labels,
+                onChoose = { side, sex ->
+                    addingSibling = false
+                    if (side == null || otherFamilies(side).isEmpty()) addSibling(side, sex) else halfSibling = side to sex
+                },
+                onDismiss = { addingSibling = false },
+            )
+        }
+        halfSibling?.let { (side, sex) ->
+            val parent = index.parentOn(person.id, side)
+            if (parent != null) ChooseFamilyDialog(
+                otherFamilies(side), parent.id, index, labels,
+                onChoose = { f -> halfSibling = null; addSibling(side, sex, f.id) },
+                onDismiss = { halfSibling = null },
+                newFamily = stringResource(if (side == ParentSide.FATHER) R.string.family_new_mother else R.string.family_new_father),
+                onNew = { halfSibling = null; addSibling(side, sex) },
+            )
+        }
+        if (addingKum) {
+            KumKindDialog(person, couples, index, labels, onChoose = { addingKum = false; kumTarget = it }, onDismiss = { addingKum = false })
+        }
+        kumTarget?.let { t ->
+            KumWhoDialog(
+                onNew = {
+                    kumTarget = null
+                    onEdit(
+                        if (t.role == AssociationRole.GODPARENT) EditPersonRoute(vm.treeId, relation = EditPersonRoute.GODPARENT, relativeId = person.id)
+                        else EditPersonRoute(vm.treeId, relation = EditPersonRoute.WEDDING_WITNESS, relativeId = person.id, familyId = t.ownerId),
+                    )
+                },
+                onFromTree = { kumTarget = null; pickingKum = t },
+                onDismiss = { kumTarget = null },
+            )
+        }
+        pickingKum?.let { t ->
+            // Not the godchild or the couple themselves, and not someone who is already their kum.
+            val couple = index.families[t.ownerId]
+            val exclude = setOf(t.ownerId) + listOfNotNull(couple?.partner1Id, couple?.partner2Id) +
+                index.associations(t.ownerId).filter { it.role == t.role }.map { it.associateId }
+            PickPersonDialog(
+                stringResource(R.string.kum_pick), index, labels,
+                onPick = { vm.addKum(t.ownerId, it, t.role); pickingKum = null },
+                onDismiss = { pickingKum = null },
+                exclude = exclude,
+            )
+        }
+        removingKum?.let { (a, name) ->
+            ConfirmDialog(
+                text = stringResource(R.string.kum_remove_confirm, name),
+                confirm = stringResource(R.string.kum_remove),
+                onConfirm = { vm.deleteRecord(a) },
+                onDismiss = { removingKum = null },
+            )
+        }
         photoMenu?.let { m ->
             AlertDialog(
                 onDismissRequest = { photoMenu = null },
@@ -340,6 +464,7 @@ private fun Grave(person: Person, s: PersonUiState, labels: Labels) {
     }
 }
 
+/** A relative: [relation] above the name and the life span below; [name] replaces both (e.g. a couple). */
 @Composable
 private fun RelativeRow(
     person: Person,
@@ -347,13 +472,14 @@ private fun RelativeRow(
     labels: Labels,
     s: PersonUiState,
     relationDate: GenDate? = null,
+    name: String? = null,
     onClick: () -> Unit,
     trailing: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
         overlineContent = relation?.let { { DatedText(it, relationDate, labels) } },
-        headlineContent = { Text(labels.name(person)) },
-        supportingContent = { labels.lifeSpan(s.index, person.id).takeIf { it.isNotEmpty() }?.let { Text(it) } },
+        headlineContent = { Text(name ?: labels.name(person)) },
+        supportingContent = { if (name == null) labels.lifeSpan(s.index, person.id).takeIf { it.isNotEmpty() }?.let { Text(it) } },
         trailingContent = trailing,
         modifier = Modifier.clickable(onClick = onClick),
     )

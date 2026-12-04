@@ -15,6 +15,7 @@ object RecordJson {
     const val PLACE = "place"
     const val MEDIA = "media"
     const val NOTE = "note"
+    const val ASSOCIATION = "association"
 
     @OptIn(ExperimentalSerializationApi::class)
     private val json = Json {
@@ -31,6 +32,7 @@ object RecordJson {
         is Place -> PLACE
         is Media -> MEDIA
         is Note -> NOTE
+        is Association -> ASSOCIATION
     }
 
     fun encode(record: Record): String = when (record) {
@@ -41,6 +43,7 @@ object RecordJson {
         is Place -> json.encodeToString(Place.serializer(), record)
         is Media -> json.encodeToString(Media.serializer(), record)
         is Note -> json.encodeToString(Note.serializer(), record)
+        is Association -> json.encodeToString(Association.serializer(), record)
     }
 
     /** @throws IllegalArgumentException for an unknown kind or invalid JSON. */
@@ -52,6 +55,7 @@ object RecordJson {
         PLACE -> json.decodeFromString(Place.serializer(), text)
         MEDIA -> json.decodeFromString(Media.serializer(), text)
         NOTE -> json.decodeFromString(Note.serializer(), text)
+        ASSOCIATION -> json.decodeFromString(Association.serializer(), text)
         else -> throw IllegalArgumentException("Unknown record kind $kind")
     }
 
@@ -66,6 +70,7 @@ object RecordJson {
             places = list.filterIsInstance<Place>(),
             media = list.filterIsInstance<Media>(),
             notes = list.filterIsInstance<Note>(),
+            associations = list.filterIsInstance<Association>(),
         )
     }
 }
@@ -74,5 +79,5 @@ object RecordJson {
 val TreeFile.header: TreeFile
     get() = copy(
         persons = emptyList(), families = emptyList(), familyChildren = emptyList(), events = emptyList(),
-        places = emptyList(), media = emptyList(), notes = emptyList(),
+        places = emptyList(), media = emptyList(), notes = emptyList(), associations = emptyList(),
     )

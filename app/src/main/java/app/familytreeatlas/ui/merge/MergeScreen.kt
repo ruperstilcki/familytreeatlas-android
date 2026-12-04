@@ -26,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.RadioButton
@@ -66,11 +65,11 @@ import app.familytreeatlas.core.merge.WarningType
 import app.familytreeatlas.core.model.Person
 import app.familytreeatlas.core.model.Sex
 import app.familytreeatlas.core.model.TreeIndex
-import app.familytreeatlas.core.text.searchPersons
 import app.familytreeatlas.ui.MergeRoute
 import app.familytreeatlas.ui.appViewModel
 import app.familytreeatlas.ui.common.DatedText
 import app.familytreeatlas.ui.common.Labels
+import app.familytreeatlas.ui.common.PickPersonDialog
 import app.familytreeatlas.ui.common.SectionTitle
 import app.familytreeatlas.ui.common.rememberLabels
 import kotlinx.coroutines.Dispatchers
@@ -259,7 +258,12 @@ fun MergeScreen(onBack: () -> Unit, onOpenTree: (String) -> Unit) {
     val p = picking
     if (p != null && session != null) {
         val taken = vm.view.matched.mapTo(HashSet()) { it.myId }
-        PickPersonDialog(p, session, taken, labels, onPick = { vm.link(p.id, it); picking = null }, onDismiss = { picking = null })
+        // "Same as…": the user names the matching person in their own tree (an anchor, SPEC §9.2).
+        PickPersonDialog(
+            stringResource(R.string.merge_pick, labels.name(p)), session.my, labels,
+            onPick = { vm.link(p.id, it); picking = null }, onDismiss = { picking = null },
+            query = listOfNotNull(p.givenNames, p.surname).joinToString(" "), exclude = taken,
+        )
     }
 }
 
@@ -378,33 +382,6 @@ private fun MatchedRow(m: MatchedView, session: MergeSession, labels: Labels, vm
         )
         if (open) Column(Modifier.padding(horizontal = 16.dp)) { diffs.forEach { DifferenceRow(theirId, it, session, labels, vm) } }
     }
-}
-
-/** "Same as…": the user names the matching person in their own tree (an anchor, SPEC §9.2). */
-@Composable
-private fun PickPersonDialog(their: Person, session: MergeSession, taken: Set<String>, labels: Labels, onPick: (String) -> Unit, onDismiss: () -> Unit) {
-    var query by remember { mutableStateOf(listOfNotNull(their.givenNames, their.surname).joinToString(" ")) }
-    val results = remember(query) { searchPersons(session.my.persons.values, query, limit = 30).filter { it.id !in taken } }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.merge_pick, labels.name(their))) },
-        text = {
-            Column {
-                OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                LazyColumn(Modifier.padding(top = 8.dp)) {
-                    items(results, key = { it.id }) { p ->
-                        ListItem(
-                            headlineContent = { Text(labels.name(p)) },
-                            supportingContent = { labels.lifeSpan(session.my, p.id).takeIf { it.isNotEmpty() }?.let { Text(it) } },
-                            modifier = Modifier.clickable { onPick(p.id) },
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 @Composable

@@ -1,6 +1,8 @@
 package app.familytreeatlas.core.gedcom
 
 import app.familytreeatlas.core.date.GedcomDates
+import app.familytreeatlas.core.model.Association
+import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.Family
@@ -103,6 +105,7 @@ private class Importer(
     private val placeByText = HashMap<String, String>()
     private val mediaList = mutableListOf<Media>()
     private val notes = mutableListOf<Note>()
+    private val associations = mutableListOf<Association>()
     private val primaryPhotoXref = HashMap<String, String>() // personId -> media xref
 
     fun run(): GedcomImportResult {
@@ -142,6 +145,7 @@ private class Importer(
             places = places.values.toList(),
             media = mediaList,
             notes = notes,
+            associations = associations,
             gedcomRecords = kept,
         )
         return GedcomImportResult(tree, version, program, warnings)
@@ -185,6 +189,7 @@ private class Importer(
             "_FTA_GRAVE_HIDDEN" -> graveHidden = c.value?.trim() == "Y"
             "_FTA_PHOTO" -> c.pointer?.let { primaryPhotoXref[id] = it }
             "NOTE", "SNOTE" -> note(id, c)?.let { notes += it } ?: run { extras += extra("", c) }
+            "ASSO" -> if (!association(id, c, AssociationRole.GODPARENT)) extras += extra("", c)
             "OBJE" -> {
                 val m = c.pointer?.let { mediaByXref[it] } ?: if (c.pointer == null) mediaFromObje(c)?.also { mediaByXref["inline:" + newId()] = it } else null
                 if (m != null && c.children.all { it.tag == "_PRIM" }) {
@@ -292,6 +297,7 @@ private class Importer(
                 )
             }
             "NOTE", "SNOTE" -> note(id, c)?.let { notes += it } ?: run { extras += extra("", c) }
+            "ASSO" -> if (!association(id, c, AssociationRole.WEDDING_WITNESS)) extras += extra("", c)
             else -> {
                 val t = GedcomTags.FAMILY_EVENTS[c.tag] ?: if (c.tag in GedcomTags.OTHER_FAMILY) EventType.CUSTOM else null
                 if (t != null) event(id, c, t, GedcomTags.OTHER_FAMILY) else extras += extra("", c)
@@ -327,6 +333,15 @@ private class Importer(
             "PLAC" -> placeId = place(c, extras)
             "TYPE" -> if (n.tag == "EVEN" || n.tag == "FACT") customType = c.value?.trim() else extras += extra("", c)
             "NOTE", "SNOTE" -> note(id, c)?.let { notes += it } ?: run { extras += extra("", c) }
+            // GEDCOM 7 names the kum on the baptism or the wedding; the model keeps it on the person or couple.
+            "ASSO" -> {
+                val role = when (type) {
+                    EventType.BAPTISM -> AssociationRole.GODPARENT
+                    EventType.MARRIAGE -> AssociationRole.WEDDING_WITNESS
+                    else -> null
+                }
+                if (role == null || !association(ownerId, c, role)) extras += extra("", c)
+            }
             else -> extras += extra("", c)
         }
         val value = n.value?.trim()?.ifEmpty { null }
@@ -342,6 +357,36 @@ private class Importer(
             date = date, placeId = placeId, description = description, isAlternative = alternative,
             gedcom = GedcomData(tag = tag, extras = extras.canonical()).takeIf { tag != null || extras.isNotEmpty() },
         )
+    }
+
+    /**
+     * An `ASSO` under a person or a couple's family becomes an [Association] when it points to a
+     * person and its role names a kum of [role] kind (SPEC §8.1). Returns false otherwise, and the
+     * caller keeps it as GEDCOM.
+     */
+    private fun association(ownerId: String, n: GedcomNode, role: AssociationRole): Boolean {
+        val kumId = n.pointer?.let { personIds[it] } ?: return false
+        if (kumId == ownerId) return false
+        val rela = n.child("RELA")
+        val gedcom7Role = n.child("ROLE")
+        val text = rela?.value?.trim() ?: gedcom7Role?.valueOf("PHRASE")?.trim()
+        if (!GedcomTags.namesKum(text, role) && !GedcomTags.namesKum(gedcom7Role?.value, role)) return false
+        if (associations.any { it.ownerId == ownerId && it.associateId == kumId && it.role == role }) return true
+
+        val extras = mutableListOf<GedcomExtra>()
+        for (c in n.children) when {
+            c.tag == "_FTA_ID" -> Unit
+            c === rela -> c.children.forEach { extras += extra("RELA", it) }
+            c === gedcom7Role -> c.children.filter { it.tag != "PHRASE" }.forEach { extras += extra("RELA", it) }
+            else -> extras += extra("", c)
+        }
+        val value = text?.ifEmpty { null }
+        associations += Association(
+            id = n.valueOf("_FTA_ID") ?: newId(), createdAt = now, updatedAt = now, contributor = contributor,
+            ownerId = ownerId, associateId = kumId, role = role,
+            gedcom = GedcomData(value = value, extras = extras.canonical()).takeIf { value != null || extras.isNotEmpty() },
+        )
+        return true
     }
 
     /** One [Place] per distinct `PLAC` text (or per `_FTA_ID`); `MAP` gives coordinates. */

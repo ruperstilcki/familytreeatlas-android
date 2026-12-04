@@ -1,5 +1,6 @@
 package app.familytreeatlas.core.gedcom
 
+import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.DateQualifier
 import app.familytreeatlas.core.model.EventType
@@ -87,7 +88,11 @@ class GedcomFixturesTest {
         assertEquals(Pedigree.FOSTER, t.familyChildren.first { it.childId == ivana.id }.pedigree)
         assertEquals("Hraniteljka, @ email: ivana@primer.rs", i.notes(ivana.id).single().text)
         assertEquals(DateQualifier.FROM_TO, i.birth(ivana.id)?.date?.qualifier)
-        assertTrue(t.person("Mara").gedcom!!.extras.any { it.lines.startsWith("0 ASSO") })
+        // `ASSO` + `RELA Kuma` is a kumstvo now, not kept GEDCOM.
+        val kum = i.associations(t.person("Mara").id).single()
+        assertEquals(pera.id to AssociationRole.GODPARENT, kum.associateId to kum.role)
+        assertEquals("Kuma", kum.gedcom?.value)
+        assertTrue(t.person("Mara").gedcom!!.extras.none { it.lines.startsWith("0 ASSO") })
     }
 
     @Test

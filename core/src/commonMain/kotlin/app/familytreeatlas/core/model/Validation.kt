@@ -111,6 +111,18 @@ private class Validator(private val file: TreeFile) {
 
         file.notes.live().forEach { n -> ref(n.id, "ownerId", n.ownerId, "record") { true } }
 
+        file.associations.live().forEach { a ->
+            when (a.role) {
+                AssociationRole.GODPARENT -> ref(a.id, "ownerId", a.ownerId, "person") { r -> r is Person }
+                AssociationRole.WEDDING_WITNESS -> ref(a.id, "ownerId", a.ownerId, "family") { r -> r is Family }
+            }
+            ref(a.id, "associateId", a.associateId, "person") { r -> r is Person }
+            val family = byId[a.ownerId] as? Family
+            if (a.associateId == a.ownerId || (family != null && a.associateId in listOf(family.partner1Id, family.partner2Id))) {
+                issue(a.id, "associateId", IssueCode.INVALID_VALUE, "a person cannot be their own kum")
+            }
+        }
+
         return issues
     }
 

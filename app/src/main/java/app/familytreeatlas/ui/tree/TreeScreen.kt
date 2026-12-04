@@ -319,6 +319,7 @@ private fun RootCard(
     }
 }
 
+/** Picks one of [personId]'s [families]; with [newFamily], that text offers a new family instead ([onNew]). */
 @Composable
 fun ChooseFamilyDialog(
     families: List<Family>,
@@ -327,6 +328,8 @@ fun ChooseFamilyDialog(
     labels: Labels,
     onChoose: (Family) -> Unit,
     onDismiss: () -> Unit,
+    newFamily: String? = null,
+    onNew: () -> Unit = {},
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -341,6 +344,13 @@ fun ChooseFamilyDialog(
                         },
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                         trailingContent = { TextButton(onClick = { onChoose(f) }) { Text(stringResource(R.string.ok)) } },
+                    )
+                }
+                if (newFamily != null) {
+                    ListItem(
+                        headlineContent = { Text(newFamily) },
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                        trailingContent = { TextButton(onClick = onNew) { Text(stringResource(R.string.ok)) } },
                     )
                 }
             }

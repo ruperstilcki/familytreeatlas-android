@@ -65,6 +65,7 @@ class ImportExportTest {
             is app.familytreeatlas.core.model.Place -> r.copy(createdAt = "", updatedAt = "")
             is app.familytreeatlas.core.model.Media -> r.copy(createdAt = "", updatedAt = "")
             is app.familytreeatlas.core.model.Note -> r.copy(createdAt = "", updatedAt = "")
+            is app.familytreeatlas.core.model.Association -> r.copy(createdAt = "", updatedAt = "")
         }
     }.toList()
 
@@ -142,9 +143,11 @@ class ImportExportTest {
         out.outputStream().use { c.exporter.writeGedcom(edited, it) }
         val text = out.readText()
         assertTrue(text.contains("1 NAME Petar /Perić/"))
-        assertTrue("kept tags survive edits", text.contains("2 RELA Kuma"))
+        assertTrue("the kumstvo survives edits", text.contains("2 RELA Kuma"))
         val back = importUri(Uri.fromFile(out))
         assertEquals("Petar", back.persons.first { it.id == pera.id }.givenNames)
+        val mara = back.persons.first { it.givenNames == "Mara" }
+        assertEquals(listOf(pera.id), TreeIndex(back).associations(mara.id).map { it.associateId })
         assertEquals(edited.withRecords(emptyList()).essence().drop(3).size, back.essence().drop(3).size)
     }
 }

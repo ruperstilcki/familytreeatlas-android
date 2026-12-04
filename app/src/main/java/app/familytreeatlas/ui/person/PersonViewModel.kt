@@ -3,6 +3,7 @@ package app.familytreeatlas.ui.person
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.Family
@@ -82,6 +83,9 @@ class PersonViewModel(
     }
 
     fun deleteRecord(record: Record) = edit { editor, _ -> listOf(editor.deleted(record)) }
+
+    /** Makes a person already in the tree a kum of [ownerId] (this person, or one of their couples). */
+    fun addKum(ownerId: String, kumId: String, role: AssociationRole) = edit { editor, _ -> editor.linkAssociation(ownerId, kumId, role) }
 
     fun saveNote(existing: Note?, text: String) = edit { editor, _ ->
         when {
