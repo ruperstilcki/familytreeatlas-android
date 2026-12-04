@@ -118,7 +118,7 @@ FamilyTreeAtlas/        lokalni git (nije na GitHub-u)
 
 Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez gubitaka.
 
-- **Person**: `givenNames`, `surname`, `birthSurname` (devojačko), `nickname`, `sex` (M / F / X / U), `living` (`null` = automatski po pravilu ispod, `true`/`false` = ručno), `primaryPhotoId`.
+- **Person**: `givenNames`, `surname`, `birthSurname` (devojačko), `nickname`, `sex` (M / F / X / U), `living` (`null` = automatski po pravilu ispod, `true`/`false` = ručno), `graveHidden` (korisnik je isključio lokaciju groba, vidi ispod), `primaryPhotoId`.
 - **Family**: `partner1Id`, `partner2Id` (oba opciona, pa može i samohrani roditelj), `type` (brak, vanbračna zajednica, veridba, nepoznato).
 - **FamilyChild**: `familyId`, `childId`, `pedigree` (biološko, usvojeno, pastorče, hranjenik, nepoznato).
 - **Event**: `ownerId` (osoba ili porodica), `type`, `date`, `placeId`, `description`, `isAlternative`. Tipovi su rođenje, krštenje, smrt, sahrana, venčanje, razvod, zanimanje, prebivalište i prilagođen tip (naziv mu je u `customType`). Venčanje i razvod pripadaju porodici, prilagođen tip osobi ili porodici, a ostali osobi. `isAlternative` služi za čuvanje oba podatka posle spajanja.
@@ -142,6 +142,27 @@ Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez 
 - Smrt ili sahrana znači da osoba nije živa.
 - Ako je datum rođenja nepoznat, ali postoje drugi događaji sa godinom, najraniji od njih je gornja granica za godinu rođenja (niko nema događaje pre rođenja). Primer: prebivalište 1900. znači da osoba nije živa.
 - Nesiguran datum se čita kao najkasniji mogući ("posle 1900" ne dokazuje ništa, "između 1920. i 1930." se čita kao 1930). U nedoumici osoba se tretira kao živa, jer je bolje sakriti jednu osobu viška nego prikazati živu.
+
+**Forma osobe:** status se bira čekboksom "Osoba je preminula". Čekboks se lako slučajno klikne, zato isključivanje nikad ništa ne briše, nego samo sakriva.
+
+- Na početku čekboks pokazuje šta važi za osobu (po pravilu iznad ili po ručnoj oznaci). Za novu osobu je isključen.
+- Kad je uključen, otvara se datum smrti. Mesto smrti se ne unosi; ako je već zapisano (npr. iz GEDCOM-a), ostaje.
+- Preminula osoba bez datuma smrti dobija smrt bez datuma (GEDCOM `1 DEAT Y`), osim ako je već preminula po pravilu.
+- Kad korisnik isključi čekboks, ništa se ne briše. Osoba dobija ručnu oznaku "živa", a smrt i sahrana (sa grobom) ostaju sačuvane, samo se ne prikazuju nigde u aplikaciji ni u izvozima za čitanje (CSV, PDF, slike). GEDCOM i `.fta.zip` ih zadržavaju, uz oznaku `_FTA_LIVING`.
+- Kad se čekboks ponovo uključi, sačuvani datum smrti i grob se ponovo prikazuju.
+- Ako se osobi označenoj kao živa doda događaj smrti ili sahrane, ručna oznaka se skida.
+- Ručna oznaka `living` se upisuje samo kad se izbor ne slaže sa pravilom (npr. živa osoba rođena pre više od 100 godina).
+- Ako korisnik ne dira čekboks kod žive osobe, odluku donosi pravilo. Primer: predak kome je upisana samo godina rođenja 1850.
+
+**Lokacija groba** (opciono):
+
+- Uključuje se u Podešavanjima (Osobe → Lokacija groba) za celu aplikaciju. Podrazumevano je isključena. Isključivanje samo sakriva grobove, a u stablu oni ostaju.
+- Kad je uključena, preminula osoba u formi ima čekboks "Lokacija groba" (podrazumevano isključen). Uz njega se unose groblje i koordinate groba.
+- Isključen čekboks kod osobe koja ima grob ne briše grob, nego ga sakriva (`graveHidden`). Kad se ponovo uključi, sačuvano groblje i koordinate se vraćaju. Grob se briše samo kad korisnik obriše naziv groblja.
+- Sakriven grob (podešavanje isključeno ili `graveHidden`) znači da se mesto sahrane ne prikazuje nigde: ni na profilu, u listi događaja i dijalogu događaja, ni u CSV-u i porodičnoj knjizi. Datum sahrane se i dalje vidi. GEDCOM (`_FTA_GRAVE_HIDDEN`) i `.fta.zip` čuvaju sve. Pri spajanju stabala razlike se pokazuju u celosti, da ne bi izgledale kao iste.
+- Groblje je mesto sahrane, a koordinate su `lat`/`lng` tog mesta (u GEDCOM-u `BURI` → `PLAC` → `MAP`). Mesto sa koordinatama pripada jednom grobu: ako isto mesto koristi i neki drugi događaj, grob dobija svoje mesto.
+- Koordinate se kopiraju iz Google mapa. Prihvataju se decimalni stepeni (`44.8125, 20.4612`), oznake N/S/E/W, stepeni-minuti-sekunde i link koji sadrži koordinate. Kratak link (`maps.app.goo.gl`) ih ne sadrži, pa forma traži koordinate.
+- Na profilu osobe piše "Grob: …", a dodir otvara Google mape. Koristi se običan link (bez Maps SDK-a i API ključa), pa aplikaciji ne treba dozvola za internet. Bez koordinata se u mapama traži naziv groblja.
 
 ### 5.3 Primer `tree.json`
 
@@ -220,7 +241,7 @@ Tačna šema biće u `spec/schema/` (faza 1). Polja sa vrednošću `null` ili po
   - Uz svaki zapis se čuva `gedcom`: originalni `@xref@`, originalni tag kad se više tagova slika u jedan (`CHR`/`BAPM`), originalni tekst imena i mesta, i nepoznate podstrukture sa putanjom (`under`, npr. `NAME`, `PLAC`).
   - Celi nepoznati zapisi (`SOUR`, `REPO`, `SUBM`…) se čuvaju kao tekst u `gedcomRecords`.
   - Pri izvozu se originalni tekst koristi dok god znači isto što i podaci; ako je korisnik nešto promenio, piše se novo.
-- Naši tagovi: `_FTA_ID` (na svim zapisima, događajima, mestima, beleškama i vezama), `_FTA_TREE` (ID i naziv stabla, kućna osoba), `_FTA_TYPE` (vrsta zajednice), `_FTA_PEDI` (pastorče i nepoznato, kojih nema u 5.5.1), `_FTA_LIVING`, `_FTA_PHOTO`, `_FTA_ALT`, `_FTA_FILE`.
+- Naši tagovi: `_FTA_ID` (na svim zapisima, događajima, mestima, beleškama i vezama), `_FTA_TREE` (ID i naziv stabla, kućna osoba), `_FTA_TYPE` (vrsta zajednice), `_FTA_PEDI` (pastorče i nepoznato, kojih nema u 5.5.1), `_FTA_LIVING`, `_FTA_GRAVE_HIDDEN`, `_FTA_PHOTO`, `_FTA_ALT`, `_FTA_FILE`.
 - `HEAD` se uvek piše iznova, pa se njegovi podaci iz drugih programa ne prenose.
 
 ### 8.2 Format `.fta.zip`
@@ -382,3 +403,7 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-12-01 | Fotografije ne idu u Android rezervnu kopiju | Iznad 25 MB Android ne pravi nikakvu kopiju, pa bi i stablo ostalo bez nje |
 | 2026-12-01 | Sajt na Cloudflare Pages iz zasebnog repo-a `web/` (GitHub); Android i `core` ostaju u lokalnom repo-u | Isti način kao Saldo; objava na svaki `git push`, a kod aplikacije nije javno izložen |
 | 2026-12-04 | Julijanski kalendar je podešavanje za sve datume, a ne izbor uz svaki datum | Jednostavniji unos, a svi datumi su u istom kalendaru; zapisani datumi zadržavaju svoj kalendar, pa se ništa ne gubi |
+| 2026-12-04 | U formi osobe čekboks "Osoba je preminula" otvara datum smrti, umesto izbora automatski / živa / preminula; mesto smrti se ne unosi | Jednostavnija forma; pravilo za živu osobu i dalje važi za uvezena stabla i za osobe kojima korisnik nije menjao status |
+| 2026-12-04 | Lokacija groba je opciona (podešavanje, podrazumevano isključeno): mesto sahrane sa koordinatama, koje se otvara u Google mapama preko linka | Model i GEDCOM (`BURI`, `PLAC`, `MAP`) to već podržavaju; link ne traži API ključ ni dozvolu za internet, pa privatnost i Data safety ostaju isti |
+| 2026-12-04 | Isključen čekboks ("Osoba je preminula", "Lokacija groba") sakriva podatke, a ne briše ih | Čekboks se lako slučajno isključi, a korisnik ne bi znao kako da vrati obrisano |
+| 2026-12-04 | `graveHidden` je dodat u format 1, bez podizanja `formatVersion` | Do prve javne objave format 1 još može da se menja (kao što piše u šemi). Starija verzija bi polje zanemarila, pa bi se grob opet video, ali se ništa ne gubi |

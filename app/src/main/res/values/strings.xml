@@ -52,6 +52,8 @@
     <string name="settings_dates">Dates</string>
     <string name="settings_julian">Julian calendar (old style)</string>
     <string name="settings_julian_hint">Show and enter all dates in the Julian calendar. Church books in Serbia used it until 1919. Dates already entered are converted; nothing in the tree changes.</string>
+    <string name="settings_persons">People</string>
+    <string name="settings_graves_hint">For deceased persons: the cemetery and where the grave is, shown in Google Maps. When off, graves are hidden but stay in the tree.</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_privacy">No ads, no tracking. Your trees stay on this device.</string>
 
@@ -71,12 +73,20 @@
     <string name="sex_female">Female</string>
     <string name="sex_other">Other</string>
     <string name="sex_unknown">Unknown</string>
-    <string name="person_living_status">Living</string>
-    <string name="living_auto">Automatic</string>
-    <string name="living_yes">Living</string>
-    <string name="living_no">Deceased</string>
     <string name="person_birth">Birth</string>
-    <string name="person_death">Death</string>
+    <string name="person_deceased">Deceased</string>
+    <string name="person_death_date">Date of death</string>
+    <string name="grave_location">Grave location</string>
+    <string name="grave_cemetery">Cemetery</string>
+    <string name="grave_coordinates">Grave coordinates</string>
+    <string name="grave_coordinates_hint">In Google Maps, long-press the grave and copy the coordinates that appear.</string>
+    <string name="grave_coordinates_invalid">These are not coordinates. Example: 44.8125, 20.4612</string>
+    <string name="grave_short_link">A short link holds no coordinates. Copy the coordinates from Google Maps instead.</string>
+    <string name="grave_cemetery_missing">Enter the cemetery</string>
+    <string name="grave_show_on_map">Show in Google Maps</string>
+    <string name="grave_find_on_map">Find in Google Maps</string>
+    <string name="grave_at">Grave: %1$s</string>
+    <string name="maps_missing">No app on this phone can open Google Maps.</string>
     <string name="person_set_home">Set as home person</string>
     <string name="person_is_home">Home person</string>
     <string name="person_show_in_tree">Show in tree</string>

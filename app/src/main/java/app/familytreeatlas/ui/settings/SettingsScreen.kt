@@ -89,6 +89,16 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }.testTag("julianCalendar"),
             )
 
+            SectionTitle(stringResource(R.string.settings_persons))
+            // SPEC §5.2: off by default; turning it off only hides graves, the tree keeps them.
+            val graves by settings.graveLocations.collectAsState()
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.grave_location)) },
+                supportingContent = { Text(stringResource(R.string.settings_graves_hint)) },
+                trailingContent = { Switch(checked = graves, onCheckedChange = null) },
+                modifier = Modifier.toggleable(value = graves, role = Role.Switch, onValueChange = settings::setGraveLocations).testTag("graveLocations"),
+            )
+
             SectionTitle(stringResource(R.string.settings_name))
             OutlinedTextField(
                 value = name,

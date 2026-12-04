@@ -28,8 +28,14 @@ import app.familytreeatlas.core.model.fullName
  * Dates are shown in [calendar], the one chosen in the settings (SPEC §5.2): a date stored in
  * the other calendar is converted, and with the Julian calendar on, [calendarNote] goes under
  * every date.
+ *
+ * [graves] is the "grave location" setting: when it is off, burial places (graves) are not shown.
  */
-class Labels(private val res: Resources, val calendar: DateCalendar = DateCalendar.GREGORIAN) {
+class Labels(
+    private val res: Resources,
+    val calendar: DateCalendar = DateCalendar.GREGORIAN,
+    val graves: Boolean = false,
+) {
     private val months = res.getStringArray(R.array.months_short)
 
     val julian: Boolean get() = calendar == DateCalendar.JULIAN
@@ -159,16 +165,29 @@ class Labels(private val res: Resources, val calendar: DateCalendar = DateCalend
     fun place(p: Place?): String =
         p?.let { listOfNotNull(it.name, it.municipality?.takeIf { m -> m != it.name }, it.district, it.country).joinToString(", ") }.orEmpty()
 
-    /** "15. 3. 1890, Topola": date and place of an event, whichever are known. */
-    fun dateAndPlace(e: Event?, index: TreeIndex): String =
-        if (e == null) "" else listOf(date(e.date), place(e.placeId?.let { index.places[it] })).filter { it.isNotEmpty() }.joinToString(", ")
+    /** Whether [p]'s grave is shown: grave locations are on, and not turned off for this person (SPEC §5.2). */
+    fun showsGrave(p: Person?): Boolean = graves && p?.graveHidden != true
+
+    /** Whether the place of [e] is shown; a burial's place is the grave, see [showsGrave]. */
+    fun showsPlace(e: Event, index: TreeIndex): Boolean = e.type != EventType.BURIAL || showsGrave(index.person(e.ownerId))
+
+    /**
+     * "15. 3. 1890, Topola": date and place of an event, whichever are known. A hidden grave is
+     * left out, unless [allPlaces] (merging compares everything stored).
+     */
+    fun dateAndPlace(e: Event?, index: TreeIndex, allPlaces: Boolean = false): String {
+        if (e == null) return ""
+        val place = e.placeId?.takeIf { allPlaces || showsPlace(e, index) }?.let { index.places[it] }
+        return listOf(date(e.date), place(place)).filter { it.isNotEmpty() }.joinToString(", ")
+    }
 }
 
-/** Labels for the current language and the calendar chosen in the settings; a new one when either changes. */
+/** Labels for the current language and the settings (calendar, grave locations); a new one when any changes. */
 @Composable
 fun rememberLabels(): Labels {
     val resources = LocalResources.current
     val settings = (LocalContext.current.applicationContext as FamilyTreeAtlasApp).container.settings
     val calendar by settings.calendar.collectAsState()
-    return remember(resources, calendar) { Labels(resources, calendar) }
+    val graves by settings.graveLocations.collectAsState()
+    return remember(resources, calendar, graves) { Labels(resources, calendar, graves) }
 }

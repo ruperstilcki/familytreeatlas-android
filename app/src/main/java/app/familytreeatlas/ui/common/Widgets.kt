@@ -122,10 +122,18 @@ fun CalendarNote(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Place input with suggestions from places already in the tree. */
+/** Place input with suggestions from places already in the tree; [error] shows under it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PlaceField(text: String, onText: (String) -> Unit, places: Collection<Place>, labels: Labels, modifier: Modifier = Modifier) {
+fun PlaceField(
+    text: String,
+    onText: (String) -> Unit,
+    places: Collection<Place>,
+    labels: Labels,
+    modifier: Modifier = Modifier,
+    label: String = stringResource(R.string.place),
+    error: String? = null,
+) {
     var expanded by remember { mutableStateOf(false) }
     val suggestions = remember(text, places) {
         val q = normalizeName(text)
@@ -136,8 +144,10 @@ fun PlaceField(text: String, onText: (String) -> Unit, places: Collection<Place>
         OutlinedTextField(
             value = text,
             onValueChange = { onText(it); expanded = true },
-            label = { Text(stringResource(R.string.place)) },
+            label = { Text(label) },
             singleLine = true,
+            isError = error != null,
+            supportingText = error?.let { { Text(it) } },
             modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
         )
         ExposedDropdownMenu(expanded = show, onDismissRequest = { expanded = false }) {

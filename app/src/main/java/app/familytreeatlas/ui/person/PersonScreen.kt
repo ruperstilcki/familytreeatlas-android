@@ -4,13 +4,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -50,6 +52,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.toRoute
@@ -69,6 +73,8 @@ import app.familytreeatlas.ui.common.DatedText
 import app.familytreeatlas.ui.common.Labels
 import app.familytreeatlas.ui.common.PhotoThumbnail
 import app.familytreeatlas.ui.common.SectionTitle
+import app.familytreeatlas.ui.common.openInGoogleMaps
+import app.familytreeatlas.ui.common.point
 import app.familytreeatlas.ui.common.rememberLabels
 import app.familytreeatlas.ui.tree.ChooseFamilyDialog
 import java.io.File
@@ -194,7 +200,7 @@ fun PersonScreen(
 
             // Events
             item { SectionTitle(stringResource(R.string.events)) }
-            items(index.events(person.id), key = { "event-${it.id}" }) { e ->
+            items(index.shownEvents(person.id), key = { "event-${it.id}" }) { e ->
                 val type = labels.eventType(e) + if (e.isAlternative) " (${stringResource(R.string.event_alternative)})" else ""
                 ListItem(
                     headlineContent = { Text(type) },
@@ -248,7 +254,7 @@ fun PersonScreen(
         if (addingEvent || editingEvent != null) {
             val e = editingEvent
             EventDialog(
-                event = e, places = places, placeName = placeName, labels = labels,
+                event = e, places = places, placeName = placeName, labels = labels, showsGrave = labels.showsGrave(person),
                 onSave = { type, custom, date, place, description -> vm.saveEvent(e, person.id, type, custom, date, place, description) },
                 onDelete = e?.let { { vm.deleteRecord(it) } },
                 onDismiss = { addingEvent = false; editingEvent = null },
@@ -311,10 +317,27 @@ private fun Header(person: Person, s: PersonUiState, labels: Labels, vm: PersonV
             val death = s.index.death(person.id)
             if (birth != null) DatedText("∗ " + labels.dateAndPlace(birth, s.index), birth.date, labels, style = MaterialTheme.typography.bodyMedium)
             if (death != null) DatedText("† " + labels.dateAndPlace(death, s.index), death.date, labels, style = MaterialTheme.typography.bodyMedium)
+            if (labels.showsGrave(person)) Grave(person, s, labels)
             if (s.isHome) Text(stringResource(R.string.person_is_home), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
     }
     HorizontalDivider()
+}
+
+/** "Grave: Novo groblje, Beograd"; a tap shows it in Google Maps (SPEC §5.2). */
+@Composable
+private fun Grave(person: Person, s: PersonUiState, labels: Labels) {
+    val place = s.index.burial(person.id)?.placeId?.let { s.index.places[it] } ?: return
+    val context = LocalContext.current
+    val text = labels.place(place)
+    val open = stringResource(R.string.grave_show_on_map)
+    Row(
+        Modifier.clickable(onClickLabel = open) { openInGoogleMaps(context, place.point, text) }.testTag("graveRow"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.grave_at, text), style = MaterialTheme.typography.bodyMedium)
+        Icon(Icons.Default.Map, open, Modifier.padding(start = 6.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
+    }
 }
 
 @Composable

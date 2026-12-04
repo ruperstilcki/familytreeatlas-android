@@ -129,7 +129,9 @@ class TreeExporter(private val context: Context, private val photos: PhotoStorag
             parent2 = r.getString(R.string.csv_parent, 2), partners = r.getString(R.string.csv_partners),
         )
         out.write(BOM) // Excel needs it to read UTF-8
-        out.write(CsvExport.persons(tree, headers, labels::sex, labels::date, labels::place).encodeToByteArray())
+        val index = TreeIndex(tree)
+        val csv = CsvExport.persons(tree, headers, labels::sex, labels::date, labels::place, placeShown = { labels.showsPlace(it, index) })
+        out.write(csv.encodeToByteArray())
     }
 
     /** The chart layout for the options, the same one the screen uses. */

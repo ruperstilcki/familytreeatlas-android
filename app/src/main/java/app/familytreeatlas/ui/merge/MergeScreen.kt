@@ -333,8 +333,8 @@ private fun DifferenceRow(theirId: String, view: DiffView, session: MergeSession
         )
         is EventDifference -> Triple(
             labels.eventType(d.type),
-            d.mine?.let { labels.dateAndPlace(it, session.my) },
-            labels.dateAndPlace(d.theirs, session.their),
+            d.mine?.let { labels.dateAndPlace(it, session.my, allPlaces = true) },
+            labels.dateAndPlace(d.theirs, session.their, allPlaces = true),
         )
     }
     val empty = stringResource(R.string.merge_empty)

@@ -33,14 +33,18 @@ import app.familytreeatlas.ui.common.DateFieldState
 import app.familytreeatlas.ui.common.Labels
 import app.familytreeatlas.ui.common.PlaceField
 
-/** Add or edit an event of a person. */
+/**
+ * Add or edit an event of a person. A burial's place is the grave: without [showsGrave] it is not
+ * shown, and saving keeps it (`place` is `null`).
+ */
 @Composable
 fun EventDialog(
     event: Event?,
     places: Collection<Place>,
     placeName: (String?) -> String,
     labels: Labels,
-    onSave: (type: EventType, customType: String, date: GenDate?, place: String, description: String) -> Unit,
+    showsGrave: Boolean,
+    onSave: (type: EventType, customType: String, date: GenDate?, place: String?, description: String) -> Unit,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
@@ -65,14 +69,14 @@ fun EventDialog(
                     OutlinedTextField(custom, { custom = it }, label = { Text(stringResource(R.string.event_custom_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
                 DateField(stringResource(R.string.date), date)
-                PlaceField(place, { place = it }, places, labels)
+                if (type != EventType.BURIAL || showsGrave) PlaceField(place, { place = it }, places, labels)
                 OutlinedTextField(description, { description = it }, label = { Text(stringResource(R.string.event_description)) }, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
             TextButton(
                 enabled = type != EventType.CUSTOM || custom.isNotBlank(),
-                onClick = { onSave(type, custom, date.date, place, description); onDismiss() },
+                onClick = { onSave(type, custom, date.date, place.takeIf { type != EventType.BURIAL || showsGrave }, description); onDismiss() },
             ) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {

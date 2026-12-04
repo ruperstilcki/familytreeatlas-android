@@ -108,7 +108,7 @@ class FamilyBook(private val res: Resources, private val labels: Labels) {
                     birth?.let { e -> labels.dateAndPlace(e, index).takeIf { it.isNotEmpty() }?.let { lines += "∗ $it" to e.date } }
                     death?.let { e -> lines += "† " + labels.dateAndPlace(e, index) to e.date }
                     // Every other event, alternatives included, with its own name.
-                    index.events(id).filter { it != birth && it != death }.forEach { e ->
+                    index.shownEvents(id).filter { it != birth && it != death }.forEach { e ->
                         val details = listOf(labels.dateAndPlace(e, index), e.description.orEmpty()).filter { it.isNotEmpty() }.joinToString(", ")
                         lines += labels.eventType(e) + (if (details.isNotEmpty()) ": $details" else "") to e.date
                     }

@@ -63,11 +63,12 @@ class PersonViewModel(
         onDone()
     }
 
+    /** Saves an event from the event dialog; a `null` [placeText] keeps the place (a hidden grave). */
     fun saveEvent(
         existing: Event?, ownerId: String, type: EventType, customType: String, date: GenDate?,
-        placeText: String, description: String,
+        placeText: String?, description: String,
     ) = edit { editor, file ->
-        val (placeId, newPlace) = resolvePlace(placeText, file, editor)
+        val (placeId, newPlace) = if (placeText == null) existing?.placeId to null else resolvePlace(placeText, file, editor, existing?.placeId)
         val custom = customType.trim().ifEmpty { null }?.takeIf { type == EventType.CUSTOM }
         val text = description.trim().ifEmpty { null }
         val event = if (existing == null) {
@@ -75,7 +76,9 @@ class PersonViewModel(
         } else {
             editor.touch(existing.copy(type = type, customType = custom, date = date, placeId = placeId, description = text))
         }
-        listOfNotNull(newPlace, event)
+        // A death or burial says the person died: one marked as living no longer is (SPEC §5.2).
+        val person = TreeIndex(file).person(ownerId)?.takeIf { it.living == true && (type == EventType.DEATH || type == EventType.BURIAL) }
+        listOfNotNull(newPlace, event, person?.let { editor.touch(it.copy(living = null)) })
     }
 
     fun deleteRecord(record: Record) = edit { editor, _ -> listOf(editor.deleted(record)) }

@@ -37,11 +37,25 @@ class Settings(context: Context) {
         calendarState.value = value
     }
 
+    private val graveLocationsState = MutableStateFlow(prefs.getBoolean(KEY_GRAVE_LOCATIONS, false))
+
+    /**
+     * Whether grave locations (cemetery and the grave on a map) are shown and entered anywhere in
+     * the app (SPEC §5.2). Off by default; turning it off hides them but keeps them in the tree.
+     */
+    val graveLocations: StateFlow<Boolean> = graveLocationsState
+
+    fun setGraveLocations(value: Boolean) {
+        prefs.edit { putBoolean(KEY_GRAVE_LOCATIONS, value) }
+        graveLocationsState.value = value
+    }
+
     companion object {
         private const val KEY_USER_ID = "userId"
         private const val KEY_NAME = "displayName"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_JULIAN = "julianCalendar"
+        private const val KEY_GRAVE_LOCATIONS = "graveLocations"
 
         /** Reads only the language, before the app is set up (from attachBaseContext). */
         fun language(context: Context): String =

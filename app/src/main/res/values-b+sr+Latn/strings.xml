@@ -48,6 +48,8 @@
     <string name="settings_dates">Datumi</string>
     <string name="settings_julian">Julijanski kalendar (stari stil)</string>
     <string name="settings_julian_hint">Svi datumi se prikazuju i unose po julijanskom kalendaru. Crkvene knjige u Srbiji vođene su po njemu do 1919. Već uneti datumi se preračunavaju; u stablu se ništa ne menja.</string>
+    <string name="settings_persons">Osobe</string>
+    <string name="settings_graves_hint">Za preminule osobe: groblje i mesto groba, sa prikazom u Google mapama. Kad je isključeno, grobovi se ne prikazuju, ali ostaju u stablu.</string>
     <string name="settings_version">Verzija %1$s</string>
     <string name="settings_privacy">Bez reklama i bez praćenja. Vaša stabla ostaju na ovom uređaju.</string>
 
@@ -67,12 +69,20 @@
     <string name="sex_female">Ženski</string>
     <string name="sex_other">Drugo</string>
     <string name="sex_unknown">Nepoznat</string>
-    <string name="person_living_status">Živa osoba</string>
-    <string name="living_auto">Automatski</string>
-    <string name="living_yes">Živa</string>
-    <string name="living_no">Preminula</string>
     <string name="person_birth">Rođenje</string>
-    <string name="person_death">Smrt</string>
+    <string name="person_deceased">Osoba je preminula</string>
+    <string name="person_death_date">Datum smrti</string>
+    <string name="grave_location">Lokacija groba</string>
+    <string name="grave_cemetery">Groblje</string>
+    <string name="grave_coordinates">Koordinate groba</string>
+    <string name="grave_coordinates_hint">U Google mapama dugo pritisnite grob i kopirajte koordinate koje se pojave.</string>
+    <string name="grave_coordinates_invalid">Ovo nisu koordinate. Primer: 44.8125, 20.4612</string>
+    <string name="grave_short_link">Kratak link ne sadrži koordinate. Kopirajte koordinate iz Google mapa.</string>
+    <string name="grave_cemetery_missing">Upišite naziv groblja</string>
+    <string name="grave_show_on_map">Prikaži u Google mapama</string>
+    <string name="grave_find_on_map">Pronađi u Google mapama</string>
+    <string name="grave_at">Grob: %1$s</string>
+    <string name="maps_missing">Nijedna aplikacija na telefonu ne može da otvori Google mape.</string>
     <string name="person_set_home">Postavi kao kućnu osobu</string>
     <string name="person_is_home">Kućna osoba</string>
     <string name="person_show_in_tree">Prikaži u stablu</string>
