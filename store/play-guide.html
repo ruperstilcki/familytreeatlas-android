@@ -89,8 +89,8 @@ a{color:var(--accent)}
   <ol class="steps">
     <li><input type="checkbox" id="k1"><label for="k1">Kopirajte <b>upload ključ i lozinku</b> van računara (password manager, USB u fioci). Bez njih ne možete da pošaljete novu verziju; Google ih može zameniti, ali to traje danima.</label>
       <div class="more files">
-        <div class="copy one"><div class="copy-head"><span>Ključ</span><button data-copy="p-jks">Kopiraj</button></div><pre id="p-jks">/home/coa/keystores/familytreeatlas-upload.jks</pre></div>
-        <div class="copy one"><div class="copy-head"><span>Lozinka je u</span><button data-copy="p-props">Kopiraj</button></div><pre id="p-props">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/keystore.properties</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Ključ</span><button data-copy="p-jks">Kopiraj</button></div><pre id="p-jks">storeFile u keystore.properties</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Lozinka je u</span><button data-copy="p-props">Kopiraj</button></div><pre id="p-props">keystore.properties (koren projekta, van git-a)</pre></div>
       </div></li>
     <li><input type="checkbox" id="k2"><label for="k2">Znajte za telefon: verzija koju sam instalirao kablom potpisana je drugim ključem od verzije sa Play-a. Pre instalacije sa Play-a <b>obrišite je</b>, a stablo koje vam treba prvo izvezite kao <code>.fta.zip</code>.</label></li>
   </ol>
@@ -217,15 +217,15 @@ Family Tree Atlas se aktivno razvija. U planu su sinhronizacija između vaših u
       </div></li>
     <li><input type="checkbox" id="l3"><label for="l3">Grafika za engleski: App icon, Feature graphic i 5 screenshot-ova telefona (redom 01–05). Sve je u <code>store/play/</code>. Tablet screenshot-ovi i video nisu obavezni: preskočite ih.</label>
       <div class="more files">
-        <div class="copy one"><div class="copy-head"><span>App icon 512 × 512</span><button data-copy="f-icon">Kopiraj</button></div><pre id="f-icon">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/icon-512.png</pre></div>
-        <div class="copy one"><div class="copy-head"><span>Feature graphic (baner) 1024 × 500</span><button data-copy="f-fg-en">Kopiraj</button></div><pre id="f-fg-en">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/feature-graphic-en.png</pre></div>
-        <div class="copy one"><div class="copy-head"><span>Phone screenshots (folder, 5 slika 1080 × 1920)</span><button data-copy="f-sh-en">Kopiraj</button></div><pre id="f-sh-en">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/en/</pre></div>
+        <div class="copy one"><div class="copy-head"><span>App icon 512 × 512</span><button data-copy="f-icon">Kopiraj</button></div><pre id="f-icon">~/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/icon-512.png</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Feature graphic (baner) 1024 × 500</span><button data-copy="f-fg-en">Kopiraj</button></div><pre id="f-fg-en">~/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/feature-graphic-en.png</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Phone screenshots (folder, 5 slika 1080 × 1920)</span><button data-copy="f-sh-en">Kopiraj</button></div><pre id="f-sh-en">~/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/en/</pre></div>
       </div></li>
     <li><input type="checkbox" id="l4"><label for="l4"><b>Next</b> (Review) › AI asset declaration: <b>Don't label assets</b> › <b>Save</b>. Ikonica i baner su nacrtani kodom, a screenshot-ovi su iz prave aplikacije; nijednu sliku nije napravio AI model.</label></li>
     <li><input type="checkbox" id="l5"><label for="l5">Srpski se dodaje u istoj strani: <b>Store listings › Default store listing</b> › padajući meni <b>Select a language to edit</b> › opcija za dodavanje jezika › <b>Serbian – sr</b>. Ne preko <b>Translations</b> u meniju: to je plaćeni prevod („Create order“). Zatim tekstovi sa kartice „Srpski“ iznad, feature graphic i screenshot-ovi ispod › Next › Don't label assets › Save.</label>
       <div class="more files">
-        <div class="copy one"><div class="copy-head"><span>Feature graphic (srpski)</span><button data-copy="f-fg-sr">Kopiraj</button></div><pre id="f-fg-sr">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/feature-graphic-sr-latn.png</pre></div>
-        <div class="copy one"><div class="copy-head"><span>Phone screenshots (folder, 5 slika 1080 × 1920)</span><button data-copy="f-sh-sr">Kopiraj</button></div><pre id="f-sh-sr">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/sr-Latn/</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Feature graphic (srpski)</span><button data-copy="f-fg-sr">Kopiraj</button></div><pre id="f-fg-sr">~/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/feature-graphic-sr-latn.png</pre></div>
+        <div class="copy one"><div class="copy-head"><span>Phone screenshots (folder, 5 slika 1080 × 1920)</span><button data-copy="f-sh-sr">Kopiraj</button></div><pre id="f-sh-sr">~/Projects/AndroidStudioProjects/FamilyTreeAtlas/store/play/sr-Latn/</pre></div>
       </div>
       <p class="more note">U prozoru za izbor fajla uđite u folder i označite svih 5 slika odjednom (Ctrl+A). Play ima samo jedan srpski. Ovde je latinica, kao na screenshot-ovima; ćirilica je spremna u <code>store/listing/sr-Cyrl.txt</code> i <code>store/play/feature-graphic-sr-cyrl.png</code>.</p></li>
   </ol>
@@ -240,7 +240,7 @@ Family Tree Atlas se aktivno razvija. U planu su sinhronizacija između vaših u
     <li><input type="checkbox" id="z3"><label for="z3">Na istoj kartici: <b>Feedback URL or email address</b>: vaš Gmail › <b>Save changes</b>. Link za testere se tu pojavi tek kad Google odobri verziju (korak 7).</label></li>
     <li><input type="checkbox" id="z4"><label for="z4"><b>Create new release</b> (gore desno). Kad pita za Play App Signing: <b>Use Google-generated key</b> / Next. Google čuva ključ kojim se aplikacija potpisuje, a mi šaljemo AAB potpisan upload ključem.</label></li>
     <li><input type="checkbox" id="z5"><label for="z5"><b>Upload</b> App bundle (napravljen od najnovijeg koda, proveren 3. 12.):</label>
-      <div class="more copy one"><div class="copy-head"><span>app-release.aab</span><button data-copy="f-aab">Kopiraj</button></div><pre id="f-aab">/home/coa/Projects/AndroidStudioProjects/FamilyTreeAtlas/app/build/outputs/bundle/release/app-release.aab</pre></div></li>
+      <div class="more copy one"><div class="copy-head"><span>app-release.aab</span><button data-copy="f-aab">Kopiraj</button></div><pre id="f-aab">~/Projects/AndroidStudioProjects/FamilyTreeAtlas/app/build/outputs/bundle/release/app-release.aab</pre></div></li>
     <li><input type="checkbox" id="z6"><label for="z6"><b>Release name</b> (vidi se samo u Console-u) i <b>What's new in this release?</b> (do 500 znakova po jeziku):</label>
       <div class="more">
         <div class="copy one"><div class="copy-head"><span>Release name</span><button data-copy="t-rel">Kopiraj</button></div><pre id="t-rel">0.1.0 (1)</pre></div>
