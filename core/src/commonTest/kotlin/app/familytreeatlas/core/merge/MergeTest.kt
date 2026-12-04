@@ -128,6 +128,18 @@ class MergeSessionTest {
     }
 
     @Test
+    fun sameDayInTheOtherCalendarIsNoDifference() {
+        val a = Builder("A", "a")
+        val m = a.person("Petar", "Petrović", Sex.M, 1883)
+        a.save(listOf(a.editor.event(m.id, EventType.DEATH, GenDate(year = 1912, month = 5, day = 6, calendar = DateCalendar.JULIAN))))
+        val b = Builder("B", "b")
+        val t = b.person("Petar", "Petrović", Sex.M, 1883)
+        b.save(listOf(b.editor.event(t.id, EventType.DEATH, GenDate(year = 1912, month = 5, day = 19))))
+        val s = MergeSession(a.tree, b.tree, "a")
+        assertNull(s.differences(t.id, m.id).firstOrNull { it.key == "EVENT:DEATH" })
+    }
+
+    @Test
     fun bothKeepsAnAlternativeEvent() {
         val a = Builder("A", "a")
         val m = a.person("Milan", "Petrović", Sex.M, 1890)

@@ -9,7 +9,8 @@ import app.familytreeatlas.core.text.foldText
  * Reads a date as a person types it, in English or Serbian (Latin or Cyrillic):
  * `1890`, `15.3.1890.`, `15. III 1890.`, `15 March 1890`, `1890-03-15`, `oko 1890`, `~1890`,
  * `1890?`, `pre 1900`, `posle 1900`, `između 1880 i 1885`, `1880-1885`, `od 1900 do 1910`,
- * `do 1910`, and GEDCOM text such as `ABT @#DJULIAN@ 1890`.
+ * `do 1910`, and GEDCOM text such as `ABT @#DJULIAN@ 1890`. Dates as the app shows them
+ * (`proc. 1890.`, `until 1910`) are read back too.
  *
  * Returns `null` for blank input. Text that is not understood gives a [GenDate] with only
  * [GenDate.text]; check [GenDate.problems] for dates like 30 February.
@@ -107,13 +108,13 @@ private class DateInputParser(original: String) {
 
     companion object {
         val AND = setOf("and", "i")
-        val TO = setOf("to", "do")
+        val TO = setOf("to", "until", "do")
 
         val QUALIFIERS: Map<String, DateQualifier> = buildMap {
             listOf("abt", "about", "approx", "approximately", "circa", "ca", "cca", "c", "oko", "otprilike", "priblizno")
                 .forEach { put(it, DateQualifier.ABOUT) }
-            listOf("est", "estimated", "procena", "procenjeno").forEach { put(it, DateQualifier.ESTIMATED) }
-            listOf("cal", "calc", "calculated", "izracunato").forEach { put(it, DateQualifier.CALCULATED) }
+            listOf("est", "estimated", "procena", "procenjeno", "proc").forEach { put(it, DateQualifier.ESTIMATED) }
+            listOf("cal", "calc", "calculated", "izracunato", "izrac").forEach { put(it, DateQualifier.CALCULATED) }
             listOf("bef", "before", "pre", "pred").forEach { put(it, DateQualifier.BEFORE) }
             listOf("aft", "after", "posle", "nakon").forEach { put(it, DateQualifier.AFTER) }
             listOf("bet", "between", "izmedju").forEach { put(it, DateQualifier.BETWEEN) }

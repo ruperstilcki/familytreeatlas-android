@@ -1,9 +1,11 @@
 package app.familytreeatlas.core.merge
 
+import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.Family
 import app.familytreeatlas.core.model.FamilyType
+import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.MergeMemory
 import app.familytreeatlas.core.model.Note
 import app.familytreeatlas.core.model.Person
@@ -318,15 +320,19 @@ class MergeSession(
 
     private fun placeName(index: TreeIndex, id: String?) = id?.let { index.places[it]?.name }?.let(::normalizeName)
 
+    /** The same date, whichever calendar each is written in (6 May 1912 Julian is 19 May 1912), whatever the text. */
+    private fun sameDate(a: GenDate?, b: GenDate?): Boolean =
+        a?.inCalendar(DateCalendar.GREGORIAN)?.copy(text = null) == b?.inCalendar(DateCalendar.GREGORIAN)?.copy(text = null)
+
     /** Their event `t` and my event `m` say the same thing. */
     private fun same(m: Event, t: Event): Boolean =
-        m.type == t.type && m.customType == t.customType && m.date?.copy(text = null) == t.date?.copy(text = null) &&
+        m.type == t.type && m.customType == t.customType && sameDate(m.date, t.date) &&
             placeName(my, m.placeId) == placeName(their, t.placeId) &&
             m.description?.let(::normalizeName) == t.description?.let(::normalizeName)
 
     /** Their event has everything mine has, and more (e.g. 17 Oct 1944 where mine says 1944). */
     private fun covers(t: Event, m: Event): Boolean =
-        (m.date == null || m.date.copy(text = null) == t.date?.copy(text = null) || refines(t.date, m.date)) &&
+        (m.date == null || sameDate(m.date, t.date) || refines(t.date, m.date)) &&
             (m.placeId == null || placeName(my, m.placeId) == placeName(their, t.placeId)) &&
             (m.description == null || normalizeName(m.description) == t.description?.let(::normalizeName))
 

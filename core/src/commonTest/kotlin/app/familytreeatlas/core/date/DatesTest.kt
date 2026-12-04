@@ -134,6 +134,19 @@ class DateInputTest {
     }
 
     @Test
+    fun datesAsTheAppShowsThemAreReadBack() {
+        assertEquals(GenDate(ESTIMATED, 1900), parts("proc. 1900."))
+        assertEquals(GenDate(ESTIMATED, 1900), parts("проц. 1900."))
+        assertEquals(GenDate(CALCULATED, 1900), parts("izrač. 1900."))
+        assertEquals(GenDate(CALCULATED, 1900), parts("израч. 1900."))
+        assertEquals(GenDate(ESTIMATED, 1900), parts("est. 1900"))
+        assertEquals(GenDate(CALCULATED, 1900), parts("calc. 1900"))
+        assertEquals(GenDate(FROM_TO, endYear = 1910), parts("until 1910"))
+        assertEquals(GenDate(FROM_TO, 1900, 5, 1, 1910, 6, 2), parts("from 1 May 1900 until 2 Jun 1910"))
+        assertEquals(GenDate(FROM_TO, 1900, 5, 1, 1910, 6, 2), parts("od 1. 5. 1900. do 2. 6. 1910."))
+    }
+
+    @Test
     fun ranges() {
         assertEquals(GenDate(BETWEEN, 1880, endYear = 1885), parts("između 1880 i 1885"))
         assertEquals(GenDate(BETWEEN, 1880, endYear = 1885), parts("између 1880. и 1885."))
