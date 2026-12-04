@@ -46,6 +46,9 @@
     <string name="language_system">Језик система</string>
     <string name="settings_name">Ваше име</string>
     <string name="settings_name_hint">Приказује се другима кад делите или спајате стабла</string>
+    <string name="settings_dates">Датуми</string>
+    <string name="settings_julian">Јулијански календар (стари стил)</string>
+    <string name="settings_julian_hint">Сви датуми се приказују и уносе по јулијанском календару. Црквене књиге у Србији вођене су по њему до 1919. Већ унети датуми се прерачунавају; у стаблу се ништа не мења.</string>
     <string name="settings_version">Верзија %1$s</string>
     <string name="settings_privacy">Без реклама и без праћења. Ваша стабла остају на овом уређају.</string>
 
@@ -81,7 +84,6 @@
     <!-- Dates and places -->
     <string name="date">Датум</string>
     <string name="date_hint">нпр. 15.3.1890, око 1890, пре 1900</string>
-    <string name="date_julian">Јулијански календар (стари стил)</string>
     <string name="date_understood">Разумем: %1$s</string>
     <string name="date_not_understood">Није препознат датум; чува се као текст.</string>
     <string name="date_invalid">Овакав датум не постоји (нпр. 30. фебруар).</string>
@@ -99,7 +101,8 @@
     <string name="date_from_to">%1$s – %2$s</string>
     <string name="date_from">од %1$s</string>
     <string name="date_to">до %1$s</string>
-    <string name="date_julian_mark">%1$s (ст. ст.)</string>
+    <string name="date_julian_note">по јулијанском календару</string>
+    <string name="date_with_julian_note">%1$s (по јулијанском календару)</string>
 
     <!-- Relatives -->
     <string name="relatives">Родбина</string>

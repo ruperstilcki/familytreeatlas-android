@@ -8,18 +8,17 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -30,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -39,12 +37,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.exifinterface.media.ExifInterface
 import app.familytreeatlas.R
 import app.familytreeatlas.core.date.parseDateInput
-import app.familytreeatlas.core.model.DateCalendar
+import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.Place
 import app.familytreeatlas.core.model.Sex
 import app.familytreeatlas.core.text.normalizeName
@@ -52,40 +52,74 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
+/**
+ * The text of a date field and the date it started from. The field shows and reads dates in the
+ * calendar chosen in the settings (SPEC §5.2).
+ */
+class DateFieldState(private val initial: GenDate?, val labels: Labels) {
+    private val initialText = labels.dateInput(initial)
+    var text by mutableStateOf(initialText)
+
+    /**
+     * The date to save. An unedited field gives back the date it started from, so its own
+     * calendar and original text stay as they were.
+     */
+    val date: GenDate? get() = if (text.trim() == initialText.trim()) initial else parseDateInput(text, labels.calendar)
+}
+
 /** Date input that shows how the text was understood (SPEC §5.2: the text itself is always kept). */
 @Composable
-fun DateField(
-    label: String,
-    text: String,
-    onText: (String) -> Unit,
-    julian: Boolean,
-    onJulian: (Boolean) -> Unit,
-    labels: Labels,
-    modifier: Modifier = Modifier,
-) {
-    val parsed = remember(text, julian) { parseDateInput(text, if (julian) DateCalendar.JULIAN else DateCalendar.GREGORIAN) }
+fun DateField(label: String, state: DateFieldState, modifier: Modifier = Modifier) {
+    val labels = state.labels
+    val parsed = remember(state.text, labels) { parseDateInput(state.text, labels.calendar) }
     Column(modifier) {
         OutlinedTextField(
-            value = text,
-            onValueChange = onText,
+            value = state.text,
+            onValueChange = { state.text = it },
             label = { Text(label) },
             placeholder = { Text(stringResource(R.string.date_hint)) },
             singleLine = true,
             supportingText = {
-                when {
-                    parsed == null -> Unit
-                    parsed.year == null && parsed.endYear == null -> Text(stringResource(R.string.date_not_understood))
-                    parsed.problems().isNotEmpty() -> Text(stringResource(R.string.date_invalid), color = MaterialTheme.colorScheme.error)
-                    else -> Text(stringResource(R.string.date_understood, labels.date(parsed)))
+                Column {
+                    when {
+                        parsed == null -> Unit
+                        !parsed.hasParts -> Text(stringResource(R.string.date_not_understood))
+                        parsed.problems().isNotEmpty() -> Text(stringResource(R.string.date_invalid), color = MaterialTheme.colorScheme.error)
+                        else -> Text(stringResource(R.string.date_understood, labels.date(parsed)))
+                    }
+                    // Typed dates are read in the Julian calendar too: a reminder even before typing.
+                    if (labels.julian) CalendarNote(stringResource(R.string.date_julian_note))
                 }
             },
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = julian, onCheckedChange = onJulian)
-            Text(stringResource(R.string.date_julian), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** A line with a date in it and, when dates are in the Julian calendar, the reminder under it. */
+@Composable
+fun DatedText(text: String, date: GenDate?, labels: Labels, modifier: Modifier = Modifier, style: TextStyle = LocalTextStyle.current) {
+    val note = labels.calendarNote(date)
+    if (note == null) {
+        Text(text, style = style, modifier = modifier)
+    } else {
+        Column(modifier) {
+            Text(text, style = style)
+            CalendarNote(note)
         }
     }
+}
+
+/** "Julian calendar": the small reminder under a date. */
+@Composable
+fun CalendarNote(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelSmall,
+        fontStyle = FontStyle.Italic,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
 }
 
 /** Place input with suggestions from places already in the tree. */

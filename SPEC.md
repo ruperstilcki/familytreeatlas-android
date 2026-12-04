@@ -126,6 +126,11 @@ Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez 
   - `qualifier`: tačno, oko (ABT), procenjeno (EST), izračunato (CAL), pre (BEF), posle (AFT), između (BET…AND) ili od-do (FROM…TO).
   - `year`, `month` i `day` mogu biti prazni. Za BET…AND i FROM…TO drugi datum je u `endYear`, `endMonth` i `endDay`.
   - `calendar`: gregorijanski ili julijanski. Crkvene knjige u Srbiji su do 1919. vođene po julijanskom kalendaru.
+  - Kalendar se bira u Podešavanjima (Datumi → Julijanski kalendar). Podrazumevano je gregorijanski. Svi datumi se prikazuju i unose u izabranom kalendaru:
+    - Pun datum zapisan u drugom kalendaru se preračunava (6. 5. 1912. po julijanskom je 19. 5. 1912. po gregorijanskom). Godina, ili mesec i godina, ostaju isti, jer ne mogu tačno da se preračunaju.
+    - Kad je uključen julijanski kalendar, ispod svakog datuma piše "po julijanskom kalendaru". Gde to ne može (CSV zaglavlja, podnaslov grafikona), oznaka ide u zagradu iza teksta. Godine u kućicama stabla i u spiskovima nemaju oznaku.
+    - Otkucan datum se čita u izabranom kalendaru i tako se čuva. Datum koji korisnik nije menjao ostaje kakav je bio (svoj kalendar i originalni tekst).
+    - Podešavanje ne menja stablo. Isti dan zapisan u različitim kalendarima pri spajanju nije razlika.
   - Uvek se čuva i originalni tekst (`text`). Datum koji ne može da se razume ima samo tekst.
 - **Place**: `name` (mesto), `municipality`, `district`, `country`, opciono `lat`/`lng`, istorijski nazivi (`historicalNames`).
 - **Media**: `fileName`, `mimeType`, `sha256`, `width`/`height`, `caption`, oznake osoba.
@@ -376,3 +381,4 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-12-01 | Zatvoreno testiranje na Play-u pre Drive sync-a; sync se radi tokom 14 dana testiranja | 12 testera čeka, a rok od 14 dana počinje tek kad dobiju aplikaciju |
 | 2026-12-01 | Fotografije ne idu u Android rezervnu kopiju | Iznad 25 MB Android ne pravi nikakvu kopiju, pa bi i stablo ostalo bez nje |
 | 2026-12-01 | Sajt na Cloudflare Pages iz zasebnog repo-a `web/` (GitHub); Android i `core` ostaju u lokalnom repo-u | Isti način kao Saldo; objava na svaki `git push`, a kod aplikacije nije javno izložen |
+| 2026-12-04 | Julijanski kalendar je podešavanje za sve datume, a ne izbor uz svaki datum | Jednostavniji unos, a svi datumi su u istom kalendaru; zapisani datumi zadržavaju svoj kalendar, pa se ništa ne gubi |

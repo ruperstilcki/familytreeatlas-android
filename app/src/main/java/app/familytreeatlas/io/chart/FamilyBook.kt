@@ -13,6 +13,7 @@ import app.familytreeatlas.R
 import app.familytreeatlas.core.chart.ChartScope
 import app.familytreeatlas.core.layout.TreeLayout
 import app.familytreeatlas.core.model.EventType
+import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.TreeIndex
 import app.familytreeatlas.ui.common.Labels
 import java.io.OutputStream
@@ -34,6 +35,7 @@ class FamilyBook(private val res: Resources, private val labels: Labels) {
     private val bodyPaint = paint(10f, bold = false)
     private val notePaint = paint(10f, bold = false).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC); color = Color.DKGRAY }
     private val footerPaint = paint(8f, bold = false).apply { color = Color.GRAY }
+    private val calendarPaint = paint(8f, bold = false).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC); color = Color.GRAY }
 
     /** Persons in book order, grouped by generation (oldest first; for ancestors the person first). */
     fun order(index: TreeIndex, scope: ChartScope, layout: TreeLayout): List<List<String>> {
@@ -99,29 +101,35 @@ class FamilyBook(private val res: Resources, private val labels: Labels) {
                         p.birthSurname?.let { append(" (").append(res.getString(R.string.person_born_as, it)).append(")") }
                     }
                     writer.paragraph(head, namePaint, gapAfter = 2f, keepWithNext = true)
-                    val lines = mutableListOf<String>()
+                    // Each line with the date in it, for the calendar reminder under it.
+                    val lines = mutableListOf<Pair<String, GenDate?>>()
                     val birth = index.birth(id)
                     val death = index.death(id)
-                    birth?.let { e -> labels.dateAndPlace(e, index).takeIf { it.isNotEmpty() }?.let { lines += "∗ $it" } }
-                    death?.let { e -> lines += "† " + labels.dateAndPlace(e, index) }
+                    birth?.let { e -> labels.dateAndPlace(e, index).takeIf { it.isNotEmpty() }?.let { lines += "∗ $it" to e.date } }
+                    death?.let { e -> lines += "† " + labels.dateAndPlace(e, index) to e.date }
                     // Every other event, alternatives included, with its own name.
                     index.events(id).filter { it != birth && it != death }.forEach { e ->
                         val details = listOf(labels.dateAndPlace(e, index), e.description.orEmpty()).filter { it.isNotEmpty() }.joinToString(", ")
-                        lines += labels.eventType(e) + if (details.isNotEmpty()) ": $details" else ""
+                        lines += labels.eventType(e) + (if (details.isNotEmpty()) ": $details" else "") to e.date
                     }
                     val (a, b) = index.parents(id)
-                    listOfNotNull(a, b).takeIf { it.isNotEmpty() }?.let { ps -> lines += res.getString(R.string.parents) + ": " + ps.joinToString(", ") { ref(it.id) } }
+                    listOfNotNull(a, b).takeIf { it.isNotEmpty() }?.let { ps -> lines += res.getString(R.string.parents) + ": " + ps.joinToString(", ") { ref(it.id) } to null }
                     for (f in index.familiesAsPartner(id)) {
                         val spouse = index.spouse(f, id)
                         val marriage = index.events(f.id).firstOrNull { it.type == EventType.MARRIAGE }
                         if (spouse != null) {
                             lines += res.getString(R.string.book_partner) + ": " + ref(spouse.id) +
-                                (marriage?.let { m -> labels.dateAndPlace(m, index).takeIf { it.isNotEmpty() }?.let { ", " + res.getString(R.string.family_married_on, it) } } ?: "")
+                                (marriage?.let { m -> labels.dateAndPlace(m, index).takeIf { it.isNotEmpty() }?.let { ", " + res.getString(R.string.family_married_on, it) } } ?: "") to
+                                marriage?.date
                         }
                         val kids = index.children(f.id)
-                        if (kids.isNotEmpty()) lines += res.getString(R.string.children) + ": " + kids.joinToString(", ") { ref(it.id) }
+                        if (kids.isNotEmpty()) lines += res.getString(R.string.children) + ": " + kids.joinToString(", ") { ref(it.id) } to null
                     }
-                    lines.forEach { writer.paragraph(it, bodyPaint, gapAfter = 1f, indent = 12f) }
+                    lines.forEach { (line, date) ->
+                        val note = labels.calendarNote(date)
+                        writer.paragraph(line, bodyPaint, gapAfter = if (note == null) 1f else 0f, indent = 12f, keepWithNext = note != null)
+                        note?.let { writer.paragraph(it, calendarPaint, gapAfter = 1f, indent = 12f) }
+                    }
                     index.notes(id).forEach { writer.paragraph(it.text, notePaint, gapAfter = 1f, indent = 12f) }
                     writer.space(10f)
                 }

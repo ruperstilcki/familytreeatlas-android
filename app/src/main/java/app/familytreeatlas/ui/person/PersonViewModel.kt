@@ -7,6 +7,7 @@ import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.Family
 import app.familytreeatlas.core.model.FamilyType
+import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.Media
 import app.familytreeatlas.core.model.Note
 import app.familytreeatlas.core.model.Record
@@ -63,10 +64,9 @@ class PersonViewModel(
     }
 
     fun saveEvent(
-        existing: Event?, ownerId: String, type: EventType, customType: String, dateText: String, julian: Boolean,
+        existing: Event?, ownerId: String, type: EventType, customType: String, date: GenDate?,
         placeText: String, description: String,
     ) = edit { editor, file ->
-        val date = parseDate(dateText, julian)
         val (placeId, newPlace) = resolvePlace(placeText, file, editor)
         val custom = customType.trim().ifEmpty { null }?.takeIf { type == EventType.CUSTOM }
         val text = description.trim().ifEmpty { null }
@@ -89,11 +89,11 @@ class PersonViewModel(
         }
     }
 
-    fun saveFamily(family: Family, type: FamilyType, marriage: Event?, dateText: String, julian: Boolean, placeText: String) =
+    fun saveFamily(family: Family, type: FamilyType, marriage: Event?, date: GenDate?, placeText: String) =
         edit { editor, file ->
             val out = mutableListOf<Record>()
             if (family.type != type) out += editor.touch(family.copy(type = type))
-            out += upsertEvent(marriage, family.id, EventType.MARRIAGE, dateText, julian, placeText, file, editor)
+            out += upsertEvent(marriage, family.id, EventType.MARRIAGE, date, placeText, file, editor)
             out
         }
 

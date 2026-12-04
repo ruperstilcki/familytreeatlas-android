@@ -21,14 +21,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.familytreeatlas.R
-import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventOwner
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.FamilyType
+import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.Note
 import app.familytreeatlas.core.model.Place
 import app.familytreeatlas.ui.common.DateField
+import app.familytreeatlas.ui.common.DateFieldState
 import app.familytreeatlas.ui.common.Labels
 import app.familytreeatlas.ui.common.PlaceField
 
@@ -39,14 +40,13 @@ fun EventDialog(
     places: Collection<Place>,
     placeName: (String?) -> String,
     labels: Labels,
-    onSave: (type: EventType, customType: String, date: String, julian: Boolean, place: String, description: String) -> Unit,
+    onSave: (type: EventType, customType: String, date: GenDate?, place: String, description: String) -> Unit,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     var type by remember { mutableStateOf(event?.type ?: EventType.RESIDENCE) }
     var custom by remember { mutableStateOf(event?.customType.orEmpty()) }
-    var date by remember { mutableStateOf(event?.date.inputText()) }
-    var julian by remember { mutableStateOf(event?.date?.calendar == DateCalendar.JULIAN) }
+    val date = remember { DateFieldState(event?.date, labels) }
     var place by remember { mutableStateOf(placeName(event?.placeId)) }
     var description by remember { mutableStateOf(event?.description.orEmpty()) }
 
@@ -64,7 +64,7 @@ fun EventDialog(
                 if (type == EventType.CUSTOM) {
                     OutlinedTextField(custom, { custom = it }, label = { Text(stringResource(R.string.event_custom_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
-                DateField(stringResource(R.string.date), date, { date = it }, julian, { julian = it }, labels)
+                DateField(stringResource(R.string.date), date)
                 PlaceField(place, { place = it }, places, labels)
                 OutlinedTextField(description, { description = it }, label = { Text(stringResource(R.string.event_description)) }, modifier = Modifier.fillMaxWidth())
             }
@@ -72,7 +72,7 @@ fun EventDialog(
         confirmButton = {
             TextButton(
                 enabled = type != EventType.CUSTOM || custom.isNotBlank(),
-                onClick = { onSave(type, custom, date, julian, place, description); onDismiss() },
+                onClick = { onSave(type, custom, date.date, place, description); onDismiss() },
             ) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
@@ -90,12 +90,11 @@ fun FamilyDialog(
     places: Collection<Place>,
     placeName: (String?) -> String,
     labels: Labels,
-    onSave: (type: FamilyType, date: String, julian: Boolean, place: String) -> Unit,
+    onSave: (type: FamilyType, date: GenDate?, place: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var t by remember { mutableStateOf(type) }
-    var date by remember { mutableStateOf(marriage?.date.inputText()) }
-    var julian by remember { mutableStateOf(marriage?.date?.calendar == DateCalendar.JULIAN) }
+    val date = remember { DateFieldState(marriage?.date, labels) }
     var place by remember { mutableStateOf(placeName(marriage?.placeId)) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -108,11 +107,11 @@ fun FamilyDialog(
                     }
                 }
                 Text(stringResource(R.string.family_marriage), style = MaterialTheme.typography.titleSmall)
-                DateField(stringResource(R.string.date), date, { date = it }, julian, { julian = it }, labels)
+                DateField(stringResource(R.string.date), date)
                 PlaceField(place, { place = it }, places, labels)
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(t, date, julian, place); onDismiss() }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { TextButton(onClick = { onSave(t, date.date, place); onDismiss() }) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

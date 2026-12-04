@@ -45,6 +45,9 @@
     <string name="language_system">Jezik sistema</string>
     <string name="settings_name">Vaše ime</string>
     <string name="settings_name_hint">Prikazuje se drugima kad delite ili spajate stabla</string>
+    <string name="settings_dates">Datumi</string>
+    <string name="settings_julian">Julijanski kalendar (stari stil)</string>
+    <string name="settings_julian_hint">Svi datumi se prikazuju i unose po julijanskom kalendaru. Crkvene knjige u Srbiji vođene su po njemu do 1919. Već uneti datumi se preračunavaju; u stablu se ništa ne menja.</string>
     <string name="settings_version">Verzija %1$s</string>
     <string name="settings_privacy">Bez reklama i bez praćenja. Vaša stabla ostaju na ovom uređaju.</string>
 
@@ -80,7 +83,6 @@
     <!-- Dates and places -->
     <string name="date">Datum</string>
     <string name="date_hint">npr. 15.3.1890, oko 1890, pre 1900</string>
-    <string name="date_julian">Julijanski kalendar (stari stil)</string>
     <string name="date_understood">Razumem: %1$s</string>
     <string name="date_not_understood">Nije prepoznat datum; čuva se kao tekst.</string>
     <string name="date_invalid">Ovakav datum ne postoji (npr. 30. februar).</string>
@@ -98,7 +100,8 @@
     <string name="date_from_to">%1$s – %2$s</string>
     <string name="date_from">od %1$s</string>
     <string name="date_to">do %1$s</string>
-    <string name="date_julian_mark">%1$s (st. st.)</string>
+    <string name="date_julian_note">po julijanskom kalendaru</string>
+    <string name="date_with_julian_note">%1$s (po julijanskom kalendaru)</string>
 
     <!-- Relatives -->
     <string name="relatives">Rodbina</string>

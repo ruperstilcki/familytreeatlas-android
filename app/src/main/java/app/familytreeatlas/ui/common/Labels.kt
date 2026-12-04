@@ -2,8 +2,12 @@ package app.familytreeatlas.ui.common
 
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import app.familytreeatlas.FamilyTreeAtlasApp
 import app.familytreeatlas.R
 import app.familytreeatlas.core.chart.BoxText
 import app.familytreeatlas.core.model.DateCalendar
@@ -18,12 +22,38 @@ import app.familytreeatlas.core.model.Sex
 import app.familytreeatlas.core.model.TreeIndex
 import app.familytreeatlas.core.model.fullName
 
-/** Display text for model values in the current language. Usable outside composition (exports). */
-class Labels(private val res: Resources) {
+/**
+ * Display text for model values in the current language. Usable outside composition (exports).
+ *
+ * Dates are shown in [calendar], the one chosen in the settings (SPEC §5.2): a date stored in
+ * the other calendar is converted, and with the Julian calendar on, [calendarNote] goes under
+ * every date.
+ */
+class Labels(private val res: Resources, val calendar: DateCalendar = DateCalendar.GREGORIAN) {
     private val months = res.getStringArray(R.array.months_short)
 
-    fun date(d: GenDate?): String {
+    val julian: Boolean get() = calendar == DateCalendar.JULIAN
+
+    fun date(d: GenDate?): String = if (d == null) "" else format(d.inCalendar(calendar), forInput = false)
+
+    /**
+     * Text for a date field: what was typed, when the date is in [calendar] already; otherwise
+     * the same day in [calendar], written so that the date field reads it back.
+     */
+    fun dateInput(d: GenDate?): String {
         if (d == null) return ""
+        val text = d.text?.takeIf { it.isNotBlank() }
+        if (text != null && (d.calendar == calendar || !d.hasParts)) return text
+        return format(d.inCalendar(calendar), forInput = true)
+    }
+
+    /** The reminder under a date when dates are in the Julian calendar, or `null`. */
+    fun calendarNote(d: GenDate?): String? = if (julian && d != null && d.hasParts) res.getString(R.string.date_julian_note) else null
+
+    /** [text] with the calendar reminder after it, where it cannot go under each date (CSV headers, chart subtitles). */
+    fun withCalendarNote(text: String): String = if (julian) res.getString(R.string.date_with_julian_note, text) else text
+
+    private fun format(d: GenDate, forInput: Boolean): String {
         fun part(y: Int?, m: Int?, day: Int?): String? {
             if (y == null) return null
             val month = m?.takeIf { it in 1..12 }
@@ -36,7 +66,7 @@ class Labels(private val res: Resources) {
         }
         val start = part(d.year, d.month, d.day)
         val end = part(d.endYear, d.endMonth, d.endDay)
-        val text = when (d.qualifier) {
+        return when (d.qualifier) {
             DateQualifier.EXACT -> start
             DateQualifier.ABOUT -> start?.let { res.getString(R.string.date_about, it) }
             DateQualifier.ESTIMATED -> start?.let { res.getString(R.string.date_estimated, it) }
@@ -45,13 +75,14 @@ class Labels(private val res: Resources) {
             DateQualifier.AFTER -> start?.let { res.getString(R.string.date_after, it) }
             DateQualifier.BETWEEN -> if (start != null && end != null) res.getString(R.string.date_between, start, end) else null
             DateQualifier.FROM_TO -> when {
+                // "1900 – 1910" would be read as "between": a field gets "from 1900 until 1910".
+                start != null && end != null && forInput -> res.getString(R.string.date_from, start) + " " + res.getString(R.string.date_to, end)
                 start != null && end != null -> res.getString(R.string.date_from_to, start, end)
                 start != null -> res.getString(R.string.date_from, start)
                 end != null -> res.getString(R.string.date_to, end)
                 else -> null
             }
-        } ?: return d.text.orEmpty()
-        return if (d.calendar == DateCalendar.JULIAN) res.getString(R.string.date_julian_mark, text) else text
+        } ?: d.text.orEmpty()
     }
 
     /** Fills a date pattern such as `{d}. {m}. {y}.` (not a format string: languages use different parts). */
@@ -75,8 +106,8 @@ class Labels(private val res: Resources) {
         }
     }
 
-    private fun year(d: GenDate?): String? {
-        if (d == null) return null
+    private fun year(date: GenDate?): String? {
+        val d = date?.inCalendar(calendar) ?: return null
         val y = d.year ?: d.endYear ?: return null
         return if (d.qualifier != DateQualifier.EXACT) "~$y" else "$y"
     }
@@ -133,8 +164,11 @@ class Labels(private val res: Resources) {
         if (e == null) "" else listOf(date(e.date), place(e.placeId?.let { index.places[it] })).filter { it.isNotEmpty() }.joinToString(", ")
 }
 
+/** Labels for the current language and the calendar chosen in the settings; a new one when either changes. */
 @Composable
 fun rememberLabels(): Labels {
     val resources = LocalResources.current
-    return remember(resources) { Labels(resources) }
+    val settings = (LocalContext.current.applicationContext as FamilyTreeAtlasApp).container.settings
+    val calendar by settings.calendar.collectAsState()
+    return remember(resources, calendar) { Labels(resources, calendar) }
 }

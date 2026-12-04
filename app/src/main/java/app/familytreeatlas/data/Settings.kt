@@ -2,7 +2,10 @@ package app.familytreeatlas.data
 
 import android.content.Context
 import androidx.core.content.edit
+import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.newId
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** Small per-device settings. */
 class Settings(context: Context) {
@@ -21,10 +24,24 @@ class Settings(context: Context) {
         get() = prefs.getString(KEY_LANGUAGE, "").orEmpty()
         set(value) = prefs.edit(commit = true) { putString(KEY_LANGUAGE, value) }
 
+    private val calendarState = MutableStateFlow(if (prefs.getBoolean(KEY_JULIAN, false)) DateCalendar.JULIAN else DateCalendar.GREGORIAN)
+
+    /**
+     * The calendar every date is shown and typed in (SPEC §5.2): Gregorian, or Julian when the
+     * user turns it on. Stored dates keep their own calendar; screens follow a change.
+     */
+    val calendar: StateFlow<DateCalendar> = calendarState
+
+    fun setCalendar(value: DateCalendar) {
+        prefs.edit { putBoolean(KEY_JULIAN, value == DateCalendar.JULIAN) }
+        calendarState.value = value
+    }
+
     companion object {
         private const val KEY_USER_ID = "userId"
         private const val KEY_NAME = "displayName"
         private const val KEY_LANGUAGE = "language"
+        private const val KEY_JULIAN = "julianCalendar"
 
         /** Reads only the language, before the app is set up (from attachBaseContext). */
         fun language(context: Context): String =

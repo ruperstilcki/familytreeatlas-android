@@ -49,6 +49,9 @@
     <string name="language_sr_cyrl" translatable="false">Српски (ћирилица)</string>
     <string name="settings_name">Your name</string>
     <string name="settings_name_hint">Shown to others when you share or merge trees</string>
+    <string name="settings_dates">Dates</string>
+    <string name="settings_julian">Julian calendar (old style)</string>
+    <string name="settings_julian_hint">Show and enter all dates in the Julian calendar. Church books in Serbia used it until 1919. Dates already entered are converted; nothing in the tree changes.</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_privacy">No ads, no tracking. Your trees stay on this device.</string>
 
@@ -84,7 +87,6 @@
     <!-- Dates and places -->
     <string name="date">Date</string>
     <string name="date_hint">e.g. 15.3.1890, about 1890, before 1900</string>
-    <string name="date_julian">Julian calendar (old style)</string>
     <string name="date_understood">Understood as: %1$s</string>
     <string name="date_not_understood">Not understood as a date; it is kept as text.</string>
     <string name="date_invalid">This date cannot be right (e.g. 30 February).</string>
@@ -103,7 +105,8 @@
     <string name="date_from_to">%1$s – %2$s</string>
     <string name="date_from">from %1$s</string>
     <string name="date_to">until %1$s</string>
-    <string name="date_julian_mark">%1$s (O.S.)</string>
+    <string name="date_julian_note">Julian calendar (old style)</string>
+    <string name="date_with_julian_note">%1$s (Julian calendar)</string>
     <string-array name="months_short">
         <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
         <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>

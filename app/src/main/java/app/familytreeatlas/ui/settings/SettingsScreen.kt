@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -18,20 +19,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.familytreeatlas.AppLocale
 import app.familytreeatlas.FamilyTreeAtlasApp
 import app.familytreeatlas.R
+import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.ui.common.SectionTitle
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,6 +75,19 @@ fun SettingsScreen(onBack: () -> Unit) {
                     },
                 )
             }
+
+            SectionTitle(stringResource(R.string.settings_dates))
+            // SPEC §5.2: one calendar for every date shown and typed; stored dates keep their own.
+            val calendar by settings.calendar.collectAsState()
+            val julian = calendar == DateCalendar.JULIAN
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_julian)) },
+                supportingContent = { Text(stringResource(R.string.settings_julian_hint)) },
+                trailingContent = { Switch(checked = julian, onCheckedChange = null) },
+                modifier = Modifier.toggleable(value = julian, role = Role.Switch) { on ->
+                    settings.setCalendar(if (on) DateCalendar.JULIAN else DateCalendar.GREGORIAN)
+                }.testTag("julianCalendar"),
+            )
 
             SectionTitle(stringResource(R.string.settings_name))
             OutlinedTextField(

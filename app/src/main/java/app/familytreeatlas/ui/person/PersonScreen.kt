@@ -57,6 +57,7 @@ import app.familytreeatlas.R
 import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.Family
+import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.Media
 import app.familytreeatlas.core.model.Note
 import app.familytreeatlas.core.model.Person
@@ -64,6 +65,7 @@ import app.familytreeatlas.ui.EditPersonRoute
 import app.familytreeatlas.ui.PersonRoute
 import app.familytreeatlas.ui.appViewModel
 import app.familytreeatlas.ui.common.ConfirmDialog
+import app.familytreeatlas.ui.common.DatedText
 import app.familytreeatlas.ui.common.Labels
 import app.familytreeatlas.ui.common.PhotoThumbnail
 import app.familytreeatlas.ui.common.SectionTitle
@@ -160,7 +162,7 @@ fun PersonScreen(
                 if (spouse != null) item(key = "spouse-${family.id}") {
                     val label = listOf(labels.familyType(family.type), marriage?.let { stringResource(R.string.family_married_on, labels.dateAndPlace(it, index)) })
                         .filterNotNull().joinToString(" · ")
-                    RelativeRow(spouse, label, labels, s, onClick = { onPerson(vm.treeId, spouse.id) }, trailing = {
+                    RelativeRow(spouse, label, labels, s, relationDate = marriage?.date, onClick = { onPerson(vm.treeId, spouse.id) }, trailing = {
                         IconButton(onClick = { editingFamily = family }) { Icon(Icons.Default.Favorite, stringResource(R.string.family_edit)) }
                     })
                 }
@@ -197,8 +199,12 @@ fun PersonScreen(
                 ListItem(
                     headlineContent = { Text(type) },
                     supportingContent = {
-                        val details = listOf(labels.dateAndPlace(e, index), e.description.orEmpty()).filter { it.isNotEmpty() }.joinToString("\n")
-                        if (details.isNotEmpty()) Text(details)
+                        val dateAndPlace = labels.dateAndPlace(e, index)
+                        val description = e.description.orEmpty()
+                        if (dateAndPlace.isNotEmpty() || description.isNotEmpty()) Column {
+                            if (dateAndPlace.isNotEmpty()) DatedText(dateAndPlace, e.date, labels)
+                            if (description.isNotEmpty()) Text(description)
+                        }
                     },
                     modifier = Modifier.clickable { editingEvent = e },
                 )
@@ -243,7 +249,7 @@ fun PersonScreen(
             val e = editingEvent
             EventDialog(
                 event = e, places = places, placeName = placeName, labels = labels,
-                onSave = { type, custom, date, julian, place, description -> vm.saveEvent(e, person.id, type, custom, date, julian, place, description) },
+                onSave = { type, custom, date, place, description -> vm.saveEvent(e, person.id, type, custom, date, place, description) },
                 onDelete = e?.let { { vm.deleteRecord(it) } },
                 onDismiss = { addingEvent = false; editingEvent = null },
             )
@@ -256,7 +262,7 @@ fun PersonScreen(
             val marriage = index.events(f.id).firstOrNull { it.type == EventType.MARRIAGE }
             FamilyDialog(
                 f.type, marriage, places, placeName, labels,
-                onSave = { type, date, julian, place -> vm.saveFamily(f, type, marriage, date, julian, place) },
+                onSave = { type, date, place -> vm.saveFamily(f, type, marriage, date, place) },
                 onDismiss = { editingFamily = null },
             )
         }
@@ -303,8 +309,8 @@ private fun Header(person: Person, s: PersonUiState, labels: Labels, vm: PersonV
             if (extra.isNotEmpty()) Text(extra, style = MaterialTheme.typography.bodyMedium)
             val birth = s.index.birth(person.id)
             val death = s.index.death(person.id)
-            if (birth != null) Text("∗ " + labels.dateAndPlace(birth, s.index), style = MaterialTheme.typography.bodyMedium)
-            if (death != null) Text("† " + labels.dateAndPlace(death, s.index), style = MaterialTheme.typography.bodyMedium)
+            if (birth != null) DatedText("∗ " + labels.dateAndPlace(birth, s.index), birth.date, labels, style = MaterialTheme.typography.bodyMedium)
+            if (death != null) DatedText("† " + labels.dateAndPlace(death, s.index), death.date, labels, style = MaterialTheme.typography.bodyMedium)
             if (s.isHome) Text(stringResource(R.string.person_is_home), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
     }
@@ -317,11 +323,12 @@ private fun RelativeRow(
     relation: String?,
     labels: Labels,
     s: PersonUiState,
+    relationDate: GenDate? = null,
     onClick: () -> Unit,
     trailing: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
-        overlineContent = relation?.let { { Text(it) } },
+        overlineContent = relation?.let { { DatedText(it, relationDate, labels) } },
         headlineContent = { Text(labels.name(person)) },
         supportingContent = { labels.lifeSpan(s.index, person.id).takeIf { it.isNotEmpty() }?.let { Text(it) } },
         trailingContent = trailing,

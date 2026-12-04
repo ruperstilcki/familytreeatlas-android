@@ -1,7 +1,5 @@
 package app.familytreeatlas.ui.person
 
-import app.familytreeatlas.core.date.parseDateInput
-import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.GenDate
@@ -21,28 +19,20 @@ fun resolvePlace(text: String, file: TreeFile, editor: TreeEditor): Pair<String?
     return place.id to place
 }
 
-fun parseDate(text: String, julian: Boolean): GenDate? =
-    parseDateInput(text, if (julian) DateCalendar.JULIAN else DateCalendar.GREGORIAN)
-
-/** Text to show in a date field for an existing date: what the user typed, as typed. */
-fun GenDate?.inputText(): String = this?.text.orEmpty()
-
 /**
  * Creates, changes or removes an event from a simple date + place form (birth and death on the
- * person form, marriage on the partnership form). An existing event with a description is kept
- * even when date and place are cleared.
+ * person form, marriage on the partnership form); [date] comes from the form's date field. An
+ * existing event with a description is kept even when date and place are cleared.
  */
 fun upsertEvent(
     existing: Event?,
     ownerId: String,
     type: EventType,
-    dateText: String,
-    julian: Boolean,
+    date: GenDate?,
     placeText: String,
     file: TreeFile,
     editor: TreeEditor,
 ): List<Record> {
-    val date = parseDate(dateText, julian)
     val (placeId, newPlace) = resolvePlace(placeText, file, editor)
     val out = mutableListOf<Record>()
     newPlace?.let { out += it }

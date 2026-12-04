@@ -69,6 +69,7 @@ import app.familytreeatlas.core.model.TreeIndex
 import app.familytreeatlas.core.text.searchPersons
 import app.familytreeatlas.ui.MergeRoute
 import app.familytreeatlas.ui.appViewModel
+import app.familytreeatlas.ui.common.DatedText
 import app.familytreeatlas.ui.common.Labels
 import app.familytreeatlas.ui.common.SectionTitle
 import app.familytreeatlas.ui.common.rememberLabels
@@ -298,8 +299,8 @@ private fun PersonSummary(title: String, index: TreeIndex, id: String, labels: L
         Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Text(labels.name(p), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         p?.birthSurname?.let { Text(stringResource(R.string.person_born_as, it), style = MaterialTheme.typography.bodySmall) }
-        index.birth(id)?.let { Text("∗ " + labels.dateAndPlace(it, index), style = MaterialTheme.typography.bodySmall) }
-        index.death(id)?.let { Text("† " + labels.dateAndPlace(it, index), style = MaterialTheme.typography.bodySmall) }
+        index.birth(id)?.let { DatedText("∗ " + labels.dateAndPlace(it, index), it.date, labels, style = MaterialTheme.typography.bodySmall) }
+        index.death(id)?.let { DatedText("† " + labels.dateAndPlace(it, index), it.date, labels, style = MaterialTheme.typography.bodySmall) }
         val (a, b) = index.parents(id)
         listOfNotNull(a, b).takeIf { it.isNotEmpty() }?.let { ps ->
             Text(stringResource(R.string.parents) + ": " + ps.joinToString(", ") { labels.name(it) }, style = MaterialTheme.typography.bodySmall)
@@ -314,6 +315,8 @@ private fun PersonSummary(title: String, index: TreeIndex, id: String, labels: L
 @Composable
 private fun DifferenceRow(theirId: String, view: DiffView, session: MergeSession, labels: Labels, vm: MergeViewModel) {
     val d = view.diff
+    // Dates of the two events, for the calendar reminder under each.
+    val (myDate, theirDate) = (d as? EventDifference)?.let { it.mine?.date to it.theirs.date } ?: (null to null)
     val (title, mine, theirs) = when (d) {
         is FieldDifference -> Triple(
             stringResource(
@@ -339,18 +342,18 @@ private fun DifferenceRow(theirId: String, view: DiffView, session: MergeSession
     Column(Modifier.padding(vertical = 4.dp)) {
         Text(title, style = MaterialTheme.typography.labelLarge)
         val options = buildList {
-            add(Choice.MINE to (stringResource(R.string.merge_choice_mine) + ": " + (mine?.ifEmpty { null } ?: empty)))
-            add(Choice.THEIRS to (stringResource(R.string.merge_choice_theirs) + ": " + theirs.ifEmpty { empty }))
-            if (d.canKeepBoth) add(Choice.BOTH to stringResource(R.string.merge_choice_both))
+            add(Triple(Choice.MINE, stringResource(R.string.merge_choice_mine) + ": " + (mine?.ifEmpty { null } ?: empty), myDate))
+            add(Triple(Choice.THEIRS, stringResource(R.string.merge_choice_theirs) + ": " + theirs.ifEmpty { empty }, theirDate))
+            if (d.canKeepBoth) add(Triple(Choice.BOTH, stringResource(R.string.merge_choice_both), null))
         }
         // One row per option: values such as dates and places are too long for side-by-side buttons.
-        options.forEach { (choice, label) ->
+        options.forEach { (choice, label, date) ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().selectable(selected = current == choice, role = Role.RadioButton) { vm.choose(theirId, d.key, choice) },
             ) {
                 RadioButton(selected = current == choice, onClick = null)
-                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp, top = 6.dp, bottom = 6.dp))
+                DatedText(label, date, labels, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp, top = 6.dp, bottom = 6.dp))
             }
         }
     }

@@ -37,7 +37,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import app.familytreeatlas.R
-import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.Person
 import app.familytreeatlas.core.model.Record
@@ -49,23 +48,23 @@ import app.familytreeatlas.data.TreeRepository
 import app.familytreeatlas.ui.EditPersonRoute
 import app.familytreeatlas.ui.appViewModel
 import app.familytreeatlas.ui.common.DateField
+import app.familytreeatlas.ui.common.DateFieldState
+import app.familytreeatlas.ui.common.Labels
 import app.familytreeatlas.ui.common.PlaceField
 import app.familytreeatlas.ui.common.rememberLabels
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
-class EditPersonViewModel(private val repo: TreeRepository, val route: EditPersonRoute) : ViewModel() {
+class EditPersonViewModel(private val repo: TreeRepository, val route: EditPersonRoute, private val labels: Labels) : ViewModel() {
     var given by mutableStateOf("")
     var surname by mutableStateOf("")
     var birthSurname by mutableStateOf("")
     var nickname by mutableStateOf("")
     var sex by mutableStateOf(Sex.U)
     var living by mutableStateOf<Boolean?>(null)
-    var birthDate by mutableStateOf("")
-    var birthJulian by mutableStateOf(false)
+    var birthDate by mutableStateOf(DateFieldState(null, labels))
     var birthPlace by mutableStateOf("")
-    var deathDate by mutableStateOf("")
-    var deathJulian by mutableStateOf(false)
+    var deathDate by mutableStateOf(DateFieldState(null, labels))
     var deathPlace by mutableStateOf("")
 
     val file = MutableStateFlow<TreeFile?>(null)
@@ -81,11 +80,11 @@ class EditPersonViewModel(private val repo: TreeRepository, val route: EditPerso
                 given = p.givenNames.orEmpty(); surname = p.surname.orEmpty(); birthSurname = p.birthSurname.orEmpty()
                 nickname = p.nickname.orEmpty(); sex = p.sex; living = p.living
                 index.birth(p.id)?.takeIf { it.type == EventType.BIRTH }?.let { e ->
-                    birthDate = e.date.inputText(); birthJulian = e.date?.calendar == DateCalendar.JULIAN
+                    birthDate = DateFieldState(e.date, labels)
                     birthPlace = e.placeId?.let { index.places[it]?.name }.orEmpty()
                 }
                 index.death(p.id)?.takeIf { it.type == EventType.DEATH }?.let { e ->
-                    deathDate = e.date.inputText(); deathJulian = e.date?.calendar == DateCalendar.JULIAN
+                    deathDate = DateFieldState(e.date, labels)
                     deathPlace = e.placeId?.let { index.places[it]?.name }.orEmpty()
                 }
             } else if (route.relation != null) {
@@ -125,9 +124,9 @@ class EditPersonViewModel(private val repo: TreeRepository, val route: EditPerso
             }
             // A place created for birth must be found again for death in the same save.
             var working = f.withRecords(records)
-            records += upsertEvent(index.events(person.id).firstOrNull { it.type == EventType.BIRTH && !it.isAlternative }, person.id, EventType.BIRTH, birthDate, birthJulian, birthPlace, working, editor)
+            records += upsertEvent(index.events(person.id).firstOrNull { it.type == EventType.BIRTH && !it.isAlternative }, person.id, EventType.BIRTH, birthDate.date, birthPlace, working, editor)
             working = f.withRecords(records)
-            records += upsertEvent(index.events(person.id).firstOrNull { it.type == EventType.DEATH && !it.isAlternative }, person.id, EventType.DEATH, deathDate, deathJulian, deathPlace, working, editor)
+            records += upsertEvent(index.events(person.id).firstOrNull { it.type == EventType.DEATH && !it.isAlternative }, person.id, EventType.DEATH, deathDate.date, deathPlace, working, editor)
 
             repo.save(route.treeId, records)
             if (f.tree.homePersonId == null) repo.setHomePerson(route.treeId, person.id)
@@ -138,10 +137,10 @@ class EditPersonViewModel(private val repo: TreeRepository, val route: EditPerso
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditPersonScreen(onDone: () -> Unit) {
-    val vm = appViewModel { c, handle -> EditPersonViewModel(c.repository, handle.toRoute<EditPersonRoute>()) }
+    val labels = rememberLabels()
+    val vm = appViewModel { c, handle -> EditPersonViewModel(c.repository, handle.toRoute<EditPersonRoute>(), labels) }
     val file by vm.file.collectAsState()
     val error by vm.error.collectAsState()
-    val labels = rememberLabels()
     val relative = file?.let { vm.relativeName() }
     val title = when (vm.route.relation) {
         EditPersonRoute.PARENT -> stringResource(R.string.person_new_parent, labels.name(relative))
@@ -178,11 +177,11 @@ fun EditPersonScreen(onDone: () -> Unit) {
             }
 
             Text(stringResource(R.string.person_birth), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-            DateField(stringResource(R.string.date), vm.birthDate, { vm.birthDate = it }, vm.birthJulian, { vm.birthJulian = it }, labels, Modifier.testTag("birthDate"))
+            DateField(stringResource(R.string.date), vm.birthDate, Modifier.testTag("birthDate"))
             PlaceField(vm.birthPlace, { vm.birthPlace = it }, places, labels)
 
             Text(stringResource(R.string.person_death), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-            DateField(stringResource(R.string.date), vm.deathDate, { vm.deathDate = it }, vm.deathJulian, { vm.deathJulian = it }, labels)
+            DateField(stringResource(R.string.date), vm.deathDate)
             PlaceField(vm.deathPlace, { vm.deathPlace = it }, places, labels)
 
             Text(stringResource(R.string.person_living_status), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))

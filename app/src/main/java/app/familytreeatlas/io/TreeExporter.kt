@@ -123,8 +123,8 @@ class TreeExporter(private val context: Context, private val photos: PhotoStorag
         val headers = CsvHeaders(
             id = "ID", givenNames = r.getString(R.string.person_given_names), surname = r.getString(R.string.person_surname),
             birthSurname = r.getString(R.string.person_birth_surname), nickname = r.getString(R.string.person_nickname),
-            sex = r.getString(R.string.person_sex), birthDate = r.getString(R.string.csv_birth_date),
-            birthPlace = r.getString(R.string.csv_birth_place), deathDate = r.getString(R.string.csv_death_date),
+            sex = r.getString(R.string.person_sex), birthDate = labels.withCalendarNote(r.getString(R.string.csv_birth_date)),
+            birthPlace = r.getString(R.string.csv_birth_place), deathDate = labels.withCalendarNote(r.getString(R.string.csv_death_date)),
             deathPlace = r.getString(R.string.csv_death_place), parent1 = r.getString(R.string.csv_parent, 1),
             parent2 = r.getString(R.string.csv_parent, 2), partners = r.getString(R.string.csv_partners),
         )
@@ -142,7 +142,8 @@ class TreeExporter(private val context: Context, private val photos: PhotoStorag
     private fun writeChart(tree: TreeFile, format: ExportFormat, out: OutputStream, labels: Labels, options: ExportOptions): ExportResult {
         val (index, layout) = layout(tree, options.scope)
         val title = tree.tree.name
-        val subtitle = scopeText(options.scope, index, labels) + " · " + labels.date(today())
+        // Box years and the date are in the chosen calendar; with the Julian one, the subtitle says so.
+        val subtitle = scopeText(options.scope, index, labels) + " · " + labels.withCalendarNote(labels.date(today()))
         val boxes = HashMap<String, app.familytreeatlas.core.chart.BoxText>()
         val text = { id: String -> boxes.getOrPut(id) { labels.box(index, id) } }
         return when (format) {
