@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.LocalResources
 import app.familytreeatlas.FamilyTreeAtlasApp
 import app.familytreeatlas.R
 import app.familytreeatlas.core.chart.BoxText
+import app.familytreeatlas.core.kinship.ConnectionStep
+import app.familytreeatlas.core.kinship.StepKind
 import app.familytreeatlas.core.model.AssociationRole
 import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.DateQualifier
@@ -163,6 +165,30 @@ class Labels(
             SiblingKind.HALF -> when (sex) { Sex.M -> R.string.half_brother; Sex.F -> R.string.half_sister; else -> R.string.half_sibling }
         },
     )
+
+    /** "father", "sister", "wife"…: who the next person on a connection path is, by their sex (SPEC §6). */
+    fun step(kind: StepKind, sex: Sex, familyType: FamilyType?): String = res.getString(
+        when (kind) {
+            StepKind.PARENT -> when (sex) { Sex.M -> R.string.step_father; Sex.F -> R.string.step_mother; else -> R.string.step_parent }
+            StepKind.CHILD -> when (sex) { Sex.M -> R.string.step_son; Sex.F -> R.string.step_daughter; else -> R.string.step_child }
+            StepKind.SIBLING -> when (sex) { Sex.M -> R.string.step_brother; Sex.F -> R.string.step_sister; else -> R.string.step_sibling }
+            StepKind.SPOUSE -> if (familyType == FamilyType.PARTNERS || familyType == FamilyType.ENGAGED) {
+                if (sex == Sex.F) R.string.step_partner_f else R.string.step_partner_m
+            } else {
+                when (sex) { Sex.M -> R.string.step_husband; Sex.F -> R.string.step_wife; else -> R.string.step_spouse }
+            }
+        },
+    )
+
+    /** "Marko › father Petar › sister Mara › daughter Ana": a connection path in words. */
+    fun connectionPath(index: TreeIndex, steps: List<ConnectionStep>): String {
+        if (steps.isEmpty()) return ""
+        val next = steps.map { st ->
+            val p = index.person(st.toId)
+            step(st.kind, p?.sex ?: Sex.U, index.families[st.familyId]?.type) + " " + name(p)
+        }
+        return (listOf(name(index.person(steps.first().fromId))) + next).joinToString(" › ")
+    }
 
     /** "Godfather", "Wedding witness"…: what a kum is, by the kum's sex. */
     fun kum(role: AssociationRole, sex: Sex): String = res.getString(

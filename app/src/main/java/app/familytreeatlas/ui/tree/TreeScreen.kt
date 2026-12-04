@@ -11,11 +11,17 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SaveAlt
@@ -29,6 +35,8 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -65,6 +73,9 @@ import app.familytreeatlas.core.layout.LayoutMode
 import app.familytreeatlas.core.layout.LayoutStyle
 import app.familytreeatlas.core.layout.TreeLayout
 import app.familytreeatlas.core.layout.TreeLayouts
+import app.familytreeatlas.core.layout.connection
+import app.familytreeatlas.core.kinship.Connection
+import app.familytreeatlas.core.kinship.Connections
 import app.familytreeatlas.core.model.Family
 import app.familytreeatlas.core.model.TreeEditor
 import app.familytreeatlas.core.model.TreeIndex
@@ -73,6 +84,7 @@ import app.familytreeatlas.ui.EditPersonRoute
 import app.familytreeatlas.ui.TreeRoute
 import app.familytreeatlas.ui.appViewModel
 import app.familytreeatlas.ui.common.Labels
+import app.familytreeatlas.ui.common.PickPersonDialog
 import app.familytreeatlas.ui.common.rememberLabels
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,6 +93,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Box size on screen and in exports: three short lines of text. */
@@ -96,27 +109,53 @@ data class TreeUiState(
     val mode: LayoutMode,
     val generations: Int,
     val canAddParent: Boolean,
+    /** The connection between chosen people, shown instead of the tree (SPEC §6); null shows the tree. */
+    val connection: Connection? = null,
 )
 
-class TreeViewModel(private val repo: TreeRepository, val treeId: String, focusId: String?) : ViewModel() {
+class TreeViewModel(
+    private val repo: TreeRepository,
+    val treeId: String,
+    focusId: String?,
+    connectWith: String? = null,
+) : ViewModel() {
     private val focus = MutableStateFlow(focusId)
     private val mode = MutableStateFlow(LayoutMode.HOURGLASS)
     private val generations = MutableStateFlow(3)
 
-    val state: StateFlow<TreeUiState?> = combine(repo.tree(treeId), focus, mode, generations) { file, focusId, mode, gens ->
+    /** People chosen for the connection, in order; null while the tree is shown. */
+    private val connect = MutableStateFlow(if (focusId != null && connectWith != null) listOf(focusId, connectWith) else null)
+
+    val state: StateFlow<TreeUiState?> = combine(repo.tree(treeId), focus, mode, generations, connect) { file, focusId, mode, gens, chosen ->
         if (file == null) return@combine null
         val index = TreeIndex(file)
         val rootId = focusId?.takeIf { it in index.persons }
             ?: file.tree.homePersonId?.takeIf { it in index.persons }
             ?: file.persons.firstOrNull { !it.deleted }?.id
-        val layout = rootId?.let { TreeLayouts.layout(index, it, mode, gens, gens, TREE_STYLE) } ?: TreeLayout.EMPTY
+        val connection = chosen?.let { Connections.find(index, it) }
+        val layout = when {
+            connection != null -> TreeLayouts.connection(index, connection, TREE_STYLE)
+            rootId != null -> TreeLayouts.layout(index, rootId, mode, gens, gens, TREE_STYLE)
+            else -> TreeLayout.EMPTY
+        }
         TreeUiState(
             treeId, file.tree.name, index, rootId, file.tree.homePersonId, layout, mode, gens,
             canAddParent = rootId != null && TreeEditor(file, null).canAddParent(rootId),
+            connection = connection,
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun focus(personId: String?) { focus.value = personId }
+
+    /** Shows the connection between [personIds] instead of the tree. */
+    fun startConnection(personIds: List<String>) { connect.value = personIds.distinct() }
+
+    fun addToConnection(personId: String) { connect.value = (connect.value.orEmpty() + personId).distinct() }
+
+    fun removeFromConnection(personId: String) { connect.update { it?.minus(personId) } }
+
+    /** Back to the tree. */
+    fun closeConnection() { connect.value = null }
 
     /** The source of the last merge, while it can be undone (SPEC §9.4). */
     fun lastMerge(): String? = repo.lastMerge(treeId)
@@ -137,7 +176,7 @@ fun TreeScreen(
 ) {
     val vm = appViewModel { c, handle ->
         val route = handle.toRoute<TreeRoute>()
-        TreeViewModel(c.repository, route.treeId, route.focusId)
+        TreeViewModel(c.repository, route.treeId, route.focusId, route.connectWith)
     }
     val state by vm.state.collectAsState()
     val exportVm = appViewModel { c, _ -> ExportViewModel(c.repository, c.exporter, vm.treeId) }
@@ -148,7 +187,13 @@ fun TreeScreen(
     val labels = rememberLabels()
     var centerRequests by remember { mutableIntStateOf(0) }
     var choosingFamily by remember { mutableStateOf(false) }
+    var pickingConnection by remember { mutableStateOf(false) }
+    // The person a tap on a connection chip centres; null fits the whole connection.
+    var connectionCenter by remember { mutableStateOf<String?>(null) }
     val s = state
+    val connection = s?.connection
+
+    BackHandler(enabled = connection != null) { vm.closeConnection() }
 
     Scaffold(
         topBar = {
@@ -157,7 +202,12 @@ fun TreeScreen(
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
                     IconButton(onClick = { onSearch(vm.treeId) }) { Icon(Icons.Default.Search, stringResource(R.string.search)) }
-                    IconButton(onClick = { vm.focus(null); centerRequests++ }) { Icon(Icons.Default.Home, stringResource(R.string.tree_go_home)) }
+                    if (connection == null && s?.rootId != null) {
+                        IconButton(onClick = { connectionCenter = null; vm.startConnection(listOf(s.rootId)) }) {
+                            Icon(Icons.Default.Hub, stringResource(R.string.tree_connection_show))
+                        }
+                    }
+                    IconButton(onClick = { vm.closeConnection(); vm.focus(null); centerRequests++ }) { Icon(Icons.Default.Home, stringResource(R.string.tree_go_home)) }
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -189,7 +239,15 @@ fun TreeScreen(
             )
         },
         bottomBar = {
-            if (s?.rootId != null) {
+            if (s != null && connection != null) {
+                ConnectionCard(
+                    s, connection, labels,
+                    onAdd = { pickingConnection = true },
+                    onRemove = { connectionCenter = null; vm.removeFromConnection(it) },
+                    onCenter = { connectionCenter = it; centerRequests++ },
+                    onClose = vm::closeConnection,
+                )
+            } else if (s?.rootId != null) {
                 RootCard(
                     s, labels,
                     onProfile = { onPerson(s.treeId, s.rootId) },
@@ -217,6 +275,17 @@ fun TreeScreen(
                     Spacer(Modifier.padding(8.dp))
                     Button(onClick = { onEdit(EditPersonRoute(vm.treeId)) }) { Text(stringResource(R.string.tree_add_first)) }
                 }
+                connection != null -> TreeCanvas(
+                    layout = s.layout,
+                    index = s.index,
+                    rootId = connectionCenter?.takeIf { it in connection.personIds },
+                    labels = labels,
+                    centerKey = listOf(connection.selected, connectionCenter, centerRequests),
+                    onTap = { id -> onPerson(s.treeId, id) },
+                    highlightIds = connection.selected.toSet(),
+                    onLongPress = { id -> connectionCenter = null; vm.addToConnection(id) },
+                    modifier = Modifier.fillMaxSize(),
+                )
                 else -> TreeCanvas(
                     layout = s.layout,
                     index = s.index,
@@ -224,6 +293,7 @@ fun TreeScreen(
                     labels = labels,
                     centerKey = Triple(s.rootId, s.mode, centerRequests),
                     onTap = { id -> if (id == s.rootId) onPerson(s.treeId, id) else vm.focus(id) },
+                    onLongPress = { id -> connectionCenter = null; vm.startConnection(listOf(s.rootId, id)) },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -245,6 +315,15 @@ fun TreeScreen(
             onDismissRequest = { undone = false },
             text = { Text(stringResource(R.string.merge_undone)) },
             confirmButton = { TextButton(onClick = { undone = false }) { Text(stringResource(R.string.ok)) } },
+        )
+    }
+
+    if (pickingConnection && s != null && connection != null) {
+        PickPersonDialog(
+            stringResource(R.string.tree_connection_pick), s.index, labels,
+            onPick = { pickingConnection = false; connectionCenter = null; vm.addToConnection(it) },
+            onDismiss = { pickingConnection = false },
+            exclude = connection.selected.toSet(),
         )
     }
 
@@ -314,6 +393,77 @@ private fun RootCard(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The chosen people as chips, a chip to add one more, and the path in words (SPEC §6). A tap on
+ * a chip centres that person; the chip's ✕ removes them.
+ */
+@Composable
+private fun ConnectionCard(
+    s: TreeUiState,
+    connection: Connection,
+    labels: Labels,
+    onAdd: () -> Unit,
+    onRemove: (String) -> Unit,
+    onCenter: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Hub, null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.tree_connection), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.tree_connection_close)) }
+            }
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                connection.selected.forEach { id ->
+                    val name = labels.name(s.index.person(id))
+                    val connected = id !in connection.unconnected
+                    InputChip(
+                        selected = connected,
+                        onClick = { onCenter(id) },
+                        label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        leadingIcon = if (connected) null else {
+                            { Icon(Icons.Default.LinkOff, null, Modifier.size(InputChipDefaults.IconSize)) }
+                        },
+                        trailingIcon = {
+                            Icon(
+                                Icons.Default.Close,
+                                stringResource(R.string.tree_connection_remove, name),
+                                Modifier.size(InputChipDefaults.IconSize).clickable { onRemove(id) },
+                            )
+                        },
+                    )
+                }
+                AssistChip(
+                    onClick = onAdd,
+                    label = { Text(stringResource(R.string.tree_connection_add)) },
+                    leadingIcon = { Icon(Icons.Default.Add, null) },
+                )
+            }
+            val text = when {
+                connection.selected.size < 2 -> stringResource(R.string.tree_connection_hint)
+                else -> labels.connectionPath(s.index, connection.steps)
+            }
+            if (text.isNotEmpty()) {
+                Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 5, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+            }
+            if (connection.unconnected.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.tree_connection_unconnected, connection.unconnected.joinToString(", ") { labels.name(s.index.person(it)) }),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
         }
     }

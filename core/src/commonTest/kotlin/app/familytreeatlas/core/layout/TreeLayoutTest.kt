@@ -13,7 +13,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.test.fail
 
 class TreeLayoutTest {
     private var tree = TreeFile(tree = Tree("t", "T"))
@@ -170,21 +169,6 @@ class TreeLayoutTest {
                 assertNoOverlap(l, "round $round $mode")
                 assertEquals(1, l.boxes.count { it.isRoot })
             }
-        }
-    }
-
-    private fun assertNoOverlap(l: TreeLayout, context: String = "") {
-        val w = l.style.boxWidth
-        val h = l.style.boxHeight
-        val boxes = l.boxes
-        for (i in boxes.indices) for (j in i + 1 until boxes.size) {
-            val a = boxes[i]
-            val b = boxes[j]
-            val overlap = a.x < b.x + w - 1e-6 && b.x < a.x + w - 1e-6 && a.y < b.y + h - 1e-6 && b.y < a.y + h - 1e-6
-            if (overlap) fail("$context: boxes overlap: $a and $b")
-        }
-        for (b in boxes) {
-            assertTrue(b.x >= -1e-6 && b.y >= -1e-6 && b.x + w <= l.width + 1e-6 && b.y + h <= l.height + 1e-6, "$context: box outside bounds: $b")
         }
     }
 }

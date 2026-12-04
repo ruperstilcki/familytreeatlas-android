@@ -1,7 +1,7 @@
 package app.familytreeatlas.core.chart
 
 import app.familytreeatlas.core.layout.Branch
-import app.familytreeatlas.core.layout.TreeLayout
+import app.familytreeatlas.core.layout.assertNoOverlap
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.Sex
@@ -15,22 +15,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.test.fail
-
-private fun assertNoOverlap(l: TreeLayout) {
-    val w = l.style.boxWidth
-    val h = l.style.boxHeight
-    val boxes = l.boxes.sortedBy { it.x }
-    for (i in boxes.indices) {
-        var j = i + 1
-        while (j < boxes.size && boxes[j].x < boxes[i].x + w - 1e-6) {
-            val a = boxes[i]
-            val b = boxes[j]
-            if (a.y < b.y + h - 1e-6 && b.y < a.y + h - 1e-6) fail("overlap: $a / $b")
-            j++
-        }
-    }
-}
 
 class SampleTreeTest {
     @Test

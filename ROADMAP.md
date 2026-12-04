@@ -207,6 +207,8 @@
 - [ ] Tabela nadimaka za poređenje imena (Jovan = Jova = Joca, Milica = Mica)
 - [ ] Lepeza predaka (fan chart)
 - [ ] Zaključavanje aplikacije biometrijom
+- [x] Veza između osoba: čipovi i šema putanje (4. 12. 2026, SPEC §6)
+  - Osobe se biraju pretragom, dugim pritiskom u stablu ili sa profila. Proverava `ConnectionTest`.
 
 ## Kasnije (TODO)
 
@@ -218,3 +220,5 @@ Odloženo dok se aplikacija ne istestira (odluka 28. 11. 2026):
   - Paket `app.familytreeatlas` se ne menja: ne zavisi od domena.
 - [ ] **Deljenje preko servera** (Atlas Cloud, faza 10): pozivnice na bilo koji mejl, uloge, izmene skoro u realnom vremenu.
   - Do tada se stablo deli fajlovima: izvoz `.fta.zip`/`.ged` (radi već sada), pa "Pošalji stablo" i "Spoji sa mojim stablom" (faza 6).
+- [ ] **Nazivi srodstva u vezi između osoba** (stric, ujak, sestričina, šurak…) umesto niza koraka.
+- [ ] **Izvoz šeme veze** (PDF, PNG, SVG).

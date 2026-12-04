@@ -24,9 +24,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 object TreesRoute
 
-/** The tree chart; [focusId] centres it on a person instead of the home person. */
+/**
+ * The tree chart; [focusId] centres it on a person instead of the home person. With
+ * [connectWith] it opens the connection between [focusId] and that person (SPEC §6).
+ */
 @Serializable
-data class TreeRoute(val treeId: String, val focusId: String? = null)
+data class TreeRoute(val treeId: String, val focusId: String? = null, val connectWith: String? = null)
 
 @Serializable
 data class PersonRoute(val treeId: String, val personId: String)
@@ -116,6 +119,9 @@ fun AppNavHost(incoming: android.net.Uri? = null, onIncomingHandled: () -> Unit 
                 onEdit = { nav.navigate(it) },
                 onShowInTree = { treeId, personId ->
                     nav.navigate(TreeRoute(treeId, personId)) { popUpTo<TreeRoute> { inclusive = true } }
+                },
+                onShowConnection = { treeId, personId, otherId ->
+                    nav.navigate(TreeRoute(treeId, personId, connectWith = otherId)) { popUpTo<TreeRoute> { inclusive = true } }
                 },
             )
         }

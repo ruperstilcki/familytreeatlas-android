@@ -46,6 +46,8 @@ data class LayoutBox(
     val moreAbove: Boolean = false,
     /** Has children that are not shown. */
     val moreBelow: Boolean = false,
+    /** Shown only as the partner of someone on a connection path, not on the path itself. */
+    val context: Boolean = false,
 )
 
 /**
@@ -206,7 +208,7 @@ internal class Canvas {
     }
 }
 
-private fun rowY(style: LayoutStyle, generation: Int) = generation * (style.boxHeight + style.generationGap)
+internal fun rowY(style: LayoutStyle, generation: Int) = generation * (style.boxHeight + style.generationGap)
 
 /** Pedigree: each person's parents side by side above them, the child centred below. */
 private class Ancestors(val index: TreeIndex, val s: LayoutStyle, val maxUp: Int, val branch: Branch? = null) {

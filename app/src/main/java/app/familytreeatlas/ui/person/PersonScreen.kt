@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PhotoCamera
@@ -99,6 +100,7 @@ fun PersonScreen(
     onPerson: (treeId: String, personId: String) -> Unit,
     onEdit: (EditPersonRoute) -> Unit,
     onShowInTree: (treeId: String, personId: String) -> Unit,
+    onShowConnection: (treeId: String, personId: String, otherId: String) -> Unit,
 ) {
     val vm = appViewModel { c, handle ->
         val route = handle.toRoute<PersonRoute>()
@@ -124,6 +126,7 @@ fun PersonScreen(
     var kumTarget by remember { mutableStateOf<KumTarget?>(null) }
     var pickingKum by remember { mutableStateOf<KumTarget?>(null) }
     var removingKum by remember { mutableStateOf<Pair<Association, String>?>(null) }
+    var pickingConnection by remember { mutableStateOf(false) }
     var photoMenu by remember { mutableStateOf<Media?>(null) }
     var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -154,6 +157,11 @@ fun PersonScreen(
                                     text = { Text(stringResource(R.string.person_show_in_tree)) },
                                     leadingIcon = { Icon(Icons.Default.AccountTree, null) },
                                     onClick = { menu = false; onShowInTree(vm.treeId, person.id) },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.person_connection)) },
+                                    leadingIcon = { Icon(Icons.Default.Hub, null) },
+                                    onClick = { menu = false; pickingConnection = true },
                                 )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.person_delete)) },
@@ -397,6 +405,14 @@ fun PersonScreen(
                 onPick = { vm.addKum(t.ownerId, it, t.role); pickingKum = null },
                 onDismiss = { pickingKum = null },
                 exclude = exclude,
+            )
+        }
+        if (pickingConnection) {
+            PickPersonDialog(
+                stringResource(R.string.tree_connection_pick), index, labels,
+                onPick = { pickingConnection = false; onShowConnection(vm.treeId, person.id, it) },
+                onDismiss = { pickingConnection = false },
+                exclude = setOf(person.id),
             )
         }
         removingKum?.let { (a, name) ->

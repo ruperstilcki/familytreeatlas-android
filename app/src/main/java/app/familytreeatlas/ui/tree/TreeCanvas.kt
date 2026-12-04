@@ -41,8 +41,9 @@ import app.familytreeatlas.ui.common.Labels
 import app.familytreeatlas.ui.common.sexColor
 
 /**
- * Draws a [TreeLayout] (layout units = dp) with pinch-zoom, pan and tap. [centerKey] changes
- * when the view should jump back to the root, e.g. after choosing another person.
+ * Draws a [TreeLayout] (layout units = dp) with pinch-zoom, pan, tap and long press. [centerKey]
+ * changes when the view should jump back to [rootId], e.g. after choosing another person; without
+ * a [rootId] the whole chart is fitted to the screen. [highlightIds] get an outline.
  */
 @Composable
 fun TreeCanvas(
@@ -53,6 +54,8 @@ fun TreeCanvas(
     centerKey: Any,
     onTap: (String) -> Unit,
     modifier: Modifier = Modifier,
+    highlightIds: Set<String> = setOfNotNull(rootId),
+    onLongPress: (String) -> Unit = {},
 ) {
     val density = LocalDensity.current.density
     var scale by remember { mutableFloatStateOf(1f) }
@@ -60,11 +63,21 @@ fun TreeCanvas(
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val currentLayout by rememberUpdatedState(layout)
     val currentOnTap by rememberUpdatedState(onTap)
+    val currentOnLongPress by rememberUpdatedState(onLongPress)
 
-    // Centre the root when it changes (or on request), keeping the user's zoom.
+    // Centre the root when it changes (or on request), keeping the user's zoom. Without a root,
+    // fit the whole chart (zooming out, never in).
     LaunchedEffect(centerKey, viewport, layout.boxes.isEmpty()) {
-        val root = rootId?.let { layout.boxOf(it) } ?: return@LaunchedEffect
-        if (viewport == IntSize.Zero) return@LaunchedEffect
+        if (viewport == IntSize.Zero || layout.boxes.isEmpty()) return@LaunchedEffect
+        if (rootId == null) {
+            val margin = 16f * density
+            val w = layout.width.toFloat() * density
+            val h = layout.height.toFloat() * density
+            scale = minOf((viewport.width - 2 * margin) / w, (viewport.height - 2 * margin) / h, 1f).coerceIn(MIN_SCALE, MAX_SCALE)
+            offset = Offset((viewport.width - w * scale) / 2f, (viewport.height - h * scale) / 2f)
+            return@LaunchedEffect
+        }
+        val root = layout.boxOf(rootId) ?: return@LaunchedEffect
         val cx = (root.x + layout.style.boxWidth / 2).toFloat() * density * scale
         val cy = (root.y + layout.style.boxHeight / 2).toFloat() * density * scale
         offset = Offset(viewport.width / 2f - cx, viewport.height / 2f - cy)
@@ -101,21 +114,21 @@ fun TreeCanvas(
             .semantics { contentDescription = "tree" }
             .pointerInput(Unit) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
-                    val newScale = (scale * zoom).coerceIn(0.15f, 4f)
+                    val newScale = (scale * zoom).coerceIn(MIN_SCALE, MAX_SCALE)
                     offset = (offset - centroid) * (newScale / scale) + centroid + pan
                     scale = newScale
                 }
             }
             .pointerInput(Unit) {
+                fun boxAt(p: Offset) = currentLayout.boxAt(
+                    ((p.x - offset.x) / (scale * density)).toDouble(),
+                    ((p.y - offset.y) / (scale * density)).toDouble(),
+                )
                 detectTapGestures(
-                    onTap = { p ->
-                        val l = currentLayout
-                        val x = (p.x - offset.x) / (scale * density)
-                        val y = (p.y - offset.y) / (scale * density)
-                        l.boxAt(x.toDouble(), y.toDouble())?.let { currentOnTap(it.personId) }
-                    },
+                    onTap = { p -> boxAt(p)?.let { currentOnTap(it.personId) } },
+                    onLongPress = { p -> boxAt(p)?.let { currentOnLongPress(it.personId) } },
                     onDoubleTap = { p ->
-                        val newScale = (scale * 1.6f).coerceAtMost(4f)
+                        val newScale = (scale * 1.6f).coerceAtMost(MAX_SCALE)
                         offset = (offset - p) * (newScale / scale) + p
                         scale = newScale
                     },
@@ -150,10 +163,10 @@ fun TreeCanvas(
                 val sex = index.person(box.personId)?.sex ?: Sex.U
                 val fill = colors[sex] ?: colors.getValue(Sex.U)
                 drawRoundRect(
-                    color = if (box.repeated) fill.copy(alpha = 0.55f) else fill,
+                    color = if (box.repeated || box.context) fill.copy(alpha = 0.55f) else fill,
                     topLeft = Offset(bx, by), size = Size(w, h), cornerRadius = CornerRadius(10f),
                 )
-                if (box.personId == rootId && box.isRoot) {
+                if (box.personId in highlightIds && (box.isRoot || !box.repeated)) {
                     drawRoundRect(rootColor, Offset(bx, by), Size(w, h), CornerRadius(10f), style = Stroke(width = 3f))
                 }
                 if (box.moreAbove) drawMark(markColor, bx + w / 2, by + 2f, up = true)
@@ -172,6 +185,9 @@ fun TreeCanvas(
         }
     }
 }
+
+private const val MIN_SCALE = 0.15f
+private const val MAX_SCALE = 4f
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMark(color: Color, cx: Float, y: Float, up: Boolean) {
     val d = if (up) 1f else -1f

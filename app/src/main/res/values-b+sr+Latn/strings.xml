@@ -34,6 +34,30 @@
     <string name="tree_generations">Generacija: %1$d</string>
     <string name="tree_open_profile">Profil</string>
 
+    <!-- Connection between people -->
+    <string name="tree_connection">Veza</string>
+    <string name="tree_connection_show">Prikaži vezu</string>
+    <string name="tree_connection_close">Zatvori vezu</string>
+    <string name="tree_connection_add">Dodaj osobu</string>
+    <string name="tree_connection_pick">Dodaj u vezu</string>
+    <string name="tree_connection_hint">Dodaj još jednu osobu da vidiš kako su povezani.</string>
+    <string name="tree_connection_unconnected">Bez veze sa ostalima: %1$s</string>
+    <string name="tree_connection_remove">Ukloni: %1$s</string>
+    <string name="step_father">otac</string>
+    <string name="step_mother">majka</string>
+    <string name="step_parent">roditelj</string>
+    <string name="step_son">sin</string>
+    <string name="step_daughter">ćerka</string>
+    <string name="step_child">dete</string>
+    <string name="step_husband">muž</string>
+    <string name="step_wife">žena</string>
+    <string name="step_spouse">supružnik</string>
+    <string name="step_partner_m">partner</string>
+    <string name="step_partner_f">partnerka</string>
+    <string name="step_brother">brat</string>
+    <string name="step_sister">sestra</string>
+    <string name="step_sibling">brat ili sestra</string>
+
     <!-- Search -->
     <string name="search">Pretraga</string>
     <string name="search_hint">Ime ili prezime</string>
@@ -89,6 +113,7 @@
     <string name="person_set_home">Postavi kao kućnu osobu</string>
     <string name="person_is_home">Kućna osoba</string>
     <string name="person_show_in_tree">Prikaži u stablu</string>
+    <string name="person_connection">Veza sa…</string>
     <string name="person_delete">Obriši osobu</string>
     <string name="person_delete_confirm">Obrisati osobu %1$s? Brišu se i njeni događaji, beleške i veze sa rođacima.</string>
     <string name="person_born_as">rođ. %1$s</string>

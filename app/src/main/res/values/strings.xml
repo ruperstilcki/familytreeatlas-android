@@ -35,6 +35,30 @@
     <string name="tree_generations">Generations: %1$d</string>
     <string name="tree_open_profile">Profile</string>
 
+    <!-- Connection between people -->
+    <string name="tree_connection">Connection</string>
+    <string name="tree_connection_show">Show connection</string>
+    <string name="tree_connection_close">Close connection</string>
+    <string name="tree_connection_add">Add person</string>
+    <string name="tree_connection_pick">Add to the connection</string>
+    <string name="tree_connection_hint">Add another person to see how they are connected.</string>
+    <string name="tree_connection_unconnected">Not connected to the others: %1$s</string>
+    <string name="tree_connection_remove">Remove %1$s</string>
+    <string name="step_father">father</string>
+    <string name="step_mother">mother</string>
+    <string name="step_parent">parent</string>
+    <string name="step_son">son</string>
+    <string name="step_daughter">daughter</string>
+    <string name="step_child">child</string>
+    <string name="step_husband">husband</string>
+    <string name="step_wife">wife</string>
+    <string name="step_spouse">spouse</string>
+    <string name="step_partner_m">partner</string>
+    <string name="step_partner_f">partner</string>
+    <string name="step_brother">brother</string>
+    <string name="step_sister">sister</string>
+    <string name="step_sibling">sibling</string>
+
     <!-- Search -->
     <string name="search">Search</string>
     <string name="search_hint">Name or surname</string>
@@ -93,6 +117,7 @@
     <string name="person_set_home">Set as home person</string>
     <string name="person_is_home">Home person</string>
     <string name="person_show_in_tree">Show in tree</string>
+    <string name="person_connection">Connection with…</string>
     <string name="person_delete">Delete person</string>
     <string name="person_delete_confirm">Delete %1$s? Their events, notes and links to relatives are removed too.</string>
     <string name="person_born_as">born %1$s</string>

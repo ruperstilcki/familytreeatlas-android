@@ -215,6 +215,7 @@ Tačna šema biće u `spec/schema/` (faza 1). Polja sa vrednošću `null` ili po
 - **Prikaz stabla** sa zoom-om i pomeranjem i "kućnom" osobom kao fokusom. Režimi su preci, potomci i peščani sat (oba smera).
 - Profil osobe sa događajima, fotografijama i beleškama.
 - **Pretraga** po imenu. Ćirilica, latinica i oblik bez dijakritika se tretiraju isto.
+- **Veza između osoba.** Biraju se dve ili više osoba: pretragom, dugim pritiskom na osobu u stablu ili sa profila ("Veza sa…"). Odabrane osobe su čipovi. Umesto stabla se crta šema samo sa osobama na najkraćoj putanji između njih. Partner koji nije na putanji stoji zatamnjen pored para. Za dve osobe ispod čipova piše put, npr. "Marko › otac Petar › sestra Mara › ćerka Ana". Putanja ide preko roditelja, dece i partnera. Kumstvo se ne računa.
 - Fotografije iz galerije ili kamere.
 - Jezici interfejsa: engleski, srpski (latinica), srpski (ćirilica).
 
@@ -441,3 +442,6 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-12-04 | Beleška dobija opcioni datum, a ne pravi se novi tip događaja | Korisnik hoće kratku hroniku ("1937 – napravio kuću"), bez biranja tipa događaja i mesta |
 | 2026-12-04 | U GEDCOM-u se datum beleške piše ispred teksta i u `_FTA_DATE` | GEDCOM beleška nema datum. Drugi programi bi odbacili samo `_FTA_DATE`, pa bi se godina izgubila |
 | 2026-12-04 | `date` na belešci je dodat u format 1, bez podizanja `formatVersion` | Isto kao `graveHidden` i `associations` |
+| 2026-12-04 | Veza između osoba se crta kao posebna šema samo sa osobama na putanji, a ne zatamnjivanjem celog stabla | Prikaz stabla ne sadrži braću, rođake ni tazbinu, pa se većina putanja ne bi videla. Celo stablo je na telefonu preveliko |
+| 2026-12-04 | Kumstvo se ne računa u vezu između osoba | Odluka korisnika: veza je srodstvo i brak |
+| 2026-12-04 | Uz vezu se piše niz koraka (otac, sestra, ćerka), a ne naziv srodstva (stric, sestričina) | Nazivi srodstva u srpskom su poseban veći posao, pa ostaju za kasnije |
