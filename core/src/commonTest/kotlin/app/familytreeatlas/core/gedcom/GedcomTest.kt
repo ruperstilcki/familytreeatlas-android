@@ -189,6 +189,15 @@ class GedcomImportTest {
     }
 
     @Test
+    fun hiddenGraveSurvivesRoundTrip() {
+        val tree = sampleTree().let { t -> t.copy(persons = t.persons.map { if (it.id == "jelena") it.copy(graveHidden = true) else it }) }
+        val exported = GedcomExport.export(tree, "test", now = NOW)
+        assertEquals(1, exported.lines().count { it.trim() == "1 _FTA_GRAVE_HIDDEN Y" })
+        val back = GedcomImport.import(exported, "x", now = NOW).tree
+        assertEquals(listOf("jelena"), back.persons.filter { it.graveHidden }.map { it.id })
+    }
+
+    @Test
     fun appMadeTreeSurvivesRoundTrip() {
         val tree = sampleTree()
         val resolver = MediaResolver { path ->

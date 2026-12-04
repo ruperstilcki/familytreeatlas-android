@@ -5,7 +5,9 @@ import app.familytreeatlas.core.model.EventType.BURIAL
 import app.familytreeatlas.core.model.EventType.DEATH
 import app.familytreeatlas.core.model.EventType.RESIDENCE
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LivingTest {
@@ -55,5 +57,24 @@ class LivingTest {
     fun ignoresOtherOwnersAndDeletedEvents() {
         assertTrue(living(event("d", "someone-else", DEATH)))
         assertTrue(living(event("d", "p", DEATH).copy(deleted = true)))
+    }
+
+    @Test
+    fun markedLivingKeepsDeathAndBurialButDoesNotShowThem() {
+        val events = listOf(
+            event("b", "p", BIRTH, GenDate(year = 1960)),
+            event("d", "p", DEATH, GenDate(year = 2020)),
+            event("s", "p", BURIAL),
+        )
+        val marked = TreeIndex(TreeFile(tree = Tree("t", "T"), persons = listOf(person("p", living = true)), events = events))
+        assertNull(marked.death("p"))
+        assertNull(marked.burial("p"))
+        assertEquals(listOf("b"), marked.shownEvents("p").map { it.id })
+        assertEquals(3, marked.events("p").size)
+
+        val unmarked = TreeIndex(TreeFile(tree = Tree("t", "T"), persons = listOf(person("p")), events = events))
+        assertEquals("d", unmarked.death("p")?.id)
+        assertEquals("s", unmarked.burial("p")?.id)
+        assertEquals(3, unmarked.shownEvents("p").size)
     }
 }

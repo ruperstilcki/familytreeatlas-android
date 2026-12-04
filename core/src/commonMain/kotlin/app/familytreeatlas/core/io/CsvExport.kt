@@ -1,5 +1,6 @@
 package app.familytreeatlas.core.io
 
+import app.familytreeatlas.core.model.Event
 import app.familytreeatlas.core.model.GenDate
 import app.familytreeatlas.core.model.Place
 import app.familytreeatlas.core.model.Sex
@@ -18,7 +19,8 @@ data class CsvHeaders(
 
 /**
  * A table of persons for spreadsheets (SPEC §8): one row per living record, RFC 4180 quoting,
- * CRLF line ends. Dates and places are formatted by the caller in the user's language.
+ * CRLF line ends. Dates and places are formatted by the caller in the user's language, and
+ * [persons]' `placeShown` leaves out places the user does not show (a hidden grave, SPEC §5.2).
  */
 object CsvExport {
     const val COLUMNS = 13
@@ -29,8 +31,10 @@ object CsvExport {
         sex: (Sex) -> String,
         date: (GenDate?) -> String,
         place: (Place?) -> String,
+        placeShown: (Event) -> Boolean = { true },
     ): String {
         val index = TreeIndex(tree)
+        fun placeOf(e: Event?) = place(e?.takeIf(placeShown)?.placeId?.let { index.places[it] })
         val rows = mutableListOf(headers.all())
         for (p in tree.persons) {
             if (p.deleted) continue
@@ -40,8 +44,8 @@ object CsvExport {
             val partners = index.familiesAsPartner(p.id).mapNotNull { index.spouse(it, p.id)?.fullName }
             rows += listOf(
                 p.id, p.givenNames.orEmpty(), p.surname.orEmpty(), p.birthSurname.orEmpty(), p.nickname.orEmpty(), sex(p.sex),
-                date(birth?.date), place(birth?.placeId?.let { index.places[it] }),
-                date(death?.date), place(death?.placeId?.let { index.places[it] }),
+                date(birth?.date), placeOf(birth),
+                date(death?.date), placeOf(death),
                 parent1?.fullName.orEmpty(), parent2?.fullName.orEmpty(), partners.joinToString("; "),
             )
         }

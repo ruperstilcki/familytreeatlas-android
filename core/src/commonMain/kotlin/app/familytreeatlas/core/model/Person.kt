@@ -33,6 +33,11 @@ data class Person(
     val sex: Sex = Sex.U,
     /** Set by the user. `null` means decided automatically, see [isLiving]. */
     val living: Boolean? = null,
+    /**
+     * The user turned the grave location off for this person: the burial place (the grave) stays
+     * stored but is not shown (SPEC §5.2).
+     */
+    val graveHidden: Boolean = false,
     /** [Media] record shown as the person's photo. */
     val primaryPhotoId: String? = null,
     /** Kept from an imported GEDCOM file. */

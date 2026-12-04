@@ -80,8 +80,21 @@ class TreeIndex(val file: TreeFile) {
     /** Birth, or baptism when birth is not known. Main facts come before alternatives. */
     fun birth(personId: String): Event? = mainEvent(personId, EventType.BIRTH) ?: mainEvent(personId, EventType.BAPTISM)
 
-    /** Death, or burial when death is not known. */
-    fun death(personId: String): Event? = mainEvent(personId, EventType.DEATH) ?: mainEvent(personId, EventType.BURIAL)
+    /**
+     * Death, or burial when death is not known. None for a person the user marked as living:
+     * their death and burial stay stored, but are not shown (SPEC §5.2).
+     */
+    fun death(personId: String): Event? =
+        if (markedLiving(personId)) null else mainEvent(personId, EventType.DEATH) ?: mainEvent(personId, EventType.BURIAL)
+
+    /** Burial: the grave is its place (SPEC §5.2). None for a person marked as living, as [death]. */
+    fun burial(personId: String): Event? = if (markedLiving(personId)) null else mainEvent(personId, EventType.BURIAL)
+
+    /** The person's events as shown: without death and burial when the user marked the person as living. */
+    fun shownEvents(personId: String): List<Event> =
+        if (markedLiving(personId)) events(personId).filter { it.type != EventType.DEATH && it.type != EventType.BURIAL } else events(personId)
+
+    private fun markedLiving(personId: String): Boolean = person(personId)?.living == true
 
     private fun mainEvent(ownerId: String, type: EventType): Event? =
         events(ownerId).filter { it.type == type }.let { list -> list.firstOrNull { !it.isAlternative } ?: list.firstOrNull() }

@@ -121,6 +121,7 @@ private class Exporter(
         p.birthSurname?.let { n.add("NAME", GedcomImport.formatName(p.givenNames, it)).add("TYPE", "maiden") }
         n.add("SEX", when (p.sex) { Sex.M -> "M"; Sex.F -> "F"; Sex.X -> "X"; Sex.U -> "U" })
         p.living?.let { n.add("_FTA_LIVING", if (it) "Y" else "N") }
+        if (p.graveHidden) n.add("_FTA_GRAVE_HIDDEN", "Y")
         eventsByOwner[p.id].orEmpty().forEach { event(n, it, GedcomTags.OTHER_PERSON) }
         links.filter { it.childId == p.id }.forEach { link ->
             val famc = n.add("FAMC", "@${familyX[link.familyId]}@")

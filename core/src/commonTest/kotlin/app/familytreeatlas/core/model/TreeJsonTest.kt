@@ -36,6 +36,15 @@ class TreeJsonTest {
         assertFalse("null" in json, json)
         assertFalse("\"deleted\"" in json, json)
         assertFalse("\"mergedFrom\"" in json, json)
+        assertFalse("\"graveHidden\"" in json, json)
+    }
+
+    @Test
+    fun keepsAHiddenGrave() {
+        val tree = TreeFile(tree = Tree("t", "T"), persons = listOf(person("p").copy(graveHidden = true)))
+        val json = TreeJson.encode(tree)
+        assertTrue("\"graveHidden\": true" in json, json)
+        assertEquals(tree, TreeJson.decode(json))
     }
 
     @Test

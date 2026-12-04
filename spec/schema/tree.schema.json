@@ -209,6 +209,11 @@
           "type": "boolean",
           "description": "Set by the user. Missing: decided by the rule in SPEC §5.2."
         },
+        "graveHidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "Grave location turned off for this person: the burial place stays stored but is not shown (SPEC §5.2)."
+        },
         "primaryPhotoId": {
           "$ref": "#/$defs/id"
         },

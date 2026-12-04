@@ -159,6 +159,7 @@ private class Importer(
         var nickname: String? = null
         var sex = Sex.U
         var living: Boolean? = null
+        var graveHidden = false
         var nameSeen = false
         val mediaIds = mutableListOf<String>()
 
@@ -181,6 +182,7 @@ private class Importer(
             }
             "SEX" -> sex = when (c.value?.trim()?.uppercase()) { "M" -> Sex.M; "F" -> Sex.F; "X" -> Sex.X; else -> Sex.U }
             "_FTA_LIVING" -> living = c.value?.trim() == "Y"
+            "_FTA_GRAVE_HIDDEN" -> graveHidden = c.value?.trim() == "Y"
             "_FTA_PHOTO" -> c.pointer?.let { primaryPhotoXref[id] = it }
             "NOTE", "SNOTE" -> note(id, c)?.let { notes += it } ?: run { extras += extra("", c) }
             "OBJE" -> {
@@ -200,7 +202,7 @@ private class Importer(
         persons += Person(
             id = id, createdAt = now, updatedAt = now, contributor = contributor,
             givenNames = given, surname = surname, birthSurname = birthSurname, nickname = nickname,
-            sex = sex, living = living,
+            sex = sex, living = living, graveHidden = graveHidden,
             gedcom = GedcomData(xref = n.xref, value = nameValue, extras = extras.canonical()),
         )
         mediaIds.forEach { mid -> tagMedia(mid, id) }
