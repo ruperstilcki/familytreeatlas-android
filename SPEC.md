@@ -134,7 +134,7 @@ Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez 
   - Uvek se čuva i originalni tekst (`text`). Datum koji ne može da se razume ima samo tekst.
 - **Place**: `name` (mesto), `municipality`, `district`, `country`, opciono `lat`/`lng`, istorijski nazivi (`historicalNames`).
 - **Media**: `fileName`, `mimeType`, `sha256`, `width`/`height`, `caption`, oznake osoba.
-- **Note**: tekst vezan za bilo koji zapis.
+- **Note**: tekst vezan za bilo koji zapis, sa opcionim datumom (`date`).
 - **Association** (kumstvo, GEDCOM `ASSO`): `ownerId`, `associateId` (kum) i `role` (kršteni ili venčani kum). Za krštenog kuma `ownerId` je kumče (osoba), a za venčanog kuma par (porodica).
 - **Source** (kasnije): izvor podatka (matična knjiga, popis, usmeno...).
 
@@ -168,6 +168,12 @@ Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez 
 - Kum je osoba u stablu: nova, ili neko ko je već unet (kumstvo se često nasleđuje).
 - Na profilu kuma piše i kome je kum (kumčad). Uklanjanje kumstva ne briše osobu, a brisanje osobe briše i njena kumstva.
 - Opcija "sakrij žive osobe" izbacuje kumstvo ako je kum ili kumče živa osoba.
+
+**Beleške:**
+
+- Beleška može da ima datum, ali ne mora. Datum se unosi kao kod događaja: samo godina ("1937"), "oko 1937" ili tačan dan.
+- Tako se beleže dešavanja koja nisu poseban događaj, npr. "1937 – napravio kuću" ili "1941 – preselio se u Beograd".
+- Na profilu su beleške lista sa tačkama. Prvo idu beleške sa datumom, po datumu, a za njima ostale, redom kojim su unete.
 
 **Lokacija groba** (opciono):
 
@@ -256,8 +262,9 @@ Tačna šema biće u `spec/schema/` (faza 1). Polja sa vrednošću `null` ili po
   - Uz svaki zapis se čuva `gedcom`: originalni `@xref@`, originalni tag kad se više tagova slika u jedan (`CHR`/`BAPM`), originalni tekst imena i mesta, i nepoznate podstrukture sa putanjom (`under`, npr. `NAME`, `PLAC`).
   - Celi nepoznati zapisi (`SOUR`, `REPO`, `SUBM`…) se čuvaju kao tekst u `gedcomRecords`.
   - Pri izvozu se originalni tekst koristi dok god znači isto što i podaci; ako je korisnik nešto promenio, piše se novo.
-- Naši tagovi: `_FTA_ID` (na svim zapisima, događajima, mestima, beleškama i vezama), `_FTA_TREE` (ID i naziv stabla, kućna osoba), `_FTA_TYPE` (vrsta zajednice), `_FTA_PEDI` (pastorče i nepoznato, kojih nema u 5.5.1), `_FTA_LIVING`, `_FTA_GRAVE_HIDDEN`, `_FTA_PHOTO`, `_FTA_ALT`, `_FTA_FILE`.
+- Naši tagovi: `_FTA_ID` (na svim zapisima, događajima, mestima, beleškama i vezama), `_FTA_TREE` (ID i naziv stabla, kućna osoba), `_FTA_TYPE` (vrsta zajednice), `_FTA_PEDI` (pastorče i nepoznato, kojih nema u 5.5.1), `_FTA_LIVING`, `_FTA_GRAVE_HIDDEN`, `_FTA_PHOTO`, `_FTA_ALT`, `_FTA_FILE`, `_FTA_DATE` (datum beleške).
 - `HEAD` se uvek piše iznova, pa se njegovi podaci iz drugih programa ne prenose.
+- **Datum beleške:** GEDCOM beleška nema datum. Zato se datum piše ispred teksta (`1 NOTE 1937: Napravio kuću`), da ga vide i drugi programi, i još jednom u `_FTA_DATE`. Pri uvozu se uz `_FTA_DATE` datum skida sa početka teksta.
 - **Kumovi** su `ASSO` sa `RELA`:
   - Kršteni kum ide pod kumčetov `INDI`, a venčani kum pod `FAM` para. GEDCOM 7 dozvoljava `ASSO` pod `FAM`, a 5.5.1 samo pod `INDI`.
   - `RELA` je originalni tekst iz uvezenog fajla ("Kuma"), a inače `Godfather`, `Godmother`, `Godparent` ili `Witness`.
@@ -335,6 +342,7 @@ Za svako polje koje se razlikuje korisnik bira **moje**, **njegovo** ili **oba**
 - **Porodice** se ne dupliraju: porodica sa istim partnerima je ista, a porodica sa jednim roditeljem je ista kao moja ako imaju zajedničko dete (prazno mesto partnera se popuni).
 - **Mesta** se prepoznaju po imenu bez obzira na pismo i dijakritike, fotografije po sha256.
 - **Kumstva** se prenose kad su u mom stablu i kum i kumče (ili par). Isto kumstvo se ne duplira.
+- **Beleške** se ne dupliraju: ista beleška ima isti tekst i isti datum. Isti tekst sa drugim datumom je nova beleška.
 
 ## 10. Povezivanje sa drugim korisnicima
 
@@ -430,3 +438,6 @@ DNK analiza, pretraga arhiva i matičnih knjiga, AI funkcije, nativna iOS aplika
 | 2026-12-04 | Braća i sestre se izvode iz porodica, bez novog zapisa. Za polubrata bez zajedničkog roditelja pravi se roditelj bez imena | Model i GEDCOM već tako rade, pa uvoz, izvoz i spajanje ostaju isti. Bez roditelja polubrat ne bi mogao da se razlikuje od brata |
 | 2026-12-04 | Kum je zapis `Association` (GEDCOM `ASSO`) koji pokazuje na osobu u stablu, a ne samo upisano ime | Kum je često već u stablu (kumstvo se nasleđuje), a veza vodi do njegovog profila |
 | 2026-12-04 | `associations` je dodat u format 1, bez podizanja `formatVersion` | Isto kao `graveHidden`: aplikacija još nije javno objavljena |
+| 2026-12-04 | Beleška dobija opcioni datum, a ne pravi se novi tip događaja | Korisnik hoće kratku hroniku ("1937 – napravio kuću"), bez biranja tipa događaja i mesta |
+| 2026-12-04 | U GEDCOM-u se datum beleške piše ispred teksta i u `_FTA_DATE` | GEDCOM beleška nema datum. Drugi programi bi odbacili samo `_FTA_DATE`, pa bi se godina izgubila |
+| 2026-12-04 | `date` na belešci je dodat u format 1, bez podizanja `formatVersion` | Isto kao `graveHidden` i `associations` |

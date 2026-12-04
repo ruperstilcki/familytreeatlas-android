@@ -209,6 +209,8 @@
     <string name="note_add">Add note</string>
     <string name="note_edit">Edit note</string>
     <string name="note_hint">Note</string>
+    <string name="note_date">Date (optional)</string>
+    <string name="note_placeholder">e.g. Built the house, moved to Belgrade</string>
 
     <!-- Import and export -->
     <string name="import_tree">Import</string>

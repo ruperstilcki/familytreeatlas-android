@@ -47,8 +47,8 @@ class TreeEditor(
         Place(id = newId(), createdAt = t, updatedAt = t, contributor = contributor, name = name.trim())
     }
 
-    fun note(ownerId: String, text: String): Note = now().let { t ->
-        Note(id = newId(), createdAt = t, updatedAt = t, contributor = contributor, ownerId = ownerId, text = text.trim())
+    fun note(ownerId: String, text: String, date: GenDate? = null): Note = now().let { t ->
+        Note(id = newId(), createdAt = t, updatedAt = t, contributor = contributor, ownerId = ownerId, text = text.trim(), date = date)
     }
 
     fun media(fileName: String, mimeType: String, sha256: String, width: Int?, height: Int?, personIds: List<String>): Media =

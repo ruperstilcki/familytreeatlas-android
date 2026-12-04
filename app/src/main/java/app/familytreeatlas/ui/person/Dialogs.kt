@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.familytreeatlas.R
@@ -120,16 +121,29 @@ fun FamilyDialog(
     )
 }
 
+/**
+ * Add or edit a note. The date is optional: with one, the note is something that happened then
+ * ("1937", "oko 1937", "12.5.1941" – "Napravio kuću").
+ */
 @Composable
-fun NoteDialog(note: Note?, onSave: (String) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
+fun NoteDialog(note: Note?, labels: Labels, onSave: (text: String, date: GenDate?) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(note?.text.orEmpty()) }
+    val date = remember { DateFieldState(note?.date, labels) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (note == null) R.string.note_add else R.string.note_edit)) },
         text = {
-            OutlinedTextField(text, { text = it }, label = { Text(stringResource(R.string.note_hint)) }, minLines = 4, modifier = Modifier.fillMaxWidth())
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                DateField(stringResource(R.string.note_date), date, Modifier.testTag("noteDate"))
+                OutlinedTextField(
+                    text, { text = it },
+                    label = { Text(stringResource(R.string.note_hint)) },
+                    placeholder = { Text(stringResource(R.string.note_placeholder)) },
+                    minLines = 4, modifier = Modifier.fillMaxWidth().testTag("noteText"),
+                )
+            }
         },
-        confirmButton = { TextButton(onClick = { onSave(text); onDismiss() }) { Text(stringResource(R.string.save)) } },
+        confirmButton = { TextButton(onClick = { onSave(text, date.date); onDismiss() }) { Text(stringResource(R.string.save)) } },
         dismissButton = {
             if (onDelete != null) TextButton(onClick = { onDelete(); onDismiss() }) { Text(stringResource(R.string.delete)) }
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }

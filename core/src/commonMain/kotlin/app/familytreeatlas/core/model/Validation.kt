@@ -109,7 +109,10 @@ private class Validator(private val file: TreeFile) {
             m.personIds.forEach { ref(m.id, "personIds", it, "person") { r -> r is Person } }
         }
 
-        file.notes.live().forEach { n -> ref(n.id, "ownerId", n.ownerId, "record") { true } }
+        file.notes.live().forEach { n ->
+            ref(n.id, "ownerId", n.ownerId, "record") { true }
+            n.date?.problems()?.forEach { issue(n.id, "date", IssueCode.INVALID_DATE, it) }
+        }
 
         file.associations.live().forEach { a ->
             when (a.role) {

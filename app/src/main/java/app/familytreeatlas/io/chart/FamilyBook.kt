@@ -130,7 +130,13 @@ class FamilyBook(private val res: Resources, private val labels: Labels) {
                         writer.paragraph(line, bodyPaint, gapAfter = if (note == null) 1f else 0f, indent = 12f, keepWithNext = note != null)
                         note?.let { writer.paragraph(it, calendarPaint, gapAfter = 1f, indent = 12f) }
                     }
-                    index.notes(id).forEach { writer.paragraph(it.text, notePaint, gapAfter = 1f, indent = 12f) }
+                    // Dated notes first, as on the profile: "1937 – Napravio kuću".
+                    index.notes(id).forEach { n ->
+                        val date = labels.date(n.date)
+                        val note = labels.calendarNote(n.date)
+                        writer.paragraph(if (date.isEmpty()) n.text else "$date – ${n.text}", notePaint, gapAfter = if (note == null) 1f else 0f, indent = 12f, keepWithNext = note != null)
+                        note?.let { writer.paragraph(it, calendarPaint, gapAfter = 1f, indent = 12f) }
+                    }
                     writer.space(10f)
                 }
             }

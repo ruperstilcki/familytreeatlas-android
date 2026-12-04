@@ -52,6 +52,8 @@
   - Braća su deca iste porodice, a kum je zapis `Association` (GEDCOM `ASSO`). Proverava `SiblingsAndGodparentsTest`.
 - [x] Profil osobe: događaji, fotografije, beleške
   - Fotografije iz galerije ili kamere, čuvaju se kao `media/<sha256>.<ext>`.
+- [x] Beleške sa datumom koji nije obavezan, kao hronika na profilu (4. 12. 2026, SPEC §5.2)
+  - U GEDCOM-u datum ide ispred teksta i u `_FTA_DATE`. Proverava `DatedNotesTest`.
 - [x] Raspored stabla u `core` (preci, potomci, peščani sat)
 - [x] Prikaz stabla u Compose-u: zoom, pomeranje, kućna osoba
   - Dodir na osobu je postavlja u centar, dodir na centralnu otvara profil. Broj generacija 1–10.

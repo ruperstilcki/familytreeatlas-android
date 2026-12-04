@@ -21,7 +21,8 @@ class TreeIndex(val file: TreeFile) {
         linksByFamily.values.flatten().groupBy { it.childId }
     private val eventsByOwner: Map<String, List<Event>> =
         file.events.live().groupBy { it.ownerId }.mapValues { (_, list) -> list.sortedWith(EVENT_ORDER) }
-    private val notesByOwner: Map<String, List<Note>> = file.notes.live().groupBy { it.ownerId }
+    private val notesByOwner: Map<String, List<Note>> =
+        file.notes.live().groupBy { it.ownerId }.mapValues { (_, list) -> list.sortedWith(NOTE_ORDER) }
     private val mediaByPerson: Map<String, List<Media>> = buildMap<String, MutableList<Media>> {
         for (m in media.values) m.personIds.distinct().forEach { getOrPut(it) { mutableListOf() } += m }
     }
@@ -126,6 +127,7 @@ class TreeIndex(val file: TreeFile) {
     /** Events of a person or family, in date order (undated last). */
     fun events(ownerId: String): List<Event> = eventsByOwner[ownerId].orEmpty()
 
+    /** Notes of a record: dated ones in date order, then the others in the order they were added. */
     fun notes(ownerId: String): List<Note> = notesByOwner[ownerId].orEmpty()
 
     /** Photos where the person is tagged, with the primary photo first. */
@@ -173,6 +175,8 @@ class TreeIndex(val file: TreeFile) {
         val EVENT_ORDER: Comparator<Event> = compareBy<Event, Int?>(nullsLast()) { it.date?.sortKey }
             .thenBy { it.type.ordinal }
             .thenBy { it.isAlternative }
+
+        val NOTE_ORDER: Comparator<Note> = compareBy(nullsLast()) { it.date?.sortKey }
     }
 }
 

@@ -197,6 +197,28 @@ class MergeSessionTest {
     }
 
     @Test
+    fun noteOnAnotherDateIsAnotherNote() {
+        val a = Builder("A", "a")
+        val m = a.person("Milan", "Petrović", Sex.M, 1880)
+        a.save(listOf(a.editor.note(m.id, "Preselio se.", GenDate(year = 1937)), a.editor.note(m.id, "Voleo je da peva.")))
+        val b = Builder("B", "b")
+        val t = b.person("Milan", "Petrović", Sex.M, 1880)
+        b.save(
+            listOf(
+                b.editor.note(t.id, "Preselio se.", GenDate(year = 1937, text = "1937")),
+                b.editor.note(t.id, "Preselio  se.", GenDate(year = 1950)),
+                b.editor.note(t.id, "Voleo je da peva."),
+            ),
+        )
+        val s = MergeSession(a.tree, b.tree, "a")
+        s.accept(t.id, m.id)
+        val result = s.apply()
+        assertEquals(1, result.report.notesAdded)
+        val merged = a.tree.withRecords(result.records)
+        assertEquals(listOf(1937, 1950, null), TreeIndex(merged).notes(m.id).map { it.date?.year })
+    }
+
+    @Test
     fun undoRestoresTheTree() {
         val a = Builder("A", "a")
         val m = a.person("Milan", "Petrović", Sex.M, 1880)

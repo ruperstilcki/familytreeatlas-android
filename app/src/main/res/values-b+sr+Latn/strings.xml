@@ -200,6 +200,8 @@
     <string name="note_add">Dodaj belešku</string>
     <string name="note_edit">Izmena beleške</string>
     <string name="note_hint">Beleška</string>
+    <string name="note_date">Datum (nije obavezan)</string>
+    <string name="note_placeholder">npr. Napravio kuću, preselio se u Beograd</string>
 
     <!-- Import and export -->
     <string name="import_tree">Uvezi</string>

@@ -87,12 +87,14 @@ class PersonViewModel(
     /** Makes a person already in the tree a kum of [ownerId] (this person, or one of their couples). */
     fun addKum(ownerId: String, kumId: String, role: AssociationRole) = edit { editor, _ -> editor.linkAssociation(ownerId, kumId, role) }
 
-    fun saveNote(existing: Note?, text: String) = edit { editor, _ ->
+    /** Saves a note from the note dialog; [date] is optional (SPEC §5.1). Clearing the text deletes the note. */
+    fun saveNote(existing: Note?, text: String, date: GenDate?) = edit { editor, _ ->
         when {
             text.isBlank() && existing != null -> listOf(editor.deleted(existing))
             text.isBlank() -> emptyList()
-            existing == null -> listOf(editor.note(personId, text))
-            else -> listOf(editor.touch(existing.copy(text = text.trim())))
+            existing == null -> listOf(editor.note(personId, text, date))
+            existing.text == text.trim() && existing.date == date -> emptyList()
+            else -> listOf(editor.touch(existing.copy(text = text.trim(), date = date)))
         }
     }
 

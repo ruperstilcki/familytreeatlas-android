@@ -55,6 +55,9 @@ internal object GedcomTags {
         }
     }
 
+    /** Text of an exported note with a date (`_FTA_DATE`): the date goes in front, for other programs. */
+    fun datedNoteText(date: String, text: String): String = "$date: $text"
+
     /** `RELA` written for a kum whose original text is not known. */
     fun relaFor(role: AssociationRole, kumSex: Sex?): String = when (role) {
         AssociationRole.GODPARENT -> when (kumSex) {

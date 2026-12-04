@@ -95,8 +95,11 @@ class ValidationTest {
 
     @Test
     fun invalidDate() {
-        val tree = base.copy(events = listOf(event("b", "milan", EventType.BIRTH, GenDate(year = 1890, month = 2, day = 30))))
-        assertEquals(listOf(Triple("b", "date", INVALID_DATE)), issues(tree))
+        val tree = base.copy(
+            events = listOf(event("b", "milan", EventType.BIRTH, GenDate(year = 1890, month = 2, day = 30))),
+            notes = base.notes.map { it.copy(date = GenDate(year = 1937, month = 13)) },
+        )
+        assertEquals(listOf(Triple("b", "date", INVALID_DATE), Triple("note", "date", INVALID_DATE)), issues(tree))
     }
 
     @Test

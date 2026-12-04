@@ -426,24 +426,30 @@ private class Importer(
         return s.substring(1).toDoubleOrNull()?.times(sign)
     }
 
-    /** Inline note, or a pointer to a shared `NOTE`/`SNOTE` record, as a note of [ownerId]. */
+    /**
+     * Inline note, or a pointer to a shared `NOTE`/`SNOTE` record, as a note of [ownerId]. A
+     * note's date is in `_FTA_DATE` and, as export writes it, also in front of the text.
+     */
     private fun note(ownerId: String, n: GedcomNode): Note? {
         val pointer = n.pointer
-        val text: String
+        var text: String
         val extras = mutableListOf<GedcomExtra>()
         if (pointer != null) {
             val record = byXref[pointer] ?: return null
             text = record.value.orEmpty()
             // A shared note with more than text (sources, IDs) is also kept whole.
             if (record.children.isEmpty()) usedRecords += pointer
-            n.children.forEach { extras += extra("", it) }
+            n.children.filter { it.tag != "_FTA_DATE" }.forEach { extras += extra("", it) }
         } else {
             text = n.value.orEmpty()
-            n.children.filter { it.tag != "_FTA_ID" }.forEach { extras += extra("", it) }
+            n.children.filter { it.tag != "_FTA_ID" && it.tag != "_FTA_DATE" }.forEach { extras += extra("", it) }
         }
+        val dateText = n.valueOf("_FTA_DATE")?.trim()?.ifEmpty { null }
+        dateText?.let { text = text.removePrefix(GedcomTags.datedNoteText(it, "")) }
         return Note(
             id = n.valueOf("_FTA_ID") ?: newId(), createdAt = now, updatedAt = now, contributor = contributor,
-            ownerId = ownerId, text = text, gedcom = if (extras.isEmpty()) null else GedcomData(extras = extras.canonical()),
+            ownerId = ownerId, text = text, date = dateText?.let { GedcomDates.parse(it) },
+            gedcom = if (extras.isEmpty()) null else GedcomData(extras = extras.canonical()),
         )
     }
 

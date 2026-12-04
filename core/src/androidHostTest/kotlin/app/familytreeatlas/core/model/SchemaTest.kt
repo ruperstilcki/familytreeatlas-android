@@ -37,6 +37,7 @@ class SchemaTest {
                 municipality = "Topola", district = "Šumadijski", historicalNames = listOf("Topola (stara)"),
             ),
             media = base.media.map { it.copy(caption = "Milan, 1920.") },
+            notes = base.notes.map { it.copy(date = GenDate(DateQualifier.ABOUT, year = 1937, text = "oko 1937")) },
             associations = base.associations + association("a2", "x", "petar").copy(
                 deleted = true,
                 gedcom = GedcomData(value = "Kuma", extras = listOf(GedcomExtra(lines = "0 NOTE na krštenju"))),

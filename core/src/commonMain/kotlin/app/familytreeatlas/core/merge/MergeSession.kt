@@ -569,9 +569,11 @@ class MergeSession(
             for (n in theirs.notes) {
                 if (n.deleted || n.id in deletedHere) continue
                 val owner = personMap[n.ownerId] ?: familyMap[n.ownerId] ?: eventMap[n.ownerId] ?: continue
+                // The same text on another date is another note ("moved" in 1937 and in 1950).
                 val text = n.text.trim().replace(Regex("\\s+"), " ")
+                val date = n.date?.copy(text = null)
                 val existing = my.notes(owner) + out.values.filterIsInstance<Note>().filter { it.ownerId == owner }
-                if (existing.any { it.text.trim().replace(Regex("\\s+"), " ") == text }) continue
+                if (existing.any { it.text.trim().replace(Regex("\\s+"), " ") == text && it.date?.copy(text = null) == date }) continue
                 put(n.copy(id = freshId(n.id), ownerId = owner))
                 report = report.copy(notesAdded = report.notesAdded + 1)
             }

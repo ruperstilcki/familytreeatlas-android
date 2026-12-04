@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,6 +58,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.navigation.toRoute
 import app.familytreeatlas.R
@@ -74,6 +79,7 @@ import app.familytreeatlas.core.model.Sex
 import app.familytreeatlas.ui.EditPersonRoute
 import app.familytreeatlas.ui.PersonRoute
 import app.familytreeatlas.ui.appViewModel
+import app.familytreeatlas.ui.common.CalendarNote
 import app.familytreeatlas.ui.common.ConfirmDialog
 import app.familytreeatlas.ui.common.DatedText
 import app.familytreeatlas.ui.common.Labels
@@ -310,9 +316,7 @@ fun PersonScreen(
 
             // Notes
             item { SectionTitle(stringResource(R.string.notes)) }
-            items(index.notes(person.id), key = { "note-${it.id}" }) { n ->
-                ListItem(headlineContent = { Text(n.text) }, modifier = Modifier.clickable { editingNote = n })
-            }
+            items(index.notes(person.id), key = { "note-${it.id}" }) { n -> NoteRow(n, labels, onClick = { editingNote = n }) }
             item { TextButton(onClick = { addingNote = true }, modifier = Modifier.padding(horizontal = 8.dp)) { Icon(Icons.Default.Add, null); Text(stringResource(R.string.note_add)) } }
             item { Box(Modifier.padding(32.dp)) }
         }
@@ -330,7 +334,7 @@ fun PersonScreen(
         }
         if (addingNote || editingNote != null) {
             val n = editingNote
-            NoteDialog(n, onSave = { vm.saveNote(n, it) }, onDelete = n?.let { { vm.deleteRecord(it) } }, onDismiss = { addingNote = false; editingNote = null })
+            NoteDialog(n, labels, onSave = { text, date -> vm.saveNote(n, text, date) }, onDelete = n?.let { { vm.deleteRecord(it) } }, onDismiss = { addingNote = false; editingNote = null })
         }
         editingFamily?.let { f ->
             val marriage = index.events(f.id).firstOrNull { it.type == EventType.MARRIAGE }
@@ -422,6 +426,28 @@ fun PersonScreen(
                 onConfirm = { vm.delete(onBack) },
                 onDismiss = { deleting = false },
             )
+        }
+    }
+}
+
+/** A note as a bullet; one with a date starts with it, so the notes read as a chronicle ("1937 – Napravio kuću"). */
+@Composable
+private fun NoteRow(note: Note, labels: Labels, onClick: () -> Unit) {
+    val date = labels.date(note.date)
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text("•", Modifier.padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column {
+            Text(
+                buildAnnotatedString {
+                    if (date.isNotEmpty()) {
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(date) }
+                        append(" – ")
+                    }
+                    append(note.text)
+                },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            labels.calendarNote(note.date)?.let { CalendarNote(it) }
         }
     }
 }

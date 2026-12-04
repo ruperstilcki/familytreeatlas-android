@@ -86,6 +86,25 @@ class TreeEditorTest {
     }
 
     @Test
+    fun notesWithDatesReadAsAChronicle() {
+        val me = add("Milan", Sex.M)
+        apply(
+            listOf(
+                editor.note(me.id, "Voleo je da peva."),
+                editor.note(me.id, "Preselio se u Beograd.", GenDate(year = 1941, month = 5, day = 12)),
+                editor.note(me.id, "Napravio kuću.", GenDate(DateQualifier.ABOUT, year = 1937)),
+                editor.note(me.id, "Pričao o ratu."),
+            ),
+        )
+        // Dated notes in date order, then the others as they were added.
+        assertEquals(
+            listOf("Napravio kuću.", "Preselio se u Beograd.", "Voleo je da peva.", "Pričao o ratu."),
+            index.notes(me.id).map { it.text },
+        )
+        assertEquals(emptyList(), validate(tree))
+    }
+
+    @Test
     fun deletePersonCleansUp() {
         val me = add("Ana", Sex.F)
         val dad = parent(me.id, "Milan", Sex.M)

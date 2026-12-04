@@ -507,6 +507,10 @@
         "text": {
           "type": "string"
         },
+        "date": {
+          "$ref": "#/$defs/genDate",
+          "description": "When it happened, if known (e.g. 1937: built the house). Optional."
+        },
         "gedcom": {
           "$ref": "#/$defs/gedcomData"
         }

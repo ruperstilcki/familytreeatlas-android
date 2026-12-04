@@ -3,6 +3,8 @@ package app.familytreeatlas.core.gedcom
 import app.familytreeatlas.core.model.DateCalendar
 import app.familytreeatlas.core.model.EventType
 import app.familytreeatlas.core.model.FamilyType
+import app.familytreeatlas.core.model.GenDate
+import app.familytreeatlas.core.model.Note
 import app.familytreeatlas.core.model.Pedigree
 import app.familytreeatlas.core.model.Sex
 import app.familytreeatlas.core.model.TreeFile
@@ -198,6 +200,28 @@ class GedcomImportTest {
     }
 
     @Test
+    fun datedNoteShowsItsDateInOtherPrograms() {
+        val house = Note(id = "house", createdAt = NOW, updatedAt = NOW, ownerId = "milan", text = "Napravio kuću.\nU Topoli.", date = GenDate(year = 1937))
+        val moved = house.copy(id = "moved", text = "Preselio se.", date = GenDate(year = 1912, month = 5, day = 6, calendar = DateCalendar.JULIAN))
+        val tree = sampleTree().let { it.copy(notes = it.notes + house + moved) }
+        val exported = GedcomExport.export(tree, "test", now = NOW)
+        // GEDCOM notes have no date: it goes in front of the text, and _FTA_DATE takes it off again.
+        assertTrue("1 NOTE 1937: Napravio kuću.\r\n2 CONT U Topoli.\r\n2 _FTA_ID house\r\n2 _FTA_DATE 1937\r\n" in exported, exported)
+        assertTrue("1 NOTE @#DJULIAN@ 6 MAY 1912: Preselio se.\r\n2 _FTA_ID moved\r\n2 _FTA_DATE @#DJULIAN@ 6 MAY 1912\r\n" in exported, exported)
+        assertTrue("1 NOTE Iz priče deda-Petra.\r\n2 _FTA_ID note\r\n" in exported, exported)
+
+        val back = GedcomImport.import(exported, "x", now = NOW).tree
+        assertEquals(tree.notes.map { it.copy(date = it.date?.copy(text = null)) }, back.notes.map { it.copy(date = it.date?.copy(text = null)) })
+        fun noteLines(ged: String) = ged.lines().filter { it.startsWith("1 NOTE") || it.startsWith("2 CONT") || it.startsWith("2 _FTA_DATE") }
+        assertEquals(noteLines(exported), noteLines(GedcomExport.export(back, "test", now = NOW)), "the date is not written twice")
+
+        // Text changed in another program: the date stays, the text is kept as it is.
+        val edited = GedcomImport.import(exported.replace("1 NOTE 1937: Napravio", "1 NOTE Godine 1937. napravio"), "x", now = NOW).tree
+        val note = edited.notes.single { it.id == "house" }
+        assertEquals("Godine 1937. napravio kuću.\nU Topoli." to 1937, note.text to note.date?.year)
+    }
+
+    @Test
     fun appMadeTreeSurvivesRoundTrip() {
         val tree = sampleTree()
         val resolver = MediaResolver { path ->
@@ -214,7 +238,7 @@ class GedcomImportTest {
             events = events.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null, date = it.date?.copy(text = null)) }.sortedBy { it.id },
             places = places.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null) }.sortedBy { it.id },
             media = media.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null) }.sortedBy { it.id },
-            notes = notes.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null) }.sortedBy { it.id },
+            notes = notes.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null, date = it.date?.copy(text = null)) }.sortedBy { it.id },
             associations = associations.map { it.copy(createdAt = "", updatedAt = "", contributor = null, gedcom = null) }.sortedBy { it.id },
             contributors = emptyList(),
         )

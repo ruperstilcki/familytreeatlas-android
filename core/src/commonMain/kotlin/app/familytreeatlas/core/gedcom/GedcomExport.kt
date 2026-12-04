@@ -213,10 +213,17 @@ private class Exporter(
         }
     }
 
+    /**
+     * GEDCOM notes have no date, so a note's date is written twice: in front of the text, which
+     * other programs show ("1937: Built the house"), and as `_FTA_DATE`, by which import takes
+     * it off the text again.
+     */
     private fun notes(parent: Node, ownerId: String) {
         notesByOwner[ownerId].orEmpty().forEach { note ->
-            val n = parent.add("NOTE", note.text)
+            val date = note.date?.let { GedcomDates.format(it) }
+            val n = parent.add("NOTE", date?.let { GedcomTags.datedNoteText(it, note.text) } ?: note.text)
             n.add("_FTA_ID", note.id)
+            date?.let { n.add("_FTA_DATE", it) }
             attach(n, note.gedcom?.extras)
         }
     }
