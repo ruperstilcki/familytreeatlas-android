@@ -1,5 +1,6 @@
-# Every push to main that changes the app builds a signed app bundle and sends it to the Play
-# Console "Internal testing" track. Promote it to closed testing / production in the Play Console.
+# Every push to main that changes the app builds a signed app bundle and sends it to Google Play,
+# to the track in the PLAY_TRACK variable (now alpha: "Closed testing - Alpha", where the testers
+# are). Each closed testing release goes to Google for review before testers get it.
 # Setup and the secrets are described in store/PLAY.md, step 8.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
@@ -10,7 +11,7 @@
 #   PLAY_SERVICE_ACCOUNT_JSON service account key with release access to the app
 #                             (while it is missing, the bundle is built but not sent to Play)
 # Repository variables (optional):
-#   PLAY_TRACK                internal (default), alpha (closed testing), production
+#   PLAY_TRACK                alpha (closed testing, set now), internal (default), production
 #   PLAY_RELEASE_STATUS       completed (default); draft while the app was never published
 name: Release to Google Play
 
@@ -113,7 +114,7 @@ jobs:
           packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
           releaseName: ${{ env.VERSION_NAME }} (${{ env.VERSION_CODE }})
-          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          tracks: ${{ vars.PLAY_TRACK || 'internal' }}
           status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
           whatsNewDirectory: store/whatsnew
 

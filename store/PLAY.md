@@ -164,41 +164,40 @@ Svaki `git push` na `main` koji menja aplikaciju (`app/`, `core/`, Gradle fajlov
 
 1. testovi (`:core:check`, `:app:testDebugUnitTest`),
 2. AAB potpisan upload ključem,
-3. slanje na **Internal testing**. Tu nema Google-ovog pregleda, pa verzija stiže za par minuta.
+3. slanje na traku iz GitHub promenljive `PLAY_TRACK`. Sada je to `alpha`, tj. **Closed testing – Alpha**, gde su testeri.
 
-Tok se prati na GitHub-u, kartica **Actions**. AAB ostaje sačuvan i tamo (artifact, 90 dana).
+Tok se prati na GitHub-u, kartica **Actions**. AAB ostaje sačuvan i tamo (artifact, 90 dana). Push koji menja samo dokumentaciju ili web ne pravi novu verziju.
 
 ### Verzija
 
 - `versionCode` je broj commit-a na `main` (`git rev-list --count HEAD`). Svaki push ima veći broj, pa se ne menja ručno.
 - `versionName` (`0.1.0`) menjate ručno u `app/build.gradle.kts`, kad hoćete novu oznaku.
 - Lokalni build ima `versionCode` 1. Takav AAB služi samo za prvo, ručno slanje (korak 6).
-- „What's new“ je u `whatsnew/whatsnew-en-US` i `whatsnew/whatsnew-sr` (do 500 znakova). Promenite tekst pre push-a kad verzija donosi nešto novo.
+- „What's new“ je u `whatsnew/whatsnew-en-US` i `whatsnew/whatsnew-sr` (do 500 znakova). Testeri ga vide uz svaki update, pa promenite tekst pre push-a kad verzija donosi nešto novo.
 
-### Jednom: ključ za Play
+### Jednom: ključ za Play (urađeno)
 
-Tajne za potpisivanje (`SIGNING_*`) su već postavljene. Fali samo ključ kojim GitHub sme da šalje na Play. Dok ga nema, workflow napravi AAB, ali ga ne šalje (žuto upozorenje u Actions).
+GitHub tajne su postavljene: `SIGNING_*` (upload ključ) i `PLAY_SERVICE_ACCOUNT_JSON` (ključ service account-a kojim GitHub šalje na Play). Bez ovog drugog workflow napravi AAB, ali ga ne šalje (žuto upozorenje u Actions). Ako ključ treba zameniti:
 
 1. Prva verzija mora ručno (korak 6). Google ne dozvoljava da prvi AAB stigne preko API-ja.
-2. Service account:
-   - https://console.cloud.google.com › napravite projekat (bilo koje ime).
-   - APIs & Services › Library › uključite **Google Play Android Developer API**.
-   - IAM & Admin › Service Accounts › **Create service account** (bez uloga) › Keys › Add key › **JSON**. Fajl čuvajte van projekta; ne ide u git.
-3. Play Console › **Users and permissions** › Invite new users › mejl service account-a (`…@….iam.gserviceaccount.com`) › App permissions › Family Tree Atlas › **Release apps to testing tracks** › Invite user.
-4. Ključ u GitHub, pa JSON fajl obrišite ili sklonite u password manager:
+2. https://console.cloud.google.com › projekat (gore levo) › uključite **Google Play Android Developer API**: https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com › **Enable**.
+3. ☰ › IAM & Admin › Service Accounts › **Create service account** › ime › **Create and continue** › bez uloga › **Continue** › **Done**. Cloud projekat ne treba povezivati u Play Console-u (stranica API access više nije potrebna).
+4. Klik na mejl service account-a › **Keys** › Add key › **Create new key** › **JSON** › Create. Fajl se skine samo jednom; čuvajte ga van projekta, ne ide u git.
+5. Play Console › **Users and permissions** › Invite new users › mejl service account-a (`…@….iam.gserviceaccount.com`) › App permissions › Add app › Family Tree Atlas › **Release apps to testing tracks** › Apply › Invite user. Za produkciju treba i „Release to production…“.
+6. Ključ u GitHub, pa JSON fajl obrišite ili sklonite u password manager:
    ```bash
    gh secret set PLAY_SERVICE_ACCOUNT_JSON --repo ruperstilcki/familytreeatlas-android < ~/Downloads/kljuc.json
    ```
-5. Test and release › Testing › **Internal testing** › Testers: napravite email listu (može samo vaš nalog) i čekirajte je. Bez liste niko ne može da instalira verziju sa ove trake.
-6. GitHub › Actions › Release to Google Play › **Run workflow**, da proverite da sve radi.
+7. GitHub › Actions › Release to Google Play › **Run workflow**, da proverite da sve radi.
 
 ### Od push-a do testera
 
-- Push › nova verzija je na Internal testing. Na telefonu je dobijate kao običan update sa Play-a.
-- Kad je proverite: Internal testing › kod verzije **Promote release** › Closed testing. Ta verzija ide Google-u na pregled, pa testerima.
-- Druga traka umesto Internal testing: GitHub promenljiva `PLAY_TRACK` (`alpha` je zatvoreno testiranje, `production` produkcija):
+- Push › nova verzija je na Closed testing i odmah ide Google-u na pregled. Posle prvog odobrenja pregled obično traje od nekoliko minuta do nekoliko sati.
+- Kad je odobrena, testeri je dobijaju kao običan update sa Play-a (sam, ili Play Store › Manage apps & device › Update). Link za prijavu ne treba ponovo.
+- Publishing overview › **Managed publishing** treba da bude isključen; inače odobrena verzija čeka da je ručno objavite.
+- Druga traka: GitHub promenljiva `PLAY_TRACK` (`internal` interno testiranje bez pregleda, `alpha` zatvoreno testiranje, `production` produkcija; za produkciju service account treba i dozvolu „Release to production…“):
   ```bash
-  gh variable set PLAY_TRACK --body alpha --repo ruperstilcki/familytreeatlas-android
+  gh variable set PLAY_TRACK --body production --repo ruperstilcki/familytreeatlas-android
   ```
 
 ### Ako slanje ne uspe
@@ -208,5 +207,5 @@ Tajne za potpisivanje (`SIGNING_*`) su već postavljene. Fali samo ključ kojim 
   gh variable set PLAY_RELEASE_STATUS --body draft --repo ruperstilcki/familytreeatlas-android
   ```
   Posle prvog odobrenja vratite na automatski rollout: `gh variable delete PLAY_RELEASE_STATUS --repo ruperstilcki/familytreeatlas-android`.
-- „The caller does not have permission“: service account nema dozvolu u Play Console-u (tačka 3), ili još nije aktivna (nekad treba i 24 sata).
+- „The caller does not have permission“ ili „Package not found“: service account nema dozvolu za aplikaciju u Play Console-u (tačka 5), ili još nije počela da važi (nekad treba i nekoliko sati).
 - Testovi ili build padnu: ništa ne ide na Play. Greška je u kartici Actions, u koraku koji je crven.

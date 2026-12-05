@@ -277,15 +277,15 @@ Sve što ti zasmeta, nije jasno ili ne radi, javi mi (može i screenshot). Hvala
 
 <section class="stage" id="github" data-name="GitHub">
   <h2><span class="n">8</span>Automatsko slanje sa GitHub-a</h2>
-  <p class="where">Posle prve, ručne verzije. Tada svaki <code>git push</code> na <code>main</code> napravi potpisan AAB i pošalje ga na <b>Internal testing</b>, bez Google-ovog pregleda. Repo je <code>ruperstilcki/familytreeatlas-android</code>; tajne za potpisivanje su već postavljene, fali samo ključ za Play.</p>
+  <p class="where">Posle prve, ručne verzije. Tada svaki <code>git push</code> na <code>main</code> koji menja aplikaciju napravi potpisan AAB i pošalje ga na <b>Closed testing – Alpha</b> (GitHub promenljiva <code>PLAY_TRACK=alpha</code>). Google pregleda svaku verziju, pa je testeri dobijaju kao običan update. Repo je <code>ruperstilcki/familytreeatlas-android</code>; tajne za potpisivanje i ključ za Play su postavljeni.</p>
   <ol class="steps">
-    <li><input type="checkbox" id="h1"><label for="h1"><b>console.cloud.google.com</b> › napravite projekat (bilo koje ime) › APIs &amp; Services › Library › uključite <b>Google Play Android Developer API</b>.</label></li>
-    <li><input type="checkbox" id="h2"><label for="h2">IAM &amp; Admin › Service Accounts › <b>Create service account</b> (bez uloga) › Keys › Add key › <b>JSON</b>. Fajl ne stavljajte u projekat.</label></li>
+    <li><input type="checkbox" id="h1"><label for="h1"><b>console.cloud.google.com</b> › napravite projekat (bilo koje ime) › APIs &amp; Services › Library › uključite <b>Google Play Android Developer API</b>. Povezivanje projekta u Play Console-u (API access) više ne treba.</label></li>
+    <li><input type="checkbox" id="h2"><label for="h2">IAM &amp; Admin › Service Accounts › <b>Create service account</b> (bez uloga) › klik na njegov mejl › Keys › Add key › Create new key › <b>JSON</b>. Fajl se skine samo jednom; ne stavljajte ga u projekat.</label></li>
     <li><input type="checkbox" id="h3"><label for="h3">Play Console › <b>Users and permissions</b> › Invite new users › mejl service account-a (<code>…@….iam.gserviceaccount.com</code>) › App permissions › Family Tree Atlas › <b>Release apps to testing tracks</b> › Invite user.</label></li>
     <li><input type="checkbox" id="h4"><label for="h4">U terminalu, sa putanjom do JSON fajla; posle toga JSON obrišite ili sklonite u password manager:</label>
       <div class="more copy one"><div class="copy-head"><span>Ključ za Play u GitHub</span><button data-copy="c-secret">Kopiraj</button></div><pre id="c-secret">gh secret set PLAY_SERVICE_ACCOUNT_JSON --repo ruperstilcki/familytreeatlas-android &lt; ~/Downloads/kljuc.json</pre></div></li>
-    <li><input type="checkbox" id="h5"><label for="h5">Testing › <b>Internal testing</b> › Testers: email lista (može samo vaš nalog) › čekirajte je. Bez liste niko ne može da instalira verziju sa ove trake.</label></li>
-    <li><input type="checkbox" id="h6"><label for="h6">GitHub › Actions › Release to Google Play › <b>Run workflow</b>. Zeleno znači da je verzija na Internal testing. Ako piše „Only releases with status draft may be created on draft app“, aplikacija još nije prošla prvi pregled; do tada verzije idu kao nacrt:</label>
+    <li><input type="checkbox" id="h7"><label for="h7">Publishing overview › <b>Managed publishing</b> isključen; inače odobrena verzija čeka da je ručno objavite.</label></li>
+    <li><input type="checkbox" id="h6"><label for="h6">GitHub › Actions › Release to Google Play › <b>Run workflow</b>. Zeleno znači da je verzija na Closed testing, na Google-ovom pregledu. Ako piše „Only releases with status draft may be created on draft app“, aplikacija još nije prošla prvi pregled; do tada verzije idu kao nacrt:</label>
       <div class="more copy one"><div class="copy-head"><span>Nacrt do prvog odobrenja</span><button data-copy="c-draft">Kopiraj</button></div><pre id="c-draft">gh variable set PLAY_RELEASE_STATUS --body draft --repo ruperstilcki/familytreeatlas-android</pre></div></li>
   </ol>
 </section>
@@ -297,7 +297,7 @@ Sve što ti zasmeta, nije jasno ili ne radi, javi mi (može i screenshot). Hvala
     <li><input type="checkbox" id="g4"><label for="g4">Tester koji se odjavi pre 14. dana <b>ne računa se</b>; ako se ponovo prijavi, 14 dana kreće iz početka. Zato 14–15 ljudi, ne 12.</label></li>
     <li><input type="checkbox" id="g1"><label for="g1">Podsetite testere da aplikaciju <b>otvaraju više puta</b>; Google gleda i da li se stvarno koristi.</label></li>
     <li><input type="checkbox" id="g2"><label for="g2">Beležite šta su prijavili, kako ste skupljali utiske i šta je ispravljeno. Baš to pitaju u prijavi za produkciju.</label></li>
-    <li><input type="checkbox" id="g3"><label for="g3">Bar jedna nova verzija tokom testa: push na <code>main</code> (korak 8), proverite je na Internal testing, pa kod te verzije <b>Promote release</b> › Closed testing.</label></li>
+    <li><input type="checkbox" id="g3"><label for="g3">Bar jedna nova verzija tokom testa: push na <code>main</code> (korak 8) je šalje pravo na Closed testing, a testeri je dobijaju kao update posle Google-ovog pregleda.</label></li>
   </ol>
 </section>
 
