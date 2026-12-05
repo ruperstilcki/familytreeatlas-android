@@ -127,7 +127,7 @@
 - [x] Potpisivanje (Play App Signing) i release build sa R8
   - Upload ključ je van git-a (`keystore.properties`). Release je proveren smoke testom na emulatoru (adb + uiautomator).
 - [x] Kod na GitHub-u (`ruperstilcki/familytreeatlas-android`), potpisan AAB na svaki push na `main`
-- [ ] Slanje na Play (Internal testing) iz GitHub-a: čeka service account (`store/PLAY.md`, korak 8)
+- [x] Slanje na Play iz GitHub-a: svaki push koji menja aplikaciju ide na Closed testing – Alpha (`PLAY_TRACK=alpha`, `store/PLAY.md`, korak 8)
 - [x] Android rezervna kopija: stabla i podešavanja idu na korisnikov Google nalog, a fotografije ne (limit od 25 MB)
 - [x] Samo jezici aplikacije u APK-u (`localeFilters`: en, sr, sr-Latn)
 - [ ] Zatvoreno testiranje: ≥12 testera tokom 14 dana
