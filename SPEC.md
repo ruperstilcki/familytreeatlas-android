@@ -1,6 +1,6 @@
 # Family Tree Atlas: specifikacija
 
-> Verzija 0.1 · 28. 11. 2026 · status: nacrt
+> Verzija 0.1 · 28. 11. 2026 · usklađeno sa kodom 23. 12. 2026 · status: faze 1, 2, 3 i 6 urađene; Android 0.1.0 ide na Play (Closed testing – Alpha) sa GitHub-a; Drive sync (faza 4) i web aplikacija (faza 7) još nisu počeli
 > Redosled rada je u [ROADMAP.md](ROADMAP.md).
 
 ---
@@ -67,7 +67,8 @@ Web treba preseliti pre nego što dobije korisnike, jer su lokalni podaci u brow
   - Kotlin i Jetpack Compose, Room, WorkManager.
   - Credential Manager za "Sign in with Google" i `AuthorizationClient` za Drive dozvolu.
   - minSdk 24, targetSdk 37.
-- **Web**:
+  - Za sada (pre faze 4) aplikacija nema WorkManager, prijavu ni dozvolu za internet; to stiže sa Drive sync-om.
+- **Web** (faza 7; za sada je u `web/` samo statični sajt sa politikom privatnosti):
   - React, TypeScript i Vite.
   - IndexedDB preko Dexie-ja, i service worker za offline rad i instalaciju.
   - Google Identity Services i Drive REST API.
@@ -85,10 +86,10 @@ Web treba preseliti pre nego što dobije korisnike, jer su lokalni podaci u brow
 
 ### 4.2 Struktura repozitorijuma
 
-Dva git repo-a, kao kod Saldo-a. Na GitHub ide samo `web/`.
+Dva git repo-a, kao kod Saldo-a. Oba su na GitHub-u: Android repo je `ruperstilcki/familytreeatlas-android` (javan, od 3. 12. 2026; iz njega GitHub Actions šalje aplikaciju na Play), a `web/` je `ruperstilcki/familytreeatlas`.
 
 ```
-FamilyTreeAtlas/        lokalni git (nije na GitHub-u)
+FamilyTreeAtlas/        git → GitHub ruperstilcki/familytreeatlas-android
   app/                  Android aplikacija
   core/                 zajednička logika (KMP)
   spec/schema/          JSON Schema za .fta format
@@ -97,10 +98,10 @@ FamilyTreeAtlas/        lokalni git (nije na GitHub-u)
   SPEC.md  ROADMAP.md
   web/                  poseban git repo → GitHub → Cloudflare Pages (u root-u je u .gitignore)
     public/             sajt i politika privatnosti; u fazi 7 i React PWA
+  .github/workflows/    play.yml (testovi, AAB, slanje na Play)
 ```
 
-- **`core` na webu:** Gradle prevodi `core` u JavaScript sa TypeScript tipovima. Rezultat se kopira u `web/` i commit-uje tamo, pa Cloudflare gradi samo `npm run build`, bez Jave i Gradle-a, a Android kod ostaje lokalno.
-- ⚠️ Lokalni repo postoji samo na ovom disku. Treba ga povremeno kopirati van računara (npr. `git bundle` na Drive ili privatni repo).
+- **`core` na webu:** Gradle prevodi `core` u JavaScript sa TypeScript tipovima. Rezultat se kopira u `web/` i commit-uje tamo, pa Cloudflare gradi samo `npm run build`, bez Jave i Gradle-a.
 
 ## 5. Model podataka
 
@@ -187,7 +188,7 @@ Model prati GEDCOM (osoba, porodica, deca u porodici), da uvoz i izvoz budu bez 
 
 ### 5.3 Primer `tree.json`
 
-Tačna šema biće u `spec/schema/` (faza 1). Polja sa vrednošću `null` ili podrazumevanom vrednošću se ne upisuju. Nepoznata polja se pri čitanju preskaču, zato **svaka promena formata podiže `formatVersion`**: starija aplikacija tada odbije noviji fajl umesto da tiho izgubi podatke.
+Tačna šema je u `spec/schema/tree.schema.json`. Polja sa vrednošću `null` ili podrazumevanom vrednošću se ne upisuju. Nepoznata polja se pri čitanju preskaču, zato **svaka promena formata podiže `formatVersion`**: starija aplikacija tada odbije noviji fajl umesto da tiho izgubi podatke.
 
 ```json
 {

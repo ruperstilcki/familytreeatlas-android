@@ -3,6 +3,7 @@
 > Šta i kako je opisano u [SPEC.md](SPEC.md). Ovde stoji **redosled**.
 > Faze idu redom, a svaka se završava aplikacijom koja radi.
 > **Trenutna faza: testiranje** faza 1–3 na telefonu, pa faza 4 (iz faze 0 ostala je provera žiga; domen i server su u odeljku [Kasnije (TODO)](#kasnije-todo))
+> **Faza 5 (stanje 23. 12. 2026):** od 5. 12. svaki push koji menja aplikaciju ide sa GitHub-a na Closed testing – Alpha; fale testeri (12 × 14 dana).
 
 | Faza | Cilj | Status |
 |---|---|---|
@@ -11,13 +12,13 @@
 | 2 | Uvoz i izvoz podataka | ✅ (prave GEDCOM izvoze treba dodati u testove) |
 | 3 | Vizuelni izvoz (PDF, SVG, PNG) | ✅ (skupljanje testera je na tebi) |
 | 4 | Google Drive sync | ⏳ |
-| 5 | Objava na Google Play-u | ⏳ |
+| 5 | Objava na Google Play-u | 🔄 Alpha preko GitHub-a; fale testeri |
 | 6 | Spajanje stabala | ✅ (urađeno pre faza 4 i 5, po dogovoru) |
 | 7 | Web PWA | ⏳ |
 | 8 | Deljeno stablo bez servera (Drive) | ⏳ |
 | 9 | Donacije | ⏳ |
 | 10 | Atlas Cloud (server) | ⏸ kasnije (TODO) |
-| 11 | Dalje | ⏳ |
+| 11 | Dalje | 🔄 veza između osoba urađena |
 
 ---
 
